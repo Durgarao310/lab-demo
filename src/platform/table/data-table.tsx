@@ -35,6 +35,12 @@ import {
 import { cn } from "@/lib/utils"
 import { useDataTable } from "./hooks/use-data-table"
 import type { BulkAction, DataTableConfig } from "./types"
+import {
+  getActionColumnSizeStyle,
+  isActionsColumn,
+  stickyActionCellClassName,
+  stickyActionHeadClassName,
+} from "./utils/action-column"
 
 export type DataTableProps<TData> = {
   config: DataTableConfig<TData>
@@ -44,19 +50,36 @@ export type DataTableProps<TData> = {
 const TableLoadingState = memo(function TableLoadingState({
   columns,
   rows = 5,
+  actionColumnSize,
+  hasActionColumn = false,
 }: {
   columns: number
   rows?: number
+  actionColumnSize?: number
+  hasActionColumn?: boolean
 }) {
   return (
     <>
       {Array.from({ length: rows }).map((_, rowIndex) => (
-        <TableRow key={rowIndex}>
-          {Array.from({ length: columns }).map((__, colIndex) => (
-            <TableCell key={colIndex}>
-              <Skeleton className="h-4 w-full" />
-            </TableCell>
-          ))}
+        <TableRow key={rowIndex} className="group">
+          {Array.from({ length: columns }).map((__, colIndex) => {
+            const isActionColumn =
+              hasActionColumn && colIndex === columns - 1
+
+            return (
+              <TableCell
+                key={colIndex}
+                className={cn(isActionColumn && stickyActionCellClassName)}
+                style={
+                  isActionColumn && actionColumnSize
+                    ? getActionColumnSizeStyle(actionColumnSize)
+                    : undefined
+                }
+              >
+                <Skeleton className="h-4 w-full" />
+              </TableCell>
+            )
+          })}
         </TableRow>
       ))}
     </>
@@ -112,9 +135,14 @@ export function DataTable<TData>({ config, className }: DataTableProps<TData>) {
   const visibleColumnCount = table.getVisibleLeafColumns().length
   const pageCount = table.getPageCount()
   const currentPage = table.getState().pagination.pageIndex
+  const actionColumn = table
+    .getVisibleLeafColumns()
+    .find((column) =>
+      isActionsColumn(column.id, column.columnDef.meta),
+    )
 
   return (
-    <div className={cn("flex flex-col gap-4", className)}>
+    <div className={cn("flex min-w-0 w-full max-w-full flex-col gap-4", className)}>
       <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
         {config.enableGlobalSearch !== false ? (
           <div className="relative w-full max-w-sm">
@@ -164,13 +192,28 @@ export function DataTable<TData>({ config, className }: DataTableProps<TData>) {
         />
       ) : null}
 
-      <div className="rounded-xl border">
+      <div className="min-w-0 overflow-hidden rounded-xl border">
         <Table>
           <TableHeader>
             {table.getHeaderGroups().map((headerGroup) => (
               <TableRow key={headerGroup.id}>
-                {headerGroup.headers.map((header) => (
-                  <TableHead key={header.id} style={{ width: header.getSize() }}>
+                {headerGroup.headers.map((header) => {
+                  const isActionColumn = isActionsColumn(
+                    header.column.id,
+                    header.column.columnDef.meta,
+                  )
+                  const columnSize = header.getSize()
+
+                  return (
+                  <TableHead
+                    key={header.id}
+                    className={cn(isActionColumn && stickyActionHeadClassName)}
+                    style={
+                      isActionColumn
+                        ? getActionColumnSizeStyle(columnSize)
+                        : { width: columnSize }
+                    }
+                  >
                     {header.isPlaceholder ? null : header.column.getCanSort() ? (
                       <button
                         type="button"
@@ -193,14 +236,19 @@ export function DataTable<TData>({ config, className }: DataTableProps<TData>) {
                       )
                     )}
                   </TableHead>
-                ))}
+                  )
+                })}
               </TableRow>
             ))}
           </TableHeader>
 
           <TableBody>
             {isLoading ? (
-              <TableLoadingState columns={visibleColumnCount} />
+              <TableLoadingState
+                columns={visibleColumnCount}
+                hasActionColumn={Boolean(actionColumn)}
+                actionColumnSize={actionColumn?.getSize()}
+              />
             ) : table.getRowModel().rows.length === 0 ? (
               <TableRow>
                 <TableCell colSpan={visibleColumnCount}>
@@ -225,14 +273,38 @@ export function DataTable<TData>({ config, className }: DataTableProps<TData>) {
                 <TableRow
                   key={row.id}
                   data-state={row.getIsSelected() ? "selected" : undefined}
-                  className={config.onRowClick ? "cursor-pointer" : undefined}
+                  className={cn(
+                    "group",
+                    config.onRowClick ? "cursor-pointer" : undefined,
+                  )}
                   onClick={() => config.onRowClick?.(row.original)}
                 >
-                  {row.getVisibleCells().map((cell) => (
-                    <TableCell key={cell.id}>
-                      {flexRender(cell.column.columnDef.cell, cell.getContext())}
-                    </TableCell>
-                  ))}
+                  {row.getVisibleCells().map((cell) => {
+                    const isActionColumn = isActionsColumn(
+                      cell.column.id,
+                      cell.column.columnDef.meta,
+                    )
+                    const columnSize = cell.column.getSize()
+
+                    return (
+                      <TableCell
+                        key={cell.id}
+                        className={cn(
+                          isActionColumn && stickyActionCellClassName,
+                        )}
+                        style={
+                          isActionColumn
+                            ? getActionColumnSizeStyle(columnSize)
+                            : undefined
+                        }
+                      >
+                        {flexRender(
+                          cell.column.columnDef.cell,
+                          cell.getContext(),
+                        )}
+                      </TableCell>
+                    )
+                  })}
                 </TableRow>
               ))
             )}

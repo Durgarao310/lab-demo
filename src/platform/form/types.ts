@@ -18,6 +18,11 @@ export type FieldType =
   | "date"
   | "multiSelect"
   | "fileUpload"
+  | "geoMapPicker"
+  | "borderMapPicker"
+  | "landmarkMapPicker"
+  | "landmarksList"
+  | "bordersList"
 
 export type BaseFieldConfig<
   TValues extends FieldValues,
@@ -115,6 +120,43 @@ export type FileUploadFieldConfig<
   multiple?: boolean
 }
 
+export type GeoMapPickerFieldConfig<
+  TValues extends FieldValues,
+  TName extends FieldPath<TValues> = FieldPath<TValues>,
+> = BaseFieldConfig<TValues, TName> & {
+  type: "geoMapPicker"
+}
+
+export type BorderMapPickerFieldConfig<
+  TValues extends FieldValues,
+  TName extends FieldPath<TValues> = FieldPath<TValues>,
+> = BaseFieldConfig<TValues, TName> & {
+  type: "borderMapPicker"
+  campLocationField?: FieldPath<TValues>
+}
+
+export type LandmarkMapPickerFieldConfig<
+  TValues extends FieldValues,
+  TName extends FieldPath<TValues> = FieldPath<TValues>,
+> = BaseFieldConfig<TValues, TName> & {
+  type: "landmarkMapPicker"
+  campLocationField?: FieldPath<TValues>
+}
+
+export type LandmarksListFieldConfig<
+  TValues extends FieldValues,
+  TName extends FieldPath<TValues> = FieldPath<TValues>,
+> = BaseFieldConfig<TValues, TName> & {
+  type: "landmarksList"
+}
+
+export type BordersListFieldConfig<
+  TValues extends FieldValues,
+  TName extends FieldPath<TValues> = FieldPath<TValues>,
+> = BaseFieldConfig<TValues, TName> & {
+  type: "bordersList"
+}
+
 export type FieldConfig<TValues extends FieldValues> =
   | InputFieldConfig<TValues>
   | PasswordFieldConfig<TValues>
@@ -125,6 +167,11 @@ export type FieldConfig<TValues extends FieldValues> =
   | DateFieldConfig<TValues>
   | MultiSelectFieldConfig<TValues>
   | FileUploadFieldConfig<TValues>
+  | GeoMapPickerFieldConfig<TValues>
+  | BorderMapPickerFieldConfig<TValues>
+  | LandmarkMapPickerFieldConfig<TValues>
+  | LandmarksListFieldConfig<TValues>
+  | BordersListFieldConfig<TValues>
 
 export type FormSectionConfig<TValues extends FieldValues> = {
   id: string
@@ -156,6 +203,7 @@ export type FormConfig<TValues extends FieldValues> = {
   serverErrors?: ServerValidationErrors
   onSubmit?: (values: TValues) => void | Promise<void>
   onCancel?: () => void
+  hideActions?: boolean
 }
 
 export type FieldControllerContext<TValues extends FieldValues> = {

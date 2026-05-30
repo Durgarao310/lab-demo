@@ -14,6 +14,7 @@ import {
 import { Checkbox } from "@/components/ui/checkbox"
 import { cellRegistry } from "../registry"
 import type { CellRendererProps, ColumnConfig, DataTableConfig, TableQueryParams, TableQueryResult } from "../types"
+import { getActionsColumnWidth } from "../utils/action-column"
 
 function buildColumnDefs<TData>(
   columns: ColumnConfig<TData>[],
@@ -23,6 +24,10 @@ function buildColumnDefs<TData>(
     .filter((column) => !column.hidden)
     .map((column) => {
       const cellType = column.cell ?? "text"
+      const isActionsColumn = cellType === "actions"
+      const actionColumnWidth = isActionsColumn
+        ? (column.size ?? getActionsColumnWidth(rowActions?.length ?? 1))
+        : column.size
 
       return {
         id: column.id,
@@ -30,7 +35,11 @@ function buildColumnDefs<TData>(
         header: column.header,
         enableSorting: column.sortable ?? true,
         enableHiding: column.enableHiding ?? true,
-        size: column.size,
+        enableResizing: !isActionsColumn,
+        size: actionColumnWidth,
+        minSize: isActionsColumn ? actionColumnWidth : undefined,
+        maxSize: isActionsColumn ? actionColumnWidth : undefined,
+        meta: isActionsColumn ? { isActionsColumn: true } : undefined,
         cell: ({ row, getValue }) => {
           const value = getValue()
           const CellComponent = cellRegistry.get(cellType)

@@ -13,6 +13,11 @@ import { PasswordController } from "./controllers/password-controller"
 import { RadioController } from "./controllers/radio-controller"
 import { SelectController } from "./controllers/select-controller"
 import { TextareaController } from "./controllers/textarea-controller"
+import { GeoMapPickerController } from "./controllers/geo-map-picker-controller"
+import { BorderMapPickerController } from "./controllers/border-map-picker-controller"
+import { LandmarkMapPickerController } from "./controllers/landmark-map-picker-controller"
+import { BordersListController } from "./controllers/borders-list-controller"
+import { LandmarksListController } from "./controllers/landmarks-list-controller"
 import type { FieldConfig, FieldControllerProps, FieldType } from "./types"
 
 export type RegisteredFieldController = ComponentType<
@@ -30,6 +35,11 @@ fieldRegistry.register("radio", toRegistryComponent(RadioController))
 fieldRegistry.register("date", toRegistryComponent(DateController))
 fieldRegistry.register("multiSelect", toRegistryComponent(MultiSelectController))
 fieldRegistry.register("fileUpload", toRegistryComponent(FileUploadController))
+fieldRegistry.register("geoMapPicker", toRegistryComponent(GeoMapPickerController))
+fieldRegistry.register("borderMapPicker", toRegistryComponent(BorderMapPickerController))
+fieldRegistry.register("landmarkMapPicker", toRegistryComponent(LandmarkMapPickerController))
+fieldRegistry.register("landmarksList", toRegistryComponent(LandmarksListController))
+fieldRegistry.register("bordersList", toRegistryComponent(BordersListController))
 
 export function registerFieldType(
   type: FieldType,

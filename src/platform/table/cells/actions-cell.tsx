@@ -1,13 +1,12 @@
 import { memo } from "react"
-import { MoreHorizontalIcon } from "lucide-react"
 import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
 import {
-  DropdownMenu,
-  DropdownMenuContent,
-  DropdownMenuItem,
-  DropdownMenuTrigger,
-} from "@/components/ui/dropdown-menu"
+  Tooltip,
+  TooltipContent,
+  TooltipTrigger,
+} from "@/components/ui/tooltip"
+import { cn } from "@/lib/utils"
 import type { CellRendererProps, RowAction } from "../types"
 
 export type ActionsCellProps<TData> = CellRendererProps<TData> & {
@@ -37,30 +36,47 @@ export const ActionsCell = memo(function ActionsCell<TData>({
   }
 
   return (
-    <DropdownMenu>
-      <DropdownMenuTrigger asChild>
-        <Button variant="ghost" size="icon-sm">
-          <MoreHorizontalIcon />
-          <span className="sr-only">Open row actions</span>
-        </Button>
-      </DropdownMenuTrigger>
-      <DropdownMenuContent align="end">
-        {visibleActions.map((action) => {
-          const Icon = action.icon
+    <div
+      className="flex flex-nowrap items-center gap-0.5"
+      onClick={(event) => event.stopPropagation()}
+    >
+      {visibleActions.map((action) => {
+        const Icon = action.icon
+        const isDisabled = action.disabled?.(data) ?? false
+        const isDestructive = action.variant === "destructive"
 
-          return (
-            <DropdownMenuItem
-              key={action.id}
-              variant={action.variant}
-              disabled={action.disabled?.(data)}
-              onClick={() => action.onClick(data)}
-            >
-              {Icon ? <Icon /> : null}
-              {action.label}
-            </DropdownMenuItem>
-          )
-        })}
-      </DropdownMenuContent>
-    </DropdownMenu>
+        return (
+          <Tooltip key={action.id}>
+            <TooltipTrigger asChild>
+              <Button
+                type="button"
+                variant="ghost"
+                size="icon-sm"
+                disabled={isDisabled}
+                aria-label={action.label}
+                className={cn(
+                  "shrink-0",
+                  isDestructive &&
+                    "text-destructive hover:bg-destructive/10 hover:text-destructive",
+                )}
+                onClick={(event) => {
+                  event.stopPropagation()
+                  action.onClick(data)
+                }}
+              >
+                {Icon ? (
+                  <Icon />
+                ) : (
+                  <span className="text-[0.65rem] font-semibold uppercase">
+                    {action.label.slice(0, 2)}
+                  </span>
+                )}
+              </Button>
+            </TooltipTrigger>
+            <TooltipContent side="top">{action.label}</TooltipContent>
+          </Tooltip>
+        )
+      })}
+    </div>
   )
 }) as <TData>(props: ActionsCellProps<TData>) => React.ReactElement | null

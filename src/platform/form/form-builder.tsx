@@ -75,14 +75,14 @@ export function FormBuilder<TValues extends FieldValues>({
 
   return (
     <FormProvider {...form}>
-      <form onSubmit={handleSubmit} noValidate>
+      <form id={config.id} onSubmit={handleSubmit} noValidate>
         <div className={cn("flex flex-col gap-6", className)}>
           {config.sections.map((section) => (
             <FormSection key={section.id} section={section} mode={mode} />
           ))}
         </div>
 
-        {!isViewMode ? (
+        {!isViewMode && !config.hideActions ? (
           <div className={cn("mt-8 flex items-center gap-3", config.actionsClassName)}>
             <Button
               type="submit"

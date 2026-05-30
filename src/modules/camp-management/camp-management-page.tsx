@@ -1,10 +1,10 @@
-import { ModulePage } from "@/modules/shared/module-page"
+import { Outlet } from "react-router"
+import { CampProvider } from "@/modules/camp/providers/camp-provider"
 
 export function CampManagementPage() {
   return (
-    <ModulePage
-      title="Camp Management"
-      description="Create and maintain camp core records, submissions, and camp-level workflows."
-    />
+    <CampProvider>
+      <Outlet />
+    </CampProvider>
   )
 }
