@@ -1,13 +1,15 @@
 import { Route, Routes } from "react-router"
-import { Home, LayoutDashboard, Settings } from "lucide-react"
+import { Home, LayoutDashboard, Layers, Settings } from "lucide-react"
 import { AuthLayout } from "@/layouts/auth-layout"
 import { DashboardLayout } from "@/layouts/dashboard-layout"
 import { LoginPage } from "@/pages/login-page"
+import { PlatformDemoPage } from "@/platform/examples/platform-demo-page"
 import type { NavItem } from "@/components/app-sidebar"
 
 const navItems: NavItem[] = [
   { title: "Home", url: "/", icon: Home },
   { title: "Dashboard", url: "/dashboard", icon: LayoutDashboard },
+  { title: "Platform", url: "/platform", icon: Layers },
   { title: "Settings", url: "/settings", icon: Settings },
 ]
 
@@ -70,6 +72,7 @@ function App() {
       >
         <Route index element={<HomePage />} />
         <Route path="dashboard" element={<DashboardPage />} />
+        <Route path="platform" element={<PlatformDemoPage />} />
         <Route path="settings" element={<SettingsPage />} />
       </Route>
     </Routes>
