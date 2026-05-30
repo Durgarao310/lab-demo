@@ -1,9 +1,11 @@
 import { PlusIcon } from "lucide-react"
 import { useMemo } from "react"
+import { useNavigate } from "react-router"
 import { Button } from "@/components/ui/button"
 import { getMockCampSubmissionsData } from "@/modules/camp-management/data/mock-camp-submissions-data"
 import { SubmissionsIssuesSummaryCard } from "@/modules/camp-management/components/submissions/submissions-issues-summary-card"
 import { SubmissionsTable } from "@/modules/camp-management/components/submissions/submissions-table"
+import { submissionDetailsPath } from "@/modules/camp-management/routes"
 import type { CampDetailsViewModel } from "@/modules/camp-management/types/camp-details"
 
 export type CampDetailsSubmissionsTabProps = {
@@ -15,6 +17,8 @@ export function CampDetailsSubmissionsTab({
   details,
   onViewIssues,
 }: CampDetailsSubmissionsTabProps) {
+  const navigate = useNavigate()
+
   const submissionsData = useMemo(
     () =>
       getMockCampSubmissionsData(details.camp.id, details.contractor.name),
@@ -46,7 +50,14 @@ export function CampDetailsSubmissionsTab({
             </Button>
           </div>
 
-          <SubmissionsTable submissions={submissionsData.submissions} />
+          <SubmissionsTable
+            submissions={submissionsData.submissions}
+            onViewSubmission={(submission) => {
+              navigate(
+                submissionDetailsPath(details.camp.id, submission.id),
+              )
+            }}
+          />
         </section>
 
         <aside className="space-y-6">
@@ -54,7 +65,6 @@ export function CampDetailsSubmissionsTab({
             breakdown={submissionsData.issueBreakdown}
             onViewAllIssues={onViewIssues}
           />
-        
         </aside>
       </div>
     </div>

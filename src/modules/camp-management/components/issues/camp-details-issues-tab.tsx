@@ -29,9 +29,13 @@ const DEFAULT_FILTERS: CampIssuesFilters = {
 
 export type CampDetailsIssuesTabProps = {
   details: CampDetailsViewModel
+  onViewSubmission?: (submissionNo: string) => void
 }
 
-export function CampDetailsIssuesTab({ details }: CampDetailsIssuesTabProps) {
+export function CampDetailsIssuesTab({
+  details,
+  onViewSubmission,
+}: CampDetailsIssuesTabProps) {
   const [filters, setFilters] = useState<CampIssuesFilters>(DEFAULT_FILTERS)
   const [pageIndex, setPageIndex] = useState(0)
   const [selectedIssue, setSelectedIssue] = useState<CampIssue | null>(null)
@@ -164,6 +168,7 @@ export function CampDetailsIssuesTab({ details }: CampDetailsIssuesTabProps) {
             setSelectedIssue(null)
           }
         }}
+        onViewSubmission={onViewSubmission}
       />
     </section>
   )

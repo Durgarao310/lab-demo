@@ -52,12 +52,14 @@ export type IssueDetailsDialogProps = {
   issue: CampIssue | null
   open: boolean
   onOpenChange: (open: boolean) => void
+  onViewSubmission?: (submissionNo: string) => void
 }
 
 export function IssueDetailsDialog({
   issue,
   open,
   onOpenChange,
+  onViewSubmission,
 }: IssueDetailsDialogProps) {
   const [activeTab, setActiveTab] = useState<IssueDetailsTabId>(
     ISSUE_DETAILS_TAB_IDS.information,
@@ -119,7 +121,10 @@ export function IssueDetailsDialog({
           </TabsList>
 
           <TabsContent value={ISSUE_DETAILS_TAB_IDS.information}>
-            <IssueInformationContent details={details} />
+            <IssueInformationContent
+              details={details}
+              onViewSubmission={onViewSubmission}
+            />
           </TabsContent>
 
           <TabsContent value={ISSUE_DETAILS_TAB_IDS.fieldInformation}>
@@ -215,8 +220,10 @@ function MetaItem({
 
 function IssueInformationContent({
   details,
+  onViewSubmission,
 }: {
   details: ReturnType<typeof getMockIssueDetails>
+  onViewSubmission?: (submissionNo: string) => void
 }) {
   return (
     <div className="grid gap-6 xl:grid-cols-[minmax(0,1.2fr)_minmax(0,0.8fr)]">
@@ -295,7 +302,7 @@ function IssueInformationContent({
               type="button"
               className="text-sm font-medium text-primary hover:underline"
               onClick={() =>
-                console.info("View full submission", details.issue.submissionNo)
+                onViewSubmission?.(details.issue.submissionNo)
               }
             >
               View Full Submission

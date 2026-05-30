@@ -1,4 +1,5 @@
 import { useMemo, useState } from "react"
+import { useNavigate } from "react-router"
 import {
   Tabs,
   TabsContent,
@@ -13,6 +14,8 @@ import { CampDetailsOverview } from "@/modules/camp-management/components/camp-d
 import { CampDetailsActivityTab } from "@/modules/camp-management/components/activity/camp-details-activity-tab"
 import { CampDetailsIssuesTab } from "@/modules/camp-management/components/issues/camp-details-issues-tab"
 import { CampDetailsSubmissionsTab } from "@/modules/camp-management/components/submissions/camp-details-submissions-tab"
+import { getMockCampSubmissionsData } from "@/modules/camp-management/data/mock-camp-submissions-data"
+import { submissionDetailsPath } from "@/modules/camp-management/routes"
 import type { CampDetailsViewModel } from "@/modules/camp-management/types/camp-details"
 
 export type CampDetailsTabsProps = {
@@ -20,9 +23,29 @@ export type CampDetailsTabsProps = {
 }
 
 export function CampDetailsTabs({ details }: CampDetailsTabsProps) {
+  const navigate = useNavigate()
   const [activeTab, setActiveTab] = useState<CampDetailsTabId>(
     CAMP_DETAILS_TAB_IDS.overview,
   )
+
+  const submissions = useMemo(
+    () =>
+      getMockCampSubmissionsData(details.camp.id, details.contractor.name)
+        .submissions,
+    [details.camp.id, details.contractor.name],
+  )
+
+  const openSubmissionByNo = (submissionNo: string) => {
+    const submission = submissions.find(
+      (item) => item.submissionNo === submissionNo,
+    )
+
+    if (!submission) {
+      return
+    }
+
+    navigate(submissionDetailsPath(details.camp.id, submission.id))
+  }
 
   const tabs = useMemo(
     () => [
@@ -69,7 +92,10 @@ export function CampDetailsTabs({ details }: CampDetailsTabsProps) {
       </TabsContent>
 
       <TabsContent value={CAMP_DETAILS_TAB_IDS.issues}>
-        <CampDetailsIssuesTab details={details} />
+        <CampDetailsIssuesTab
+          details={details}
+          onViewSubmission={openSubmissionByNo}
+        />
       </TabsContent>
 
       <TabsContent value={CAMP_DETAILS_TAB_IDS.activity}>

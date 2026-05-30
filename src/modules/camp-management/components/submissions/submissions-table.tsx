@@ -26,9 +26,13 @@ import { cn } from "@/lib/utils"
 
 export type SubmissionsTableProps = {
   submissions: CampSubmission[]
+  onViewSubmission?: (submission: CampSubmission) => void
 }
 
-export function SubmissionsTable({ submissions }: SubmissionsTableProps) {
+export function SubmissionsTable({
+  submissions,
+  onViewSubmission,
+}: SubmissionsTableProps) {
   const total = submissions.length
 
   return (
@@ -81,9 +85,7 @@ export function SubmissionsTable({ submissions }: SubmissionsTableProps) {
                   <div className="flex items-center justify-end gap-0.5">
                     <RowActionButton
                       label="View submission"
-                      onClick={() =>
-                        console.info("View submission", submission.id)
-                      }
+                      onClick={() => onViewSubmission?.(submission)}
                     >
                       <EyeIcon />
                     </RowActionButton>

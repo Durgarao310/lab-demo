@@ -9,6 +9,7 @@ import { PmcPage } from "@/modules/pmc/pmc-page"
 import { CampManagementPage } from "@/modules/camp-management/camp-management-page"
 import { CampManagementListPage } from "@/modules/camp-management/camp-management-list-page"
 import { CampDetailsPage } from "@/modules/camp-management/camp-details-page"
+import { SubmissionDetailsPage } from "@/modules/camp-management/submission-details-page"
 import { IssuesPage } from "@/modules/issues/issues-page"
 import { UsersPage } from "@/modules/users/users-page"
 import { SettingsPage } from "@/modules/settings/settings-page"
@@ -29,6 +30,10 @@ export function AppRouter() {
         <Route path="camp-management" element={<CampManagementPage />}>
           <Route index element={<CampManagementListPage />} />
           <Route path=":campId" element={<CampDetailsPage />} />
+          <Route
+            path=":campId/submissions/:submissionId"
+            element={<SubmissionDetailsPage />}
+          />
         </Route>
         <Route path="issues" element={<IssuesPage />} />
         <Route path="users" element={<UsersPage />} />
