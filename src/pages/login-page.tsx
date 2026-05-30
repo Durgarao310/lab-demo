@@ -22,16 +22,12 @@ export function LoginPage() {
     () => ({
       ...loginFormConfig,
       actionsClassName: "mt-6 flex-col",
-      onSubmit: async (values: LoginFormValues) => {
+      onSubmit: async (_values: LoginFormValues) => {
         setAuthError(null)
 
         try {
           // TODO: replace with auth API call
           await new Promise((resolve) => setTimeout(resolve, 500))
-
-          if (values.rememberMe && typeof window !== "undefined") {
-            window.localStorage.setItem("platform:auth:remember", values.email)
-          }
 
           navigate("/", { replace: true })
         } catch {

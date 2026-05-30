@@ -4,7 +4,6 @@ import { defineFormConfig } from "@/platform/form/types"
 export const loginFormSchema = z.object({
   email: z.string().min(1, "Email is required").email("Enter a valid email"),
   password: z.string().min(1, "Password is required"),
-  rememberMe: z.boolean(),
 })
 
 export type LoginFormValues = z.infer<typeof loginFormSchema>
@@ -18,7 +17,6 @@ export const loginFormConfig = defineFormConfig<LoginFormValues>({
   defaultValues: {
     email: "",
     password: "",
-    rememberMe: false,
   },
   sections: [
     {
@@ -41,11 +39,6 @@ export const loginFormConfig = defineFormConfig<LoginFormValues>({
           inputType: "password",
           autoComplete: "current-password",
           required: true,
-        },
-        {
-          type: "checkbox",
-          name: "rememberMe",
-          label: "Remember me",
         },
       ],
     },
