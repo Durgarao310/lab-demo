@@ -1,4 +1,4 @@
-import { memo } from "react"
+import { memo, useMemo } from "react"
 import {
   Select,
   SelectContent,
@@ -9,6 +9,33 @@ import {
 import { Spinner } from "@/components/ui/spinner"
 import { cn } from "@/lib/utils"
 import type { AsyncOption } from "@/platform/shared/types/common"
+
+/** Radix Select reserves empty string for clearing; map config "" to this sentinel. */
+export const SELECT_EMPTY_VALUE = "__platform_select_empty__"
+
+export function toSelectItemValue(value: string | number): string {
+  return String(value) === "" ? SELECT_EMPTY_VALUE : String(value)
+}
+
+export function fromSelectItemValue(value: string): string {
+  return value === SELECT_EMPTY_VALUE ? "" : value
+}
+
+export function toSelectRootValue(
+  value: string | undefined,
+  options: AsyncOption[],
+): string | undefined {
+  if (value === undefined) {
+    return undefined
+  }
+
+  if (value === "") {
+    const hasEmptyOption = options.some((option) => String(option.value) === "")
+    return hasEmptyOption ? SELECT_EMPTY_VALUE : undefined
+  }
+
+  return value
+}
 
 export type FormSelectProps = {
   id?: string
@@ -33,8 +60,17 @@ export const FormSelect = memo(function FormSelect({
   className,
   "aria-invalid": ariaInvalid,
 }: FormSelectProps) {
+  const selectValue = useMemo(
+    () => toSelectRootValue(value, options),
+    [options, value],
+  )
+
   return (
-    <Select value={value ?? ""} onValueChange={onValueChange} disabled={disabled || loading}>
+    <Select
+      value={selectValue}
+      onValueChange={(next) => onValueChange?.(fromSelectItemValue(next))}
+      disabled={disabled || loading}
+    >
       <SelectTrigger
         id={id}
         className={cn("w-full", className)}
@@ -50,15 +86,19 @@ export const FormSelect = memo(function FormSelect({
         )}
       </SelectTrigger>
       <SelectContent>
-        {options.map((option) => (
-          <SelectItem
-            key={String(option.value)}
-            value={String(option.value)}
-            disabled={option.disabled}
-          >
-            {option.label}
-          </SelectItem>
-        ))}
+        {options.map((option) => {
+          const itemValue = toSelectItemValue(option.value)
+
+          return (
+            <SelectItem
+              key={itemValue}
+              value={itemValue}
+              disabled={option.disabled}
+            >
+              {option.label}
+            </SelectItem>
+          )
+        })}
       </SelectContent>
     </Select>
   )

@@ -25,6 +25,10 @@ export type BaseFieldConfig<
   name: TName
   label?: string
   description?: string
+  labelLink?: {
+    text: string
+    href: string
+  }
   required?: boolean
   placeholder?: string
   className?: string
@@ -134,6 +138,9 @@ export type FormConfig<TValues extends FieldValues> = {
   mode?: PlatformMode
   sections: FormSectionConfig<TValues>[]
   submitLabel?: string
+  submittingLabel?: string
+  submitClassName?: string
+  actionsClassName?: string
   draft?: FormDraftConfig<TValues>
   serverErrors?: ServerValidationErrors
   onSubmit?: (values: TValues) => void | Promise<void>

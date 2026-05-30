@@ -19,7 +19,7 @@ function HomePage() {
       <h2 className="text-lg font-semibold">Welcome</h2>
       <p className="mt-2 text-sm text-muted-foreground">
         Authenticated pages use the dashboard layout with a collapsible sidebar.
-        Auth pages like login and register use a centered auth layout.
+        Auth pages use a centered auth layout with login only.
       </p>
     </div>
   )
@@ -43,23 +43,11 @@ function SettingsPage() {
   )
 }
 
-function RegisterPage() {
-  return (
-    <div className="rounded-xl border bg-card p-6 text-card-foreground shadow-sm">
-      <h2 className="text-lg font-semibold">Create account</h2>
-      <p className="mt-2 text-sm text-muted-foreground">
-        Registration form goes here.
-      </p>
-    </div>
-  )
-}
-
 function App() {
   return (
     <Routes>
       <Route element={<AuthLayout />}>
         <Route path="login" element={<LoginPage />} />
-        <Route path="register" element={<RegisterPage />} />
       </Route>
 
       <Route

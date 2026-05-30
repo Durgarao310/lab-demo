@@ -1,57 +1,46 @@
-import { useState } from "react"
-import { Link, useNavigate } from "react-router"
-import { Button } from "@/components/ui/button"
+import { useMemo, useState } from "react"
+import { useNavigate } from "react-router"
 import {
   Card,
   CardContent,
   CardDescription,
-  CardFooter,
   CardHeader,
   CardTitle,
 } from "@/components/ui/card"
-import { Checkbox } from "@/components/ui/checkbox"
+import { FieldError } from "@/components/ui/field"
+import { FormBuilder } from "@/platform/form/form-builder"
 import {
-  Field,
-  FieldError,
-  FieldGroup,
-  FieldLabel,
-} from "@/components/ui/field"
-import { Input } from "@/components/ui/input"
+  loginFormConfig,
+  type LoginFormValues,
+} from "@/pages/login-form.config"
 
 export function LoginPage() {
   const navigate = useNavigate()
-  const [email, setEmail] = useState("")
-  const [password, setPassword] = useState("")
-  const [rememberMe, setRememberMe] = useState(false)
-  const [error, setError] = useState<string | null>(null)
-  const [isSubmitting, setIsSubmitting] = useState(false)
+  const [authError, setAuthError] = useState<string | null>(null)
 
-  async function handleSubmit(event: React.FormEvent<HTMLFormElement>) {
-    event.preventDefault()
-    setError(null)
+  const formConfig = useMemo(
+    () => ({
+      ...loginFormConfig,
+      actionsClassName: "mt-6 flex-col",
+      onSubmit: async (values: LoginFormValues) => {
+        setAuthError(null)
 
-    if (!email.trim()) {
-      setError("Email is required.")
-      return
-    }
+        try {
+          // TODO: replace with auth API call
+          await new Promise((resolve) => setTimeout(resolve, 500))
 
-    if (!password) {
-      setError("Password is required.")
-      return
-    }
+          if (values.rememberMe && typeof window !== "undefined") {
+            window.localStorage.setItem("platform:auth:remember", values.email)
+          }
 
-    setIsSubmitting(true)
-
-    try {
-      // TODO: replace with auth API call
-      await new Promise((resolve) => setTimeout(resolve, 500))
-      navigate("/", { replace: true })
-    } catch {
-      setError("Invalid email or password. Please try again.")
-    } finally {
-      setIsSubmitting(false)
-    }
-  }
+          navigate("/", { replace: true })
+        } catch {
+          setAuthError("Invalid email or password. Please try again.")
+        }
+      },
+    }),
+    [navigate],
+  )
 
   return (
     <Card>
@@ -62,79 +51,15 @@ export function LoginPage() {
         </CardDescription>
       </CardHeader>
 
-      <form onSubmit={handleSubmit}>
-        <CardContent>
-          <FieldGroup>
-            {error ? (
-              <FieldError className="rounded-lg border border-destructive/20 bg-destructive/5 px-3 py-2">
-                {error}
-              </FieldError>
-            ) : null}
+      <CardContent className="space-y-4">
+        {authError ? (
+          <FieldError className="rounded-lg border border-destructive/20 bg-destructive/5 px-3 py-2">
+            {authError}
+          </FieldError>
+        ) : null}
 
-            <Field>
-              <FieldLabel htmlFor="email">Email</FieldLabel>
-              <Input
-                id="email"
-                type="email"
-                autoComplete="email"
-                placeholder="name@example.com"
-                value={email}
-                onChange={(event) => setEmail(event.target.value)}
-                disabled={isSubmitting}
-                aria-invalid={!!error}
-              />
-            </Field>
-
-            <Field>
-              <div className="flex items-center">
-                <FieldLabel htmlFor="password">Password</FieldLabel>
-                <Link
-                  to="/forgot-password"
-                  className="ml-auto text-sm text-muted-foreground underline-offset-4 hover:text-primary hover:underline"
-                >
-                  Forgot password?
-                </Link>
-              </div>
-              <Input
-                id="password"
-                type="password"
-                autoComplete="current-password"
-                value={password}
-                onChange={(event) => setPassword(event.target.value)}
-                disabled={isSubmitting}
-                aria-invalid={!!error}
-              />
-            </Field>
-
-            <Field orientation="horizontal">
-              <Checkbox
-                id="remember-me"
-                checked={rememberMe}
-                onCheckedChange={(checked) => setRememberMe(checked === true)}
-                disabled={isSubmitting}
-              />
-              <FieldLabel htmlFor="remember-me" className="font-normal">
-                Remember me
-              </FieldLabel>
-            </Field>
-          </FieldGroup>
-        </CardContent>
-
-        <CardFooter className="flex-col gap-4 border-t-0 bg-transparent pt-0">
-          <Button type="submit" className="w-full" disabled={isSubmitting}>
-            {isSubmitting ? "Signing in..." : "Sign in"}
-          </Button>
-          <p className="text-center text-sm text-muted-foreground">
-            Don&apos;t have an account?{" "}
-            <Link
-              to="/register"
-              className="text-foreground underline-offset-4 hover:underline"
-            >
-              Create account
-            </Link>
-          </p>
-        </CardFooter>
-      </form>
+        <FormBuilder config={formConfig} />
+      </CardContent>
     </Card>
   )
 }

@@ -1,5 +1,5 @@
 // Shared
-export { createRegistry } from "./shared/registry/create-registry"
+export { createRegistry, toRegistryComponent } from "./shared/registry/create-registry"
 export type {
   AsyncOption,
   Condition,

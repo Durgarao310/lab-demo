@@ -50,6 +50,7 @@ export const BaseFieldController = memo(function BaseFieldController<
           id={fieldId}
           label={config.label}
           description={config.description}
+          labelLink={config.labelLink}
           required={config.required}
           error={fieldState.error?.message}
           className={config.className}

@@ -2,6 +2,7 @@ import { useEffect } from "react"
 import { zodResolver } from "@hookform/resolvers/zod"
 import { FormProvider, type FieldValues, type Resolver, useForm, useWatch } from "react-hook-form"
 import { Button } from "@/components/ui/button"
+import { cn } from "@/lib/utils"
 import { useDebounce } from "@/platform/shared/hooks/use-debounce"
 import type { PlatformMode } from "@/platform/shared/types/common"
 import { FormSection } from "./components/form-section"
@@ -74,18 +75,22 @@ export function FormBuilder<TValues extends FieldValues>({
 
   return (
     <FormProvider {...form}>
-      <form onSubmit={handleSubmit} className={className} noValidate>
-        <div className="flex flex-col gap-8">
+      <form onSubmit={handleSubmit} noValidate>
+        <div className={cn("flex flex-col gap-6", className)}>
           {config.sections.map((section) => (
             <FormSection key={section.id} section={section} mode={mode} />
           ))}
         </div>
 
         {!isViewMode ? (
-          <div className="mt-8 flex items-center gap-3">
-            <Button type="submit" disabled={form.formState.isSubmitting}>
+          <div className={cn("mt-8 flex items-center gap-3", config.actionsClassName)}>
+            <Button
+              type="submit"
+              disabled={form.formState.isSubmitting}
+              className={config.submitClassName}
+            >
               {form.formState.isSubmitting
-                ? "Saving..."
+                ? (config.submittingLabel ?? "Saving...")
                 : (config.submitLabel ?? "Save")}
             </Button>
             {config.onCancel ? (
