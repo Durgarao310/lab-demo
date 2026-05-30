@@ -14,6 +14,7 @@ export { useDebounce } from "./shared/hooks/use-debounce"
 // Primitives (ShadCN wrappers)
 export { FormFieldWrapper } from "./primitives/form-field"
 export { FormInput } from "./primitives/form-input"
+export { FormPasswordInput } from "./primitives/form-password-input"
 export { FormTextarea } from "./primitives/form-textarea"
 export { FormSelect } from "./primitives/form-select"
 export { FormCheckbox } from "./primitives/form-checkbox"

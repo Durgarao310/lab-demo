@@ -9,6 +9,7 @@ import { DateController } from "./controllers/date-controller"
 import { FileUploadController } from "./controllers/file-upload-controller"
 import { InputController } from "./controllers/input-controller"
 import { MultiSelectController } from "./controllers/multi-select-controller"
+import { PasswordController } from "./controllers/password-controller"
 import { RadioController } from "./controllers/radio-controller"
 import { SelectController } from "./controllers/select-controller"
 import { TextareaController } from "./controllers/textarea-controller"
@@ -21,6 +22,7 @@ export type RegisteredFieldController = ComponentType<
 export const fieldRegistry = createRegistry<FieldType>("FieldRegistry")
 
 fieldRegistry.register("input", toRegistryComponent(InputController))
+fieldRegistry.register("password", toRegistryComponent(PasswordController))
 fieldRegistry.register("textarea", toRegistryComponent(TextareaController))
 fieldRegistry.register("select", toRegistryComponent(SelectController))
 fieldRegistry.register("checkbox", toRegistryComponent(CheckboxController))

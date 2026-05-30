@@ -10,6 +10,7 @@ import type {
 
 export type FieldType =
   | "input"
+  | "password"
   | "textarea"
   | "select"
   | "checkbox"
@@ -46,6 +47,15 @@ export type InputFieldConfig<
   type: "input"
   inputType?: string
   autoComplete?: string
+}
+
+export type PasswordFieldConfig<
+  TValues extends FieldValues,
+  TName extends FieldPath<TValues> = FieldPath<TValues>,
+> = BaseFieldConfig<TValues, TName> & {
+  type: "password"
+  autoComplete?: string
+  showToggle?: boolean
 }
 
 export type TextareaFieldConfig<
@@ -107,6 +117,7 @@ export type FileUploadFieldConfig<
 
 export type FieldConfig<TValues extends FieldValues> =
   | InputFieldConfig<TValues>
+  | PasswordFieldConfig<TValues>
   | TextareaFieldConfig<TValues>
   | SelectFieldConfig<TValues>
   | CheckboxFieldConfig<TValues>

@@ -121,8 +121,11 @@ export function useDataTable<TData>(config: DataTableConfig<TData>) {
       header: ({ table }) => (
         <Checkbox
           checked={
-            table.getIsAllPageRowsSelected() ||
-            (table.getIsSomePageRowsSelected() && "indeterminate")
+            table.getIsAllPageRowsSelected()
+              ? true
+              : table.getIsSomePageRowsSelected()
+                ? "indeterminate"
+                : false
           }
           onCheckedChange={(value) =>
             table.toggleAllPageRowsSelected(value === true)

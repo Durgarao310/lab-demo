@@ -33,11 +33,11 @@ export const loginFormConfig = defineFormConfig<LoginFormValues>({
           required: true,
         },
         {
-          type: "input",
+          type: "password",
           name: "password",
           label: "Password",
-          inputType: "password",
           autoComplete: "current-password",
+          placeholder: "Enter your password",
           required: true,
         },
       ],
