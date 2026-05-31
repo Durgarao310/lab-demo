@@ -2,21 +2,29 @@ import { useMemo } from "react"
 import { AppDialog, AppDialogActions } from "@/components/app-dialog"
 import { FormBuilder } from "@/platform/form/form-builder"
 import {
-  addCampFormConfig,
+  createAddCampFormConfig,
   type AddCampFormValues,
+  type AddCampOrganizationOptions,
 } from "@/modules/dashboard/add-camp-form.config"
 
 export type AddCampDialogProps = {
   open: boolean
   onOpenChange: (open: boolean) => void
+  organizationOptions: AddCampOrganizationOptions
   onSubmit: (values: AddCampFormValues) => void | Promise<void>
 }
 
 export function AddCampDialog({
   open,
   onOpenChange,
+  organizationOptions,
   onSubmit,
 }: AddCampDialogProps) {
+  const addCampFormConfig = useMemo(
+    () => createAddCampFormConfig(organizationOptions),
+    [organizationOptions],
+  )
+
   const formConfig = useMemo(
     () => ({
       ...addCampFormConfig,
@@ -26,7 +34,7 @@ export function AddCampDialog({
         onOpenChange(false)
       },
     }),
-    [onOpenChange, onSubmit],
+    [addCampFormConfig, onOpenChange, onSubmit],
   )
 
   return (

@@ -1,16 +1,18 @@
 import { SubmissionDetailsContent } from "@/modules/camp-management/components/submissions/page/submission-details-content"
 import { SubmissionDetailsHeader } from "@/modules/camp-management/components/submissions/page/submission-details-header"
 import { IssueDetailsDialog } from "@/modules/camp-management/components/issues/issue-details-dialog"
+import {
+  DEFAULT_SUBMISSION_SECTION_SLUG,
+  isValidSubmissionSectionSlug,
+  submissionSectionSlugToId,
+} from "@/modules/camp-management/config/submission-section-routes.config"
 import { useSubmissionDetails } from "@/modules/camp-management/hooks/use-submission-details"
 import type { CampIssue } from "@/modules/camp-management/types/camp-issues"
-import {
-  campDetailsPath,
-  CAMP_MANAGEMENT_PATH,
-} from "@/modules/camp-management/routes"
+import { useCampRoutes } from "@/providers/camp-routes-provider"
 import { useSetBreadcrumbTrail } from "@/providers/breadcrumb-provider"
 import { AlertCircleIcon, SearchIcon } from "lucide-react"
 import { useMemo, useState } from "react"
-import { Link, useParams } from "react-router"
+import { Link, Navigate, useLocation, useParams } from "react-router"
 import { Button } from "@/components/ui/button"
 import {
   Empty,
@@ -22,11 +24,25 @@ import {
 import { Skeleton } from "@/components/ui/skeleton"
 
 export function SubmissionDetailsPage() {
-  const { campId, submissionId } = useParams<{
+  const { campId, submissionId, section: sectionSlug } = useParams<{
     campId: string
     submissionId: string
+    section: string
   }>()
+  const {
+    campsListPath,
+    campDetailsPath,
+    submissionDetailsSectionPath,
+  } = useCampRoutes()
   const state = useSubmissionDetails(campId, submissionId)
+  const location = useLocation()
+  const createState = location.state as
+    | {
+        fromCreate?: boolean
+        submissionNo?: string
+        isNewDraft?: boolean
+      }
+    | null
   const [selectedIssue, setSelectedIssue] = useState<CampIssue | null>(null)
   const [issueDialogOpen, setIssueDialogOpen] = useState(false)
 
@@ -44,6 +60,25 @@ export function SubmissionDetailsPage() {
 
   useSetBreadcrumbTrail(breadcrumbItems)
 
+  if (!campId || !submissionId) {
+    return <Navigate to={campsListPath} replace />
+  }
+
+  if (!isValidSubmissionSectionSlug(sectionSlug)) {
+    return (
+      <Navigate
+        to={submissionDetailsSectionPath(
+          campId,
+          submissionId,
+          DEFAULT_SUBMISSION_SECTION_SLUG,
+        )}
+        replace
+      />
+    )
+  }
+
+  const activeSectionId = submissionSectionSlugToId(sectionSlug)!
+
   switch (state.status) {
     case "idle":
     case "loading":
@@ -54,7 +89,7 @@ export function SubmissionDetailsPage() {
         <SubmissionDetailsEmptyState
           title="Submission not found"
           description="The submission you are looking for does not exist or may have been removed."
-          backHref={campId ? campDetailsPath(campId) : CAMP_MANAGEMENT_PATH}
+          backHref={campDetailsPath(campId)}
         />
       )
 
@@ -64,7 +99,7 @@ export function SubmissionDetailsPage() {
           title="Unable to load submission"
           description={state.message}
           icon={AlertCircleIcon}
-          backHref={campId ? campDetailsPath(campId) : CAMP_MANAGEMENT_PATH}
+          backHref={campDetailsPath(campId)}
         />
       )
 
@@ -72,9 +107,21 @@ export function SubmissionDetailsPage() {
       return (
         <>
           <div className="min-w-0 space-y-4">
+            {createState?.fromCreate ? (
+              <SubmissionWizardBanner
+                submissionNo={
+                  createState.submissionNo ?? state.data.submission.submissionNo
+                }
+                isNewDraft={createState.isNewDraft}
+              />
+            ) : null}
             <SubmissionDetailsHeader data={state.data} />
             <SubmissionDetailsContent
               data={state.data}
+              campId={campId}
+              submissionId={submissionId}
+              activeSectionSlug={sectionSlug}
+              activeSectionId={activeSectionId}
               onViewIssue={(issue) => {
                 setSelectedIssue(issue)
                 setIssueDialogOpen(true)
@@ -95,6 +142,27 @@ export function SubmissionDetailsPage() {
         </>
       )
   }
+}
+
+function SubmissionWizardBanner({
+  submissionNo,
+  isNewDraft,
+}: {
+  submissionNo: string
+  isNewDraft?: boolean
+}) {
+  return (
+    <div className="rounded-lg border border-primary/20 bg-primary/5 px-4 py-3 text-sm">
+      <p className="font-medium">Multi-step submission wizard</p>
+      <p className="mt-0.5 text-muted-foreground">
+        {isNewDraft
+          ? `New submission ${submissionNo} — start with empty section data.`
+          : `Continue ${submissionNo}.`}{" "}
+        Fill in each section step by step using the navigation on the left, then
+        submit when all required details are complete.
+      </p>
+    </div>
+  )
 }
 
 function SubmissionDetailsLoadingState() {

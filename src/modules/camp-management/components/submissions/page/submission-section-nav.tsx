@@ -1,61 +1,39 @@
 import { ChevronRightIcon } from "lucide-react"
-import { useEffect, useRef, useState } from "react"
+import { useEffect, useRef } from "react"
+import { Link, useNavigate } from "react-router"
 import {
   Accordion,
   AccordionContent,
   AccordionItem,
   AccordionTrigger,
 } from "@/components/ui/accordion"
+import { findParentSectionIdFromSlug } from "@/modules/camp-management/config/submission-section-routes.config"
 import type { SubmissionSectionNavItem } from "@/modules/camp-management/types/submission-details-page"
+import { useCampRoutes } from "@/providers/camp-routes-provider"
 import { cn } from "@/lib/utils"
 
 export type SubmissionSectionNavProps = {
   items: SubmissionSectionNavItem[]
-  activeSectionId: string
-  onSelectSection: (sectionId: string) => void
+  activeSectionSlug: string
+  campId: string
+  submissionId: string
   submissionLabel: string
-}
-
-function findParentSectionId(
-  items: SubmissionSectionNavItem[],
-  leafId: string,
-): string | undefined {
-  for (const item of items) {
-    if (item.children?.some((child) => child.id === leafId)) {
-      return item.id
-    }
-  }
-  return undefined
-}
-
-function resolveExpandedParentId(
-  items: SubmissionSectionNavItem[],
-  activeSectionId: string,
-): string {
-  return (
-    findParentSectionId(items, activeSectionId) ?? items[0]?.id ?? ""
-  )
 }
 
 export function SubmissionSectionNav({
   items,
-  activeSectionId,
-  onSelectSection,
+  activeSectionSlug,
+  campId,
+  submissionId,
   submissionLabel,
 }: SubmissionSectionNavProps) {
+  const navigate = useNavigate()
+  const { submissionDetailsSectionPath } = useCampRoutes()
   const navRef = useRef<HTMLElement>(null)
-  const activeItemRef = useRef<HTMLButtonElement>(null)
+  const activeItemRef = useRef<HTMLAnchorElement>(null)
 
-  const [expandedParentId, setExpandedParentId] = useState(() =>
-    resolveExpandedParentId(items, activeSectionId),
-  )
-
-  useEffect(() => {
-    const parentId = findParentSectionId(items, activeSectionId)
-    if (parentId) {
-      setExpandedParentId(parentId)
-    }
-  }, [activeSectionId, items])
+  const expandedParentId =
+    findParentSectionIdFromSlug(items, activeSectionSlug) ?? ""
 
   useEffect(() => {
     const frame = requestAnimationFrame(() => {
@@ -65,7 +43,19 @@ export function SubmissionSectionNav({
       })
     })
     return () => cancelAnimationFrame(frame)
-  }, [activeSectionId, expandedParentId])
+  }, [activeSectionSlug, expandedParentId])
+
+  function navigateToParent(parentId: string) {
+    const parent = items.find((item) => item.id === parentId)
+    const firstChild = parent?.children?.find(
+      (child) => !child.disabled && child.slug,
+    )
+    if (firstChild?.slug) {
+      navigate(
+        submissionDetailsSectionPath(campId, submissionId, firstChild.slug),
+      )
+    }
+  }
 
   return (
     <aside className="flex max-h-[calc(100vh-8rem)] flex-col rounded-xl border bg-card shadow-sm">
@@ -77,14 +67,18 @@ export function SubmissionSectionNav({
       <nav ref={navRef} className="min-h-0 flex-1 overflow-y-auto p-2">
         <Accordion
           type="single"
-          collapsible
+          collapsible={false}
           value={expandedParentId}
-          onValueChange={(value) => setExpandedParentId(value)}
+          onValueChange={(parentId) => {
+            if (parentId && parentId !== expandedParentId) {
+              navigateToParent(parentId)
+            }
+          }}
           className="space-y-0.5"
         >
           {items.map((item) => {
             const hasActiveChild = item.children?.some(
-              (child) => child.id === activeSectionId,
+              (child) => child.slug === activeSectionSlug,
             )
 
             return (
@@ -110,26 +104,40 @@ export function SubmissionSectionNav({
                   </span>
                 </AccordionTrigger>
 
-                <AccordionContent className="pb-1 pt-0">
+                <AccordionContent className="pb-1 pt-0 [&_a]:no-underline">
                   <ul className="ml-3 space-y-0.5 border-l border-border/60 pl-2">
                     {item.children?.map((child) => {
-                      const isActive = child.id === activeSectionId
+                      if (!child.slug) {
+                        return null
+                      }
+
+                      const isActive = child.slug === activeSectionSlug
+                      const href = submissionDetailsSectionPath(
+                        campId,
+                        submissionId,
+                        child.slug,
+                      )
 
                       return (
                         <li key={child.id}>
-                          <button
+                          <Link
                             ref={isActive ? activeItemRef : undefined}
-                            type="button"
-                            disabled={child.disabled}
-                            onClick={() => onSelectSection(child.id)}
+                            to={href}
+                            aria-current={isActive ? "page" : undefined}
+                            aria-disabled={child.disabled}
                             className={cn(
-                              "flex w-full items-center rounded-md py-1.5 pl-3 pr-2 text-left text-sm transition-colors",
+                              "flex w-full items-center rounded-md py-1.5 pl-3 pr-2 text-left text-sm no-underline transition-colors",
                               child.disabled &&
-                                "cursor-not-allowed opacity-50",
+                                "pointer-events-none cursor-not-allowed opacity-50",
                               isActive
                                 ? "bg-primary/10 font-medium text-primary"
                                 : "text-muted-foreground hover:bg-muted/60 hover:text-foreground",
                             )}
+                            onClick={(event) => {
+                              if (child.disabled) {
+                                event.preventDefault()
+                              }
+                            }}
                           >
                             <span className="truncate">{child.title}</span>
                             {child.disabled ? (
@@ -137,7 +145,7 @@ export function SubmissionSectionNav({
                                 Soon
                               </span>
                             ) : null}
-                          </button>
+                          </Link>
                         </li>
                       )
                     })}

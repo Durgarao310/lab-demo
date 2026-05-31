@@ -1,10 +1,9 @@
 import {
-  AlertTriangle,
   Building2,
   HardHat,
   LayoutDashboard,
-  Settings,
   Shield,
+  ShieldCheck,
   Tent,
   Users,
 } from "lucide-react"
@@ -36,27 +35,21 @@ export const SUPER_ADMIN_SIDEBAR_ROUTES: SidebarRoute[] = [
     icon: Shield,
   },
   {
+    id: "pgmc",
+    title: "PGMC",
+    path: "/pgmc",
+    icon: ShieldCheck,
+  },
+  {
     id: "camp-management",
     title: "Camp",
     path: "/camp-management",
     icon: Tent,
   },
   {
-    id: "issues",
-    title: "Issues",
-    path: "/issues",
-    icon: AlertTriangle,
-  },
-  {
     id: "users",
     title: "Users",
     path: "/users",
     icon: Users,
-  },
-  {
-    id: "settings",
-    title: "Settings",
-    path: "/settings",
-    icon: Settings,
   },
 ]

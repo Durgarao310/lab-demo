@@ -2,6 +2,11 @@ import {
   CAMP_AERIAL_PHOTO,
   submissionImages,
 } from "@/modules/camp-management/data/mock-submission-images"
+import {
+  buildFreshSubmissionCampDetails,
+  getFreshSubmissionRecord,
+  isFreshSubmission,
+} from "@/modules/camp-management/data/fresh-submission-registry"
 import type { SubmissionCampDetails } from "@/modules/camp-management/types/submission-camp-details"
 
 function campImages(prefix: string, label: string) {
@@ -79,6 +84,16 @@ export function getSubmissionCampDetails(
   submissionNo: string,
   options?: GetSubmissionCampDetailsOptions,
 ): SubmissionCampDetails | undefined {
+  if (isFreshSubmission(submissionNo)) {
+    const record = getFreshSubmissionRecord(submissionNo)
+    if (record) {
+      return buildFreshSubmissionCampDetails(record.campId, {
+        campName: options?.campName,
+        contractorName: options?.contractorName,
+      })
+    }
+  }
+
   if (submissionNo !== "SUB-0005") {
     return undefined
   }

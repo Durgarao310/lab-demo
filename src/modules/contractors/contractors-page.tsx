@@ -1,10 +1,16 @@
 import { ModulePage } from "@/modules/shared/module-page"
+import { OrganizationListView } from "@/modules/admin/components/organization-list-view"
 
 export function ContractorsPage() {
   return (
     <ModulePage
-      title="Contractors"
-      description="Manage contractor organizations, assignments, and camp responsibilities."
-    />
+      title=""
+      description=""
+    >
+      <OrganizationListView
+        kind="contractor"
+        description="Register contractors and maintain contact details used during camp setup."
+      />
+    </ModulePage>
   )
 }

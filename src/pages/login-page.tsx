@@ -8,43 +8,66 @@ import {
   CardTitle,
 } from "@/components/ui/card"
 import { FieldError } from "@/components/ui/field"
+import { getHomePathForRole } from "@/config/navigation"
 import { useAuth } from "@/hooks/use-auth"
 import { FormBuilder } from "@/platform/form/form-builder"
 import {
   loginFormConfig,
   type LoginFormValues,
 } from "@/pages/login-form.config"
-import type { AuthUser } from "@/types/auth"
+import type { AuthUser, UserRole } from "@/types/auth"
 
-const MOCK_SUPER_ADMIN: AuthUser = {
-  id: "super-admin-1",
-  name: "Super Admin",
-  role: "SUPER_ADMIN",
+const MOCK_USERS: Record<UserRole, AuthUser> = {
+  SUPER_ADMIN: {
+    id: "super-admin-1",
+    name: "Super Admin",
+    role: "SUPER_ADMIN",
+  },
+  AUTHORITY: {
+    id: "authority-1",
+    name: "Jane Authority",
+    role: "AUTHORITY",
+  },
+  CONTRACTOR: {
+    id: "contractor-1",
+    name: "John Contractor",
+    role: "CONTRACTOR",
+  },
+  PMC: {
+    id: "pmc-1",
+    name: "Priya PMC",
+    role: "PMC",
+  },
+  PGMC: {
+    id: "pgmc-1",
+    name: "Ali PGMC",
+    role: "PGMC",
+  },
 }
 
 export function LoginPage() {
   const navigate = useNavigate()
-  const { login, isAuthenticated } = useAuth()
+  const { login, isAuthenticated, user } = useAuth()
   const [authError, setAuthError] = useState<string | null>(null)
 
   useEffect(() => {
-    if (isAuthenticated) {
-      navigate("/dashboard", { replace: true })
+    if (isAuthenticated && user) {
+      navigate(getHomePathForRole(user.role), { replace: true })
     }
-  }, [isAuthenticated, navigate])
+  }, [isAuthenticated, navigate, user])
 
   const formConfig = useMemo(
     () => ({
       ...loginFormConfig,
       actionsClassName: "mt-6 flex-col",
-      onSubmit: async (_values: LoginFormValues) => {
+      onSubmit: async (values: LoginFormValues) => {
         setAuthError(null)
 
         try {
           // TODO: replace with auth API call
           await new Promise((resolve) => setTimeout(resolve, 500))
-          login(MOCK_SUPER_ADMIN)
-          navigate("/dashboard", { replace: true })
+          login(MOCK_USERS[values.role])
+          navigate(getHomePathForRole(values.role), { replace: true })
         } catch {
           setAuthError("Invalid email or password. Please try again.")
         }
@@ -53,8 +76,8 @@ export function LoginPage() {
     [login, navigate],
   )
 
-  if (isAuthenticated) {
-    return <Navigate to="/dashboard" replace />
+  if (isAuthenticated && user) {
+    return <Navigate to={getHomePathForRole(user.role)} replace />
   }
 
   return (
@@ -62,7 +85,7 @@ export function LoginPage() {
       <CardHeader>
         <CardTitle>Sign in</CardTitle>
         <CardDescription>
-          Enter your credentials to access the LBC portal.
+          Choose a role and enter credentials to access the LBC portal.
         </CardDescription>
       </CardHeader>
 

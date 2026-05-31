@@ -45,6 +45,8 @@ import type { SubmissionWasteRow } from "@/modules/camp-management/types/submiss
 export type SubmissionSectionNavItem = {
   id: string
   title: string
+  /** URL slug for leaf sections — used in /submissions/:id/:section routes */
+  slug?: string
   disabled?: boolean
   children?: SubmissionSectionNavItem[]
 }

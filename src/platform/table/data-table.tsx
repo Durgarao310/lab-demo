@@ -1,13 +1,7 @@
 import { memo } from "react"
-import { SearchIcon, SlidersHorizontalIcon } from "lucide-react"
+import { SearchIcon } from "lucide-react"
 import { flexRender } from "@tanstack/react-table"
 import { Button } from "@/components/ui/button"
-import {
-  DropdownMenu,
-  DropdownMenuCheckboxItem,
-  DropdownMenuContent,
-  DropdownMenuTrigger,
-} from "@/components/ui/dropdown-menu"
 import { FormInput } from "@/platform/primitives/form-input"
 import {
   Empty,
@@ -34,6 +28,7 @@ import {
 } from "@/components/ui/table"
 import { cn } from "@/lib/utils"
 import { useDataTable } from "./hooks/use-data-table"
+import { TableColumnVisibilityMenu } from "./table-column-visibility-menu"
 import type { BulkAction, DataTableConfig } from "./types"
 import {
   getActionColumnSizeStyle,
@@ -42,9 +37,15 @@ import {
   stickyActionHeadClassName,
 } from "./utils/action-column"
 
+export type DataTableState<TData> = ReturnType<typeof useDataTable<TData>>
+
 export type DataTableProps<TData> = {
   config: DataTableConfig<TData>
   className?: string
+}
+
+export type DataTableViewProps<TData> = DataTableProps<TData> & {
+  tableState: DataTableState<TData>
 }
 
 const TableLoadingState = memo(function TableLoadingState({
@@ -122,7 +123,26 @@ function BulkActionsBar<TData>({
   )
 }
 
-export function DataTable<TData>({ config, className }: DataTableProps<TData>) {
+function shouldShowToolbar<TData>(config: DataTableConfig<TData>) {
+  if (config.showToolbar === false) {
+    return false
+  }
+
+  if (config.showToolbar === true) {
+    return true
+  }
+
+  return (
+    config.enableGlobalSearch !== false ||
+    config.enableColumnVisibility !== false
+  )
+}
+
+export function DataTableView<TData>({
+  config,
+  className,
+  tableState,
+}: DataTableViewProps<TData>) {
   const {
     table,
     isLoading,
@@ -130,7 +150,7 @@ export function DataTable<TData>({ config, className }: DataTableProps<TData>) {
     globalFilter,
     setGlobalFilter,
     totalCount,
-  } = useDataTable(config)
+  } = tableState
 
   const visibleColumnCount = table.getVisibleLeafColumns().length
   const pageCount = table.getPageCount()
@@ -140,49 +160,31 @@ export function DataTable<TData>({ config, className }: DataTableProps<TData>) {
     .find((column) =>
       isActionsColumn(column.id, column.columnDef.meta),
     )
+  const showToolbar = shouldShowToolbar(config)
 
   return (
     <div className={cn("flex min-w-0 w-full max-w-full flex-col gap-4", className)}>
-      <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-        {config.enableGlobalSearch !== false ? (
-          <div className="relative w-full max-w-sm">
-            <SearchIcon className="absolute top-1/2 left-2.5 size-4 -translate-y-1/2 text-muted-foreground" />
-            <FormInput
-              value={globalFilter}
-              onChange={(event) => setGlobalFilter(event.target.value)}
-              placeholder="Search..."
-              className="pl-8"
-            />
-          </div>
-        ) : (
-          <div />
-        )}
+      {showToolbar ? (
+        <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+          {config.enableGlobalSearch !== false ? (
+            <div className="relative w-full max-w-sm">
+              <SearchIcon className="absolute top-1/2 left-2.5 size-4 -translate-y-1/2 text-muted-foreground" />
+              <FormInput
+                value={globalFilter}
+                onChange={(event) => setGlobalFilter(event.target.value)}
+                placeholder="Search..."
+                className="pl-8"
+              />
+            </div>
+          ) : (
+            <div />
+          )}
 
-        {config.enableColumnVisibility !== false ? (
-          <DropdownMenu>
-            <DropdownMenuTrigger asChild>
-              <Button variant="outline" size="sm">
-                <SlidersHorizontalIcon />
-                Columns
-              </Button>
-            </DropdownMenuTrigger>
-            <DropdownMenuContent align="end">
-              {table
-                .getAllColumns()
-                .filter((column) => column.getCanHide())
-                .map((column) => (
-                  <DropdownMenuCheckboxItem
-                    key={column.id}
-                    checked={column.getIsVisible()}
-                    onCheckedChange={(value) => column.toggleVisibility(!!value)}
-                  >
-                    {column.id}
-                  </DropdownMenuCheckboxItem>
-                ))}
-            </DropdownMenuContent>
-          </DropdownMenu>
-        ) : null}
-      </div>
+          {config.enableColumnVisibility !== false ? (
+            <TableColumnVisibilityMenu table={table} />
+          ) : null}
+        </div>
+      ) : null}
 
       {config.bulkActions ? (
         <BulkActionsBar
@@ -360,5 +362,17 @@ export function DataTable<TData>({ config, className }: DataTableProps<TData>) {
         ) : null}
       </div>
     </div>
+  )
+}
+
+export function DataTable<TData>({ config, className }: DataTableProps<TData>) {
+  const tableState = useDataTable(config)
+
+  return (
+    <DataTableView
+      config={config}
+      className={className}
+      tableState={tableState}
+    />
   )
 }

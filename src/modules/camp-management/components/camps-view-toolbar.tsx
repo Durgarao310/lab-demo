@@ -1,3 +1,4 @@
+import type { ReactNode } from "react"
 import { LayoutGridIcon, ListIcon, SearchIcon } from "lucide-react"
 import { FormInput } from "@/platform/primitives/form-input"
 import { ToggleGroup, ToggleGroupItem } from "@/components/ui/toggle-group"
@@ -10,6 +11,7 @@ export type CampsViewToolbarProps = {
   viewMode: CampsViewMode
   onViewModeChange: (mode: CampsViewMode) => void
   resultCount: number
+  columnsControl?: ReactNode
 }
 
 export function CampsViewToolbar({
@@ -18,6 +20,7 @@ export function CampsViewToolbar({
   viewMode,
   onViewModeChange,
   resultCount,
+  columnsControl,
 }: CampsViewToolbarProps) {
   return (
     <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
@@ -31,7 +34,7 @@ export function CampsViewToolbar({
         />
       </div>
 
-      <div className="flex items-center justify-between gap-3 sm:justify-end">
+      <div className="flex items-center gap-3">
         <p className="text-sm text-muted-foreground">
           {resultCount} camp{resultCount === 1 ? "" : "s"}
         </p>
@@ -54,6 +57,7 @@ export function CampsViewToolbar({
             <ListIcon />
           </ToggleGroupItem>
         </ToggleGroup>
+        {columnsControl}
       </div>
     </div>
   )

@@ -1,27 +1,27 @@
+import {
+  INITIAL_CONTRACTORS,
+  INITIAL_PGMCS,
+  INITIAL_PMCS,
+} from "@/modules/admin/data/initial-admin-data"
+
 export type OrganizationOption = {
   id: string
   name: string
 }
 
-export const MOCK_CONTRACTORS: OrganizationOption[] = [
-  { id: "ctr-lt", name: "L&T Construction" },
-  { id: "ctr-gvk", name: "GVK Infra" },
-  { id: "ctr-sp", name: "Shapoorji Pallonji" },
-  { id: "ctr-meil", name: "Megha Engineering" },
-  { id: "ctr-ncc", name: "NCC Limited" },
-]
+export const MOCK_CONTRACTORS: OrganizationOption[] = INITIAL_CONTRACTORS.map(
+  ({ id, name }) => ({ id, name }),
+)
 
-export const MOCK_PMCS: OrganizationOption[] = [
-  { id: "pmc-apcrda", name: "APCRDA PMC" },
-  { id: "pmc-infra", name: "Infra Solutions PMC" },
-  { id: "pmc-urban", name: "Urban Development PMC" },
-]
+export const MOCK_PMCS: OrganizationOption[] = INITIAL_PMCS.map(({ id, name }) => ({
+  id,
+  name,
+}))
 
-export const MOCK_PGMCS: OrganizationOption[] = [
-  { id: "pgmc-alpha", name: "Alpha PGMC" },
-  { id: "pgmc-beta", name: "Beta PGMC" },
-  { id: "pgmc-gamma", name: "Gamma PGMC" },
-]
+export const MOCK_PGMCS: OrganizationOption[] = INITIAL_PGMCS.map(({ id, name }) => ({
+  id,
+  name,
+}))
 
 export const CONTRACTOR_NAME_BY_ID = Object.fromEntries(
   MOCK_CONTRACTORS.map((item) => [item.id, item.name]),
@@ -37,4 +37,10 @@ export const PGMC_NAME_BY_ID = Object.fromEntries(
 
 export function toSelectOptions(items: OrganizationOption[]) {
   return items.map((item) => ({ label: item.name, value: item.id }))
+}
+
+export function toOrganizationOptions(
+  items: Array<{ id: string; name: string }>,
+): OrganizationOption[] {
+  return items.map(({ id, name }) => ({ id, name }))
 }

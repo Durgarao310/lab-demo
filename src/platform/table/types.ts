@@ -69,6 +69,7 @@ export type DataTableConfig<TData> = {
   enableRowSelection?: boolean
   enableGlobalSearch?: boolean
   enableColumnVisibility?: boolean
+  showToolbar?: boolean
   pageSize?: number
   pageSizeOptions?: number[]
   loading?: boolean

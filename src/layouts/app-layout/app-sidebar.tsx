@@ -1,9 +1,11 @@
 import { memo } from "react"
 import { Link, useLocation, useNavigate } from "react-router"
-import { ChevronsUpDown, LogOut, Settings } from "lucide-react"
+import { ChevronsUpDown, LogOut } from "lucide-react"
 import { APP_BRAND } from "@/config/navigation"
 import { isRouteActive } from "@/config/navigation/navigation-utils"
 import { useAuth } from "@/hooks/use-auth"
+import { useOptionalRoleLayout } from "@/providers/role-layout-provider"
+import { formatUserRole } from "@/types/auth"
 import type { SidebarRoute } from "@/types/navigation"
 import {
   Collapsible,
@@ -133,7 +135,10 @@ export const AppSidebar = memo(function AppSidebar({ routes }: AppSidebarProps) 
   const { pathname } = useLocation()
   const navigate = useNavigate()
   const { user, logout } = useAuth()
+  const roleLayout = useOptionalRoleLayout()
   const BrandIcon = APP_BRAND.icon
+  const homePath = roleLayout?.homePath ?? APP_BRAND.homePath
+  const portalLabel = roleLayout?.portalLabel ?? APP_BRAND.subtitle
 
   const handleLogout = () => {
     logout()
@@ -146,14 +151,14 @@ export const AppSidebar = memo(function AppSidebar({ routes }: AppSidebarProps) 
         <SidebarMenu>
           <SidebarMenuItem>
             <SidebarMenuButton size="lg" asChild>
-              <Link to={APP_BRAND.homePath}>
+              <Link to={homePath}>
                 <div className="flex aspect-square size-8 items-center justify-center rounded-lg bg-sidebar-primary text-sidebar-primary-foreground">
                   <BrandIcon className="size-4" />
                 </div>
                 <div className="grid flex-1 text-left text-sm leading-tight">
                   <span className="truncate font-medium">{APP_BRAND.name}</span>
                   <span className="truncate text-xs text-muted-foreground">
-                    {APP_BRAND.subtitle}
+                    {portalLabel}
                   </span>
                 </div>
               </Link>
@@ -192,7 +197,7 @@ export const AppSidebar = memo(function AppSidebar({ routes }: AppSidebarProps) 
                       {user?.name ?? "User"}
                     </span>
                     <span className="truncate text-xs text-muted-foreground">
-                      {user?.role ?? "Unknown role"}
+                      {user ? formatUserRole(user.role) : "Unknown role"}
                     </span>
                   </div>
                   <ChevronsUpDown className="ml-auto size-4" />
@@ -204,12 +209,6 @@ export const AppSidebar = memo(function AppSidebar({ routes }: AppSidebarProps) 
                 align="end"
                 sideOffset={4}
               >
-                <DropdownMenuItem asChild>
-                  <Link to="/settings">
-                    <Settings />
-                    Settings
-                  </Link>
-                </DropdownMenuItem>
                 <DropdownMenuSeparator />
                 <DropdownMenuItem onClick={handleLogout}>
                   <LogOut />

@@ -1,7 +1,8 @@
+import { attachSectionSlugs } from "@/modules/camp-management/config/submission-section-routes.config"
 import type { SubmissionSectionNavItem } from "@/modules/camp-management/types/submission-details-page"
 
 export function buildSubmissionSectionNav(): SubmissionSectionNavItem[] {
-  return [
+  return attachSectionSlugs([
     {
       id: "camp-details",
       title: "Camp Details",
@@ -94,5 +95,5 @@ export function buildSubmissionSectionNav(): SubmissionSectionNavItem[] {
       title: "Muster Roll",
       children: [{ id: "muster-roll-records", title: "Muster Roll" }],
     },
-  ]
+  ])
 }

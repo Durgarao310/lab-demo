@@ -8,7 +8,7 @@ export type ModulePageProps = {
 
 export function ModulePage({ title, description, children }: ModulePageProps) {
   return (
-    <div className="space-y-6">
+    <div className="">
       <div className="space-y-1">
         <h2 className="text-xl font-semibold tracking-tight">{title}</h2>
         <p className="text-sm text-muted-foreground">{description}</p>

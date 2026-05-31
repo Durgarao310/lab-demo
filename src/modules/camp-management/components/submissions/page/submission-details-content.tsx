@@ -1,4 +1,9 @@
-import { useState } from "react"
+import { useEffect, useMemo, useState } from "react"
+import { PlusIcon } from "lucide-react"
+import { useNavigate } from "react-router"
+import { Button } from "@/components/ui/button"
+import { SUBMISSION_SECTION_SLUG_BY_ID } from "@/modules/camp-management/config/submission-section-routes.config"
+import { useCampRoutes } from "@/providers/camp-routes-provider"
 import { SubmissionCampDetailsPanel } from "@/modules/camp-management/components/submissions/page/submission-camp-details-panel"
 import { SubmissionCctvCameraDetailPanel } from "@/modules/camp-management/components/submissions/page/submission-cctv-camera-detail-panel"
 import { SubmissionCctvCamerasPanel } from "@/modules/camp-management/components/submissions/page/submission-cctv-cameras-panel"
@@ -96,6 +101,13 @@ import {
   getSubmissionSTPById,
 } from "@/modules/camp-management/data/mock-submission-utilities-data"
 import { getSubmissionWasteById } from "@/modules/camp-management/data/mock-submission-waste-data"
+import { getMockSubmissionDetailsPageData } from "@/modules/camp-management/data/mock-submission-details-page-data"
+import {
+  canCreateFreshSubmissionSection,
+  createFreshSubmissionSectionRecord,
+  getFreshSubmissionCreateLabel,
+} from "@/modules/camp-management/data/fresh-submission-data-store"
+import { isFreshSubmission } from "@/modules/camp-management/data/fresh-submission-registry"
 import type { CampIssue } from "@/modules/camp-management/types/camp-issues"
 import type { SubmissionDetailsPageViewModel } from "@/modules/camp-management/types/submission-details-page"
 
@@ -134,13 +146,47 @@ function formatSubmissionLabel(submissionNo: string) {
 }
 
 export function SubmissionDetailsContent({
-  data,
+  data: initialData,
+  campId,
+  submissionId,
+  activeSectionSlug,
+  activeSectionId,
   onViewIssue,
 }: {
   data: SubmissionDetailsPageViewModel
+  campId: string
+  submissionId: string
+  activeSectionSlug: string
+  activeSectionId: string
   onViewIssue?: (issue: CampIssue) => void
 }) {
-  const [activeSectionId, setActiveSectionId] = useState(BLOCKS_SECTION_ID)
+  const navigate = useNavigate()
+  const { submissionDetailsSectionPath } = useCampRoutes()
+  const [freshRevision, setFreshRevision] = useState(0)
+  const isFresh = isFreshSubmission(initialData.submission.submissionNo)
+  const data = useMemo(() => {
+    if (!isFresh) {
+      return initialData
+    }
+
+    return getMockSubmissionDetailsPageData({
+      campId,
+      campName: initialData.campName,
+      contractorName: initialData.contractorName,
+      submission: initialData.submission,
+    })
+  }, [campId, freshRevision, initialData, isFresh])
+  const canCreateSection =
+    isFresh && canCreateFreshSubmissionSection(activeSectionId)
+  const createSectionLabel = getFreshSubmissionCreateLabel(activeSectionId)
+
+  const handleCreateSectionRecord = () => {
+    createFreshSubmissionSectionRecord(
+      data.submission.submissionNo,
+      activeSectionId,
+    )
+    setFreshRevision((revision) => revision + 1)
+  }
   const [selectedBlockId, setSelectedBlockId] = useState<string | null>(null)
   const [selectedRoomId, setSelectedRoomId] = useState<string | null>(null)
   const [selectedToiletId, setSelectedToiletId] = useState<string | null>(null)
@@ -200,6 +246,37 @@ export function SubmissionDetailsContent({
   const [focusIssues, setFocusIssues] = useState(false)
 
   const submissionNo = data.submission.submissionNo
+
+  useEffect(() => {
+    setSelectedBlockId(null)
+    setSelectedRoomId(null)
+    setSelectedToiletId(null)
+    setSelectedBathroomId(null)
+    setSelectedWashingId(null)
+    setSelectedCookingId(null)
+    setSelectedDiningId(null)
+    setSelectedFirePointId(null)
+    setSelectedAssemblyPointId(null)
+    setSelectedAlertSystemId(null)
+    setSelectedFencingId(null)
+    setSelectedROPlantId(null)
+    setSelectedSTPId(null)
+    setSelectedOWCId(null)
+    setSelectedGeneratorRoomId(null)
+    setSelectedBoardId(null)
+    setSelectedMedicalRoomId(null)
+    setSelectedDoctorId(null)
+    setSelectedNurseId(null)
+    setSelectedFirstAiderId(null)
+    setSelectedAmbulanceId(null)
+    setSelectedCctvCameraId(null)
+    setSelectedSecurityRoomId(null)
+    setSelectedCrecheId(null)
+    setSelectedPestControlId(null)
+    setSelectedWasteId(null)
+    setSelectedMusterRollId(null)
+    setFocusIssues(false)
+  }, [activeSectionId])
 
   const selectedBlock = selectedBlockId
     ? getSubmissionBlockById(submissionNo, selectedBlockId)
@@ -309,48 +386,15 @@ export function SubmissionDetailsContent({
     ? getSubmissionMusterRollById(submissionNo, selectedMusterRollId)
     : undefined
 
-  function clearAllSelections() {
-    setSelectedBlockId(null)
-    setSelectedRoomId(null)
-    setSelectedToiletId(null)
-    setSelectedBathroomId(null)
-    setSelectedWashingId(null)
-    setSelectedCookingId(null)
-    setSelectedDiningId(null)
-    setSelectedFirePointId(null)
-    setSelectedAssemblyPointId(null)
-    setSelectedAlertSystemId(null)
-    setSelectedFencingId(null)
-    setSelectedROPlantId(null)
-    setSelectedSTPId(null)
-    setSelectedOWCId(null)
-    setSelectedGeneratorRoomId(null)
-    setSelectedBoardId(null)
-    setSelectedMedicalRoomId(null)
-    setSelectedDoctorId(null)
-    setSelectedNurseId(null)
-    setSelectedFirstAiderId(null)
-    setSelectedAmbulanceId(null)
-    setSelectedCctvCameraId(null)
-    setSelectedSecurityRoomId(null)
-    setSelectedCrecheId(null)
-    setSelectedPestControlId(null)
-    setSelectedWasteId(null)
-    setSelectedMusterRollId(null)
-  }
-
-  function handleSelectSection(sectionId: string) {
-    const leaf = data.sectionNav
-      .flatMap((item) => item.children ?? [])
-      .find((item) => item.id === sectionId)
-
-    if (leaf?.disabled) {
-      return
-    }
-
-    setActiveSectionId(sectionId)
-    setFocusIssues(false)
-    clearAllSelections()
+  function openRoomsForBlock(blockId: string) {
+    setRoomsBlockId(blockId)
+    navigate(
+      submissionDetailsSectionPath(
+        campId,
+        submissionId,
+        SUBMISSION_SECTION_SLUG_BY_ID[ROOMS_SECTION_ID],
+      ),
+    )
   }
 
   function openBlock(blockId: string) {
@@ -621,13 +665,6 @@ export function SubmissionDetailsContent({
   function openMusterRollIssues(musterRollId: string) {
     setSelectedMusterRollId(musterRollId)
     setFocusIssues(true)
-  }
-
-  function openRoomsForBlock(blockId: string) {
-    setActiveSectionId(ROOMS_SECTION_ID)
-    setRoomsBlockId(blockId)
-    clearAllSelections()
-    setFocusIssues(false)
   }
 
   function renderSanitationContent() {
@@ -1377,28 +1414,36 @@ export function SubmissionDetailsContent({
       )
     }
 
-    if (selectedBlock) {
+    if (activeSectionId === BLOCKS_SECTION_ID) {
+      if (selectedBlock) {
+        return (
+          <SubmissionBlockDetailPanel
+            block={selectedBlock}
+            submissionNo={submissionNo}
+            focusIssues={focusIssues}
+            onBack={() => {
+              setSelectedBlockId(null)
+              setFocusIssues(false)
+            }}
+            onViewIssue={onViewIssue}
+            onViewRooms={openRoomsForBlock}
+          />
+        )
+      }
+
       return (
-        <SubmissionBlockDetailPanel
-          block={selectedBlock}
-          submissionNo={submissionNo}
-          focusIssues={focusIssues}
-          onBack={() => {
-            setSelectedBlockId(null)
-            setFocusIssues(false)
-          }}
-          onViewIssue={onViewIssue}
-          onViewRooms={openRoomsForBlock}
+        <SubmissionBlocksPanel
+          blocks={data.blocks}
+          onViewBlock={openBlock}
+          onViewBlockIssues={openBlockIssues}
         />
       )
     }
 
     return (
-      <SubmissionBlocksPanel
-        blocks={data.blocks}
-        onViewBlock={openBlock}
-        onViewBlockIssues={openBlockIssues}
-      />
+      <p className="text-sm text-muted-foreground">
+        Select a section from the navigation panel.
+      </p>
     )
   }
 
@@ -1406,12 +1451,25 @@ export function SubmissionDetailsContent({
     <div className="grid gap-4 lg:grid-cols-[260px_minmax(0,1fr)]">
       <SubmissionSectionNav
         items={data.sectionNav}
-        activeSectionId={activeSectionId}
-        onSelectSection={handleSelectSection}
+        activeSectionSlug={activeSectionSlug}
+        campId={campId}
+        submissionId={submissionId}
         submissionLabel={formatSubmissionLabel(data.submission.submissionNo)}
       />
 
       <section className="min-w-0 rounded-xl border bg-card p-5 shadow-sm">
+        {canCreateSection ? (
+          <div className="mb-4 flex flex-wrap items-center justify-between gap-3 border-b pb-4">
+            <p className="text-sm text-muted-foreground">
+              Add {createSectionLabel} records for this section to complete your
+              submission.
+            </p>
+            <Button type="button" onClick={handleCreateSectionRecord}>
+              <PlusIcon />
+              Create {createSectionLabel}
+            </Button>
+          </div>
+        ) : null}
         {renderMainContent()}
       </section>
     </div>

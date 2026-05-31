@@ -2,8 +2,11 @@ import { useCallback, useMemo, useState } from "react"
 import { useNavigate } from "react-router"
 import { PlusIcon } from "lucide-react"
 import { Button } from "@/components/ui/button"
-import { DataTable } from "@/platform/table/data-table"
-import { CONTRACTOR_NAME_BY_ID } from "@/modules/camp/data/organizations"
+import { DataTableView } from "@/platform/table/data-table"
+import { useDataTable } from "@/platform/table/hooks/use-data-table"
+import { TableColumnVisibilityMenu } from "@/platform/table/table-column-visibility-menu"
+import { toOrganizationOptions } from "@/modules/camp/data/organizations"
+import { useAdminData } from "@/modules/admin/providers/admin-data-provider"
 import { useCampContext } from "@/modules/camp/providers/camp-provider"
 import { AddCampDialog } from "@/modules/dashboard/add-camp-dialog"
 import type { AddCampFormValues } from "@/modules/dashboard/add-camp-form.config"
@@ -16,23 +19,19 @@ import {
 } from "@/modules/camp-management/components/camps-view-toolbar"
 import { campDetailsPath } from "@/modules/camp-management/routes"
 import { filterCampRows } from "@/modules/camp-management/utils/filter-camp-rows"
-import { toCampListRow, type Camp } from "@/types/camp"
-
-function toCampListRows(camps: Camp[]) {
-  return camps.map((camp) =>
-    toCampListRow(
-      camp,
-      CONTRACTOR_NAME_BY_ID,
-      getMockActiveIssues(camp.id),
-    ),
-  )
-}
+import { toCampListRow } from "@/types/camp"
 
 export function CampsManagementView() {
   const navigate = useNavigate()
   const { camps, addCamp } = useCampContext()
+  const {
+    contractors,
+    pmcs,
+    pgmcs,
+    contractorNameById,
+  } = useAdminData()
   const [addCampOpen, setAddCampOpen] = useState(false)
-  const [viewMode, setViewMode] = useState<CampsViewMode>("list")
+  const [viewMode, setViewMode] = useState<CampsViewMode>("grid")
   const [search, setSearch] = useState("")
 
   const handleViewCamp = useCallback(
@@ -49,7 +48,17 @@ export function CampsManagementView() {
     [addCamp],
   )
 
-  const allRows = useMemo(() => toCampListRows(camps), [camps])
+  const allRows = useMemo(
+    () =>
+      camps.map((camp) =>
+        toCampListRow(
+          camp,
+          contractorNameById,
+          getMockActiveIssues(camp.id),
+        ),
+      ),
+    [camps, contractorNameById],
+  )
   const filteredRows = useMemo(
     () => filterCampRows(allRows, search),
     [allRows, search],
@@ -60,8 +69,20 @@ export function CampsManagementView() {
       ...createCampsTableConfig({ onViewCamp: handleViewCamp }),
       data: filteredRows,
       enableGlobalSearch: false,
+      showToolbar: false,
     }),
     [filteredRows, handleViewCamp],
+  )
+
+  const tableState = useDataTable(tableConfig)
+
+  const organizationOptions = useMemo(
+    () => ({
+      contractors: toOrganizationOptions(contractors),
+      pmcs: toOrganizationOptions(pmcs),
+      pgmcs: toOrganizationOptions(pgmcs),
+    }),
+    [contractors, pmcs, pgmcs],
   )
 
   return (
@@ -87,17 +108,23 @@ export function CampsManagementView() {
         viewMode={viewMode}
         onViewModeChange={setViewMode}
         resultCount={filteredRows.length}
+        columnsControl={
+          viewMode === "list" ? (
+            <TableColumnVisibilityMenu table={tableState.table} />
+          ) : null
+        }
       />
 
       {viewMode === "grid" ? (
         <CampsGridView rows={filteredRows} onViewCamp={handleViewCamp} />
       ) : (
-        <DataTable config={tableConfig} />
+        <DataTableView config={tableConfig} tableState={tableState} />
       )}
 
       <AddCampDialog
         open={addCampOpen}
         onOpenChange={setAddCampOpen}
+        organizationOptions={organizationOptions}
         onSubmit={handleAddCamp}
       />
     </div>

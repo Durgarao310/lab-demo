@@ -1,4 +1,10 @@
-export const USER_ROLES = ["SUPER_ADMIN"] as const
+export const USER_ROLES = [
+  "SUPER_ADMIN",
+  "AUTHORITY",
+  "CONTRACTOR",
+  "PMC",
+  "PGMC",
+] as const
 
 export type UserRole = (typeof USER_ROLES)[number]
 
@@ -20,3 +26,7 @@ export type AuthContextValue = AuthState & {
 }
 
 export const AUTH_STORAGE_KEY = "lbc:auth:user"
+
+export function formatUserRole(role: UserRole) {
+  return role.replace(/_/g, " ")
+}

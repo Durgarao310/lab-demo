@@ -41,6 +41,7 @@ import {
   getSubmissionSTPs,
 } from "@/modules/camp-management/data/mock-submission-utilities-data"
 import { getSubmissionWasteRecords } from "@/modules/camp-management/data/mock-submission-waste-data"
+import { mergeFreshSubmissionSectionItems } from "@/modules/camp-management/data/fresh-submission-data-store"
 import type { CampSubmission } from "@/modules/camp-management/types/camp-submissions"
 import type { SubmissionDetailsPageViewModel } from "@/modules/camp-management/types/submission-details-page"
 
@@ -66,32 +67,140 @@ export function getMockSubmissionDetailsPageData(
       campName: options.campName,
       contractorName: options.contractorName,
     }),
-    blocks: getSubmissionBlocks(submissionNo),
-    rooms: getSubmissionRooms(submissionNo),
-    boards: getSubmissionBoards(submissionNo),
-    toilets: getSubmissionToilets(submissionNo),
-    bathrooms: getSubmissionBathrooms(submissionNo),
-    washingAreas: getSubmissionWashingAreas(submissionNo),
-    cookingAreas: getSubmissionCookingAreas(submissionNo),
-    diningAreas: getSubmissionDiningAreas(submissionNo),
-    firePoints: getSubmissionFirePoints(submissionNo),
-    assemblyPoints: getSubmissionAssemblyPoints(submissionNo),
-    alertSystems: getSubmissionAlertSystems(submissionNo),
-    fencings: getSubmissionFencings(submissionNo),
-    roPlants: getSubmissionROPlants(submissionNo),
-    stps: getSubmissionSTPs(submissionNo),
-    owcs: getSubmissionOWCs(submissionNo),
-    generatorRooms: getSubmissionGeneratorRooms(submissionNo),
-    medicalRooms: getSubmissionMedicalRooms(submissionNo),
-    doctors: getSubmissionDoctors(submissionNo),
-    nurses: getSubmissionNurses(submissionNo),
-    firstAiders: getSubmissionFirstAiders(submissionNo),
-    ambulances: getSubmissionAmbulances(submissionNo),
-    cctvCameras: getSubmissionCctvCameras(submissionNo),
-    securityRooms: getSubmissionSecurityRooms(submissionNo),
-    creches: getSubmissionCreches(submissionNo),
-    pestControls: getSubmissionPestControls(submissionNo),
-    wasteRecords: getSubmissionWasteRecords(submissionNo),
-    musterRolls: getSubmissionMusterRolls(submissionNo),
+    blocks: mergeFreshSubmissionSectionItems(
+      submissionNo,
+      "accommodation-blocks",
+      getSubmissionBlocks(submissionNo),
+    ),
+    rooms: mergeFreshSubmissionSectionItems(
+      submissionNo,
+      "accommodation-rooms",
+      getSubmissionRooms(submissionNo),
+    ),
+    boards: mergeFreshSubmissionSectionItems(
+      submissionNo,
+      "boards-boards",
+      getSubmissionBoards(submissionNo),
+    ),
+    toilets: mergeFreshSubmissionSectionItems(
+      submissionNo,
+      "sanitation-toilets",
+      getSubmissionToilets(submissionNo),
+    ),
+    bathrooms: mergeFreshSubmissionSectionItems(
+      submissionNo,
+      "sanitation-bathrooms",
+      getSubmissionBathrooms(submissionNo),
+    ),
+    washingAreas: mergeFreshSubmissionSectionItems(
+      submissionNo,
+      "sanitation-washing",
+      getSubmissionWashingAreas(submissionNo),
+    ),
+    cookingAreas: mergeFreshSubmissionSectionItems(
+      submissionNo,
+      "food-cooking",
+      getSubmissionCookingAreas(submissionNo),
+    ),
+    diningAreas: mergeFreshSubmissionSectionItems(
+      submissionNo,
+      "food-dining",
+      getSubmissionDiningAreas(submissionNo),
+    ),
+    firePoints: mergeFreshSubmissionSectionItems(
+      submissionNo,
+      "safety-fire-points",
+      getSubmissionFirePoints(submissionNo),
+    ),
+    assemblyPoints: mergeFreshSubmissionSectionItems(
+      submissionNo,
+      "safety-assembly-points",
+      getSubmissionAssemblyPoints(submissionNo),
+    ),
+    alertSystems: mergeFreshSubmissionSectionItems(
+      submissionNo,
+      "safety-alert-system",
+      getSubmissionAlertSystems(submissionNo),
+    ),
+    fencings: mergeFreshSubmissionSectionItems(
+      submissionNo,
+      "safety-fencing",
+      getSubmissionFencings(submissionNo),
+    ),
+    roPlants: mergeFreshSubmissionSectionItems(
+      submissionNo,
+      "utilities-ro-plant",
+      getSubmissionROPlants(submissionNo),
+    ),
+    stps: mergeFreshSubmissionSectionItems(
+      submissionNo,
+      "utilities-stp",
+      getSubmissionSTPs(submissionNo),
+    ),
+    owcs: mergeFreshSubmissionSectionItems(
+      submissionNo,
+      "utilities-owc",
+      getSubmissionOWCs(submissionNo),
+    ),
+    generatorRooms: mergeFreshSubmissionSectionItems(
+      submissionNo,
+      "utilities-generator",
+      getSubmissionGeneratorRooms(submissionNo),
+    ),
+    medicalRooms: mergeFreshSubmissionSectionItems(
+      submissionNo,
+      "medical-room",
+      getSubmissionMedicalRooms(submissionNo),
+    ),
+    doctors: mergeFreshSubmissionSectionItems(
+      submissionNo,
+      "medical-doctor",
+      getSubmissionDoctors(submissionNo),
+    ),
+    nurses: mergeFreshSubmissionSectionItems(
+      submissionNo,
+      "medical-nurse",
+      getSubmissionNurses(submissionNo),
+    ),
+    firstAiders: mergeFreshSubmissionSectionItems(
+      submissionNo,
+      "medical-first-aider",
+      getSubmissionFirstAiders(submissionNo),
+    ),
+    ambulances: mergeFreshSubmissionSectionItems(
+      submissionNo,
+      "medical-ambulance",
+      getSubmissionAmbulances(submissionNo),
+    ),
+    cctvCameras: mergeFreshSubmissionSectionItems(
+      submissionNo,
+      "security-cctv",
+      getSubmissionCctvCameras(submissionNo),
+    ),
+    securityRooms: mergeFreshSubmissionSectionItems(
+      submissionNo,
+      "security-room",
+      getSubmissionSecurityRooms(submissionNo),
+    ),
+    creches: mergeFreshSubmissionSectionItems(
+      submissionNo,
+      "other-creche",
+      getSubmissionCreches(submissionNo),
+    ),
+    pestControls: mergeFreshSubmissionSectionItems(
+      submissionNo,
+      "other-pest-control",
+      getSubmissionPestControls(submissionNo),
+    ),
+    wasteRecords: mergeFreshSubmissionSectionItems(
+      submissionNo,
+      "waste-waste",
+      getSubmissionWasteRecords(submissionNo),
+    ),
+    musterRolls: mergeFreshSubmissionSectionItems(
+      submissionNo,
+      "muster-roll-records",
+      getSubmissionMusterRolls(submissionNo),
+    ),
   }
 }

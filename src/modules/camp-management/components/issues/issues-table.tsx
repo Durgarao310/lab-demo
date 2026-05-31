@@ -33,14 +33,20 @@ import {
 import type { CampIssue } from "@/modules/camp-management/types/camp-issues"
 import { cn } from "@/lib/utils"
 
+export type IssueTableRow = CampIssue & {
+  campName?: string
+}
+
 export type IssuesTableProps = {
-  issues: CampIssue[]
+  issues: IssueTableRow[]
   totalCount: number
   pageIndex: number
   pageSize: number
   pageCount: number
   onPageChange: (pageIndex: number) => void
-  onViewIssue?: (issue: CampIssue) => void
+  onViewIssue?: (issue: IssueTableRow) => void
+  showCampColumn?: boolean
+  emptyMessage?: string
 }
 
 export function IssuesTable({
@@ -51,9 +57,12 @@ export function IssuesTable({
   pageCount,
   onPageChange,
   onViewIssue,
+  showCampColumn = false,
+  emptyMessage = "No issues match the selected filters.",
 }: IssuesTableProps) {
   const rangeStart = totalCount === 0 ? 0 : pageIndex * pageSize + 1
   const rangeEnd = Math.min(totalCount, (pageIndex + 1) * pageSize)
+  const columnCount = showCampColumn ? 10 : 9
 
   return (
     <div className="space-y-4">
@@ -61,14 +70,17 @@ export function IssuesTable({
         <Table>
           <TableHeader>
             <TableRow>
-              <TableHead>Issue ID</TableHead>
-              <TableHead>Submission No.</TableHead>
-              <TableHead>Field / Section</TableHead>
-              <TableHead>Issue Description</TableHead>
-              <TableHead>Raised By</TableHead>
-              <TableHead>Raised On</TableHead>
-              <TableHead>Status</TableHead>
-              <TableHead>Priority</TableHead>
+              <TableHead className="text-left">Issue ID</TableHead>
+              {showCampColumn ? (
+                <TableHead className="text-left">Camp</TableHead>
+              ) : null}
+              <TableHead className="text-left">Submission No.</TableHead>
+              <TableHead className="text-left">Field / Section</TableHead>
+              <TableHead className="text-left">Issue Description</TableHead>
+              <TableHead className="text-center">Raised By</TableHead>
+              <TableHead className="text-center">Raised On</TableHead>
+              <TableHead className="text-center">Status</TableHead>
+              <TableHead className="text-center">Priority</TableHead>
               <TableHead className="text-right">Actions</TableHead>
             </TableRow>
           </TableHeader>
@@ -76,28 +88,33 @@ export function IssuesTable({
             {issues.length === 0 ? (
               <TableRow>
                 <TableCell
-                  colSpan={9}
+                  colSpan={columnCount}
                   className="h-24 text-center text-muted-foreground"
                 >
-                  No issues match the selected filters.
+                  {emptyMessage}
                 </TableCell>
               </TableRow>
             ) : (
               issues.map((issue) => (
                 <TableRow key={issue.id}>
-                  <TableCell className="font-medium">{issue.issueId}</TableCell>
-                  <TableCell>
+                  <TableCell className="text-left font-medium">
+                    {issue.issueId}
+                  </TableCell>
+                  {showCampColumn ? (
+                    <TableCell className="text-left">{issue.campName}</TableCell>
+                  ) : null}
+                  <TableCell className="text-left">
                     {issue.submissionNo} ({issue.submissionVersion})
                   </TableCell>
-                  <TableCell>{issue.fieldSection}</TableCell>
-                  <TableCell className="max-w-xs truncate">
+                  <TableCell className="text-left">{issue.fieldSection}</TableCell>
+                  <TableCell className="max-w-xs truncate text-left">
                     {issue.description}
                   </TableCell>
-                  <TableCell>{issue.raisedBy}</TableCell>
-                  <TableCell>
+                  <TableCell className="text-center">{issue.raisedBy}</TableCell>
+                  <TableCell className="text-center">
                     {formatDisplayDateTime(issue.raisedAt)}
                   </TableCell>
-                  <TableCell>
+                  <TableCell className="text-center">
                     <Badge
                       variant="outline"
                       className={cn(getIssueStatusBadgeClassName(issue.status))}
@@ -107,13 +124,13 @@ export function IssuesTable({
                   </TableCell>
                   <TableCell
                     className={cn(
-                      "font-medium",
+                      "text-center font-medium",
                       getIssuePriorityClassName(issue.priority),
                     )}
                   >
                     {formatIssuePriority(issue.priority)}
                   </TableCell>
-                  <TableCell>
+                  <TableCell className="text-right">
                     <div className="flex items-center justify-end gap-0.5">
                       <RowActionButton
                         label="View issue"

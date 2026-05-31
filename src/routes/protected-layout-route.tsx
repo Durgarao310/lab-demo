@@ -1,7 +1,7 @@
-import { Navigate } from "react-router"
+import { Navigate, Outlet } from "react-router"
 import { useAuth } from "@/hooks/use-auth"
-import { AppLayout } from "@/layouts/app-layout"
 import { Spinner } from "@/components/ui/spinner"
+import { AdminDataProvider } from "@/modules/admin/providers/admin-data-provider"
 
 export function ProtectedLayoutRoute() {
   const { isAuthenticated, isLoading } = useAuth()
@@ -18,5 +18,9 @@ export function ProtectedLayoutRoute() {
     return <Navigate to="/login" replace />
   }
 
-  return <AppLayout />
+  return (
+    <AdminDataProvider>
+      <Outlet />
+    </AdminDataProvider>
+  )
 }

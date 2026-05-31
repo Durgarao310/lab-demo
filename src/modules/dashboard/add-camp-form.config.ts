@@ -1,11 +1,7 @@
 import { z } from "zod"
 import { CAMP_STATUSES } from "@/types/camp"
-import {
-  MOCK_CONTRACTORS,
-  MOCK_PMCS,
-  MOCK_PGMCS,
-  toSelectOptions,
-} from "@/modules/camp/data/organizations"
+import type { OrganizationOption } from "@/modules/camp/data/organizations"
+import { toSelectOptions } from "@/modules/camp/data/organizations"
 import { defineFormConfig } from "@/platform/form/types"
 
 const areaUnitValues = ["sqft", "sqm", "acre", "hectare"] as const
@@ -79,7 +75,18 @@ const areaUnitOptions = [
   { label: "Hectare", value: "hectare" },
 ]
 
-export const addCampFormConfig = defineFormConfig<AddCampFormValues>({
+export type AddCampOrganizationOptions = {
+  contractors: OrganizationOption[]
+  pmcs: OrganizationOption[]
+  pgmcs: OrganizationOption[]
+}
+
+export function createAddCampFormConfig({
+  contractors,
+  pmcs,
+  pgmcs,
+}: AddCampOrganizationOptions) {
+  return defineFormConfig<AddCampFormValues>({
   id: "add-camp-form",
   schema: addCampFormSchema,
   submitLabel: "Add camp",
@@ -181,14 +188,14 @@ export const addCampFormConfig = defineFormConfig<AddCampFormValues>({
           name: "contractor",
           label: "Contractor",
           required: true,
-          loadOptions: async () => toSelectOptions(MOCK_CONTRACTORS),
+          loadOptions: async () => toSelectOptions(contractors),
         },
         {
           type: "multiSelect",
           name: "pmc",
           label: "PMC",
           required: true,
-          options: toSelectOptions(MOCK_PMCS),
+          options: toSelectOptions(pmcs),
           className: "md:col-span-2",
         },
         {
@@ -196,7 +203,7 @@ export const addCampFormConfig = defineFormConfig<AddCampFormValues>({
           name: "pgmc",
           label: "PGMC",
           required: true,
-          options: toSelectOptions(MOCK_PGMCS),
+          options: toSelectOptions(pgmcs),
           className: "md:col-span-2",
         },
       ],
@@ -305,4 +312,5 @@ export const addCampFormConfig = defineFormConfig<AddCampFormValues>({
       ],
     },
   ],
-})
+  })
+}
