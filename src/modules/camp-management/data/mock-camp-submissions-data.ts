@@ -1,4 +1,5 @@
 import type { CampSubmissionsData } from "@/modules/camp-management/types/camp-submissions"
+import { getFreshContractorSubmissions } from "@/modules/contractor/data/fresh-contractor-submissions"
 
 function buildCampOneSubmissions(contractorName: string): CampSubmissionsData {
   return {
@@ -169,10 +170,20 @@ export function getMockCampSubmissionsData(
   campId: string,
   contractorName: string,
 ): CampSubmissionsData {
-  if (campId === "camp-1") {
-    return buildCampOneSubmissions(contractorName)
-  }
+  const baseData =
+    campId === "camp-1"
+      ? buildCampOneSubmissions(contractorName)
+      : buildGenericSubmissions(
+          campId,
+          contractorName,
+          SUBMISSION_COUNT_BY_CAMP[campId] ?? 3,
+        )
 
-  const count = SUBMISSION_COUNT_BY_CAMP[campId] ?? 3
-  return buildGenericSubmissions(campId, contractorName, count)
+  return {
+    ...baseData,
+    submissions: [
+      ...getFreshContractorSubmissions(campId),
+      ...baseData.submissions,
+    ],
+  }
 }

@@ -4,6 +4,7 @@ import {
   MEDICAL_STAFF_PHOTO,
   submissionImages,
 } from "@/modules/camp-management/data/mock-submission-images"
+import { mergeFreshSubmissionSectionItems } from "@/modules/camp-management/data/fresh-submission-data-store"
 import type {
   SubmissionAmbulanceComponents,
   SubmissionAmbulanceRow,
@@ -246,7 +247,8 @@ function emptyIfNotSub0005<T>(submissionNo: string, data: T): T | [] {
 export function getSubmissionMedicalRooms(
   submissionNo: string,
 ): SubmissionMedicalRoomRow[] {
-  return emptyIfNotSub0005(submissionNo, SUB_0005_MEDICAL_ROOMS)
+  const fallbackItems = emptyIfNotSub0005(submissionNo, SUB_0005_MEDICAL_ROOMS)
+  return mergeFreshSubmissionSectionItems(submissionNo, "medical-room", fallbackItems)
 }
 
 export function getSubmissionMedicalRoomById(
@@ -271,7 +273,12 @@ export function getSubmissionMedicalRoomComponents(
 export function getSubmissionDoctors(
   submissionNo: string,
 ): SubmissionDoctorRow[] {
-  return emptyIfNotSub0005(submissionNo, SUB_0005_DOCTORS)
+  const fallbackItems = emptyIfNotSub0005(submissionNo, SUB_0005_DOCTORS)
+  return mergeFreshSubmissionSectionItems(
+    submissionNo,
+    "medical-doctor",
+    fallbackItems,
+  )
 }
 
 export function getSubmissionDoctorById(
@@ -284,7 +291,12 @@ export function getSubmissionDoctorById(
 export function getSubmissionNurses(
   submissionNo: string,
 ): SubmissionNurseRow[] {
-  return emptyIfNotSub0005(submissionNo, SUB_0005_NURSES)
+  const fallbackItems = emptyIfNotSub0005(submissionNo, SUB_0005_NURSES)
+  return mergeFreshSubmissionSectionItems(
+    submissionNo,
+    "medical-nurse",
+    fallbackItems,
+  )
 }
 
 export function getSubmissionNurseById(
@@ -297,7 +309,12 @@ export function getSubmissionNurseById(
 export function getSubmissionFirstAiders(
   submissionNo: string,
 ): SubmissionFirstAiderRow[] {
-  return emptyIfNotSub0005(submissionNo, SUB_0005_FIRST_AIDERS)
+  const fallbackItems = emptyIfNotSub0005(submissionNo, SUB_0005_FIRST_AIDERS)
+  return mergeFreshSubmissionSectionItems(
+    submissionNo,
+    "medical-first-aider",
+    fallbackItems,
+  )
 }
 
 export function getSubmissionFirstAiderById(
@@ -312,7 +329,90 @@ export function getSubmissionFirstAiderById(
 export function getSubmissionAmbulances(
   submissionNo: string,
 ): SubmissionAmbulanceRow[] {
-  return emptyIfNotSub0005(submissionNo, SUB_0005_AMBULANCES)
+  const fallbackItems = emptyIfNotSub0005(submissionNo, SUB_0005_AMBULANCES)
+  return mergeFreshSubmissionSectionItems(
+    submissionNo,
+    "medical-ambulance",
+    fallbackItems,
+  )
+}
+
+export function createEmptySubmissionMedicalRoom(
+  sequence: number,
+): SubmissionMedicalRoomRow {
+  return {
+    id: `med-room-${sequence}`,
+    code: `MR-${sequence}`,
+    areaLabel: "",
+    status: "inactive",
+    issueCount: 0,
+    remark: "",
+    images: [],
+  }
+}
+
+export function createEmptySubmissionDoctor(sequence: number): SubmissionDoctorRow {
+  return {
+    id: `doc-${sequence}`,
+    name: `Doctor ${sequence}`,
+    mobileNumber: "",
+    qualification: "",
+    specialization: "",
+    registrationNumber: "",
+    visitSchedule: "fulltime",
+    status: "inactive",
+    issueCount: 0,
+    remark: "",
+    images: [],
+  }
+}
+
+export function createEmptySubmissionNurse(sequence: number): SubmissionNurseRow {
+  return {
+    id: `nurse-${sequence}`,
+    name: `Nurse ${sequence}`,
+    mobileNumber: "",
+    qualification: "",
+    registrationNumber: "",
+    visitSchedule: "fulltime",
+    status: "inactive",
+    issueCount: 0,
+    remark: "",
+    images: [],
+  }
+}
+
+export function createEmptySubmissionFirstAider(
+  sequence: number,
+): SubmissionFirstAiderRow {
+  return {
+    id: `first-aider-${sequence}`,
+    name: `First Aider ${sequence}`,
+    mobileNumber: "",
+    qualification: "",
+    certificationNumber: "",
+    certificationExpiryLabel: "",
+    status: "inactive",
+    issueCount: 0,
+    remark: "",
+    images: [],
+  }
+}
+
+export function createEmptySubmissionAmbulance(
+  sequence: number,
+): SubmissionAmbulanceRow {
+  return {
+    id: `ambulance-${sequence}`,
+    code: `AMB-${sequence}`,
+    vehicleNumber: "",
+    driverName: "",
+    driverMobile: "",
+    status: "inactive",
+    issueCount: 0,
+    remark: "",
+    images: [],
+  }
 }
 
 export function getSubmissionAmbulanceById(

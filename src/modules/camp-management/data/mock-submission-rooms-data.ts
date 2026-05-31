@@ -1,4 +1,6 @@
+import { mergeFreshSubmissionSectionItems } from "@/modules/camp-management/data/fresh-submission-data-store"
 import type { SubmissionRoomRow } from "@/modules/camp-management/types/submission-rooms"
+import type { SubmissionBlockRow } from "@/modules/camp-management/types/submission-blocks"
 import {
   ROOM_BUNK_PHOTO,
   ROOM_INTERIOR_PHOTO,
@@ -129,12 +131,35 @@ export const SUB_0005_ROOMS: SubmissionRoomRow[] = [
   },
 ]
 
-export function getSubmissionRooms(submissionNo: string): SubmissionRoomRow[] {
-  if (submissionNo === "SUB-0005") {
-    return SUB_0005_ROOMS
+export function createEmptySubmissionRoom(
+  sequence: number,
+  block?: Pick<SubmissionBlockRow, "id" | "name">,
+): SubmissionRoomRow {
+  return {
+    id: `room-${sequence}`,
+    blockId: block?.id ?? "",
+    blockName: block?.name ?? "",
+    roomNo: `Room ${sequence}`,
+    code: `ROOM-${sequence}`,
+    capacity: 0,
+    occupancy: 0,
+    roomSizeSubmitted: "",
+    wallType: "",
+    issueCount: 0,
+    reviewStatus: "under_review",
+    status: "inactive",
+    remarks: "",
+    images: [],
   }
+}
 
-  return []
+export function getSubmissionRooms(submissionNo: string): SubmissionRoomRow[] {
+  const fallbackItems = submissionNo === "SUB-0005" ? SUB_0005_ROOMS : []
+  return mergeFreshSubmissionSectionItems(
+    submissionNo,
+    "accommodation-rooms",
+    fallbackItems,
+  )
 }
 
 export function getSubmissionRoomsByBlock(

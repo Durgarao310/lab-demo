@@ -1,3 +1,4 @@
+import type { ReactNode } from "react"
 import { SubmissionAvailabilityComponentCard } from "@/modules/camp-management/components/submissions/page/submission-availability-component-card"
 import {
   SUBMISSION_ROOM_AMENITY_FIELDS,
@@ -21,19 +22,24 @@ function getExtraFields(
 }
 
 export function SubmissionRoomAmenitiesSection({
+  action,
   roomNo,
   amenities,
 }: {
+  action?: ReactNode
   roomNo: string
   amenities: SubmissionRoomAmenities | null
 }) {
   return (
     <section className="space-y-2">
-      <div>
-        <h4 className="text-sm font-semibold">Room Amenities</h4>
-        <p className="text-xs text-muted-foreground">
-          Submitted components for Room {roomNo}.
-        </p>
+      <div className="flex flex-wrap items-start justify-between gap-3">
+        <div>
+          <h4 className="text-sm font-semibold">Room Amenities</h4>
+          <p className="text-xs text-muted-foreground">
+            Submitted components for Room {roomNo}.
+          </p>
+        </div>
+        {action}
       </div>
 
       {!amenities ? (

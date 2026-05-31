@@ -19,10 +19,12 @@ import { cn } from "@/lib/utils"
 
 export function SubmissionDiningPanel({
   diningAreas,
+  isFreshDraft = false,
   onViewDining,
   onViewDiningIssues,
 }: {
   diningAreas: SubmissionDiningAreaRow[]
+  isFreshDraft?: boolean
   onViewDining?: (diningAreaId: string) => void
   onViewDiningIssues?: (diningAreaId: string) => void
 }) {
@@ -47,11 +49,9 @@ export function SubmissionDiningPanel({
       <div className="grid grid-cols-2 gap-3 sm:grid-cols-3">
         <SummaryPill label="Areas" value={diningAreas.length.toString()} />
         <SummaryPill label="Capacity" value={totalCapacity.toString()} />
-        <SummaryPill
-          label="Issues"
-          value={totalIssues.toString()}
-          danger={totalIssues > 0}
-        />
+        {!isFreshDraft ? (
+          <SummaryPill label="Issues" value={totalIssues.toString()} danger={totalIssues > 0} />
+        ) : null}
       </div>
 
       <div className="overflow-hidden rounded-xl border">
@@ -64,7 +64,7 @@ export function SubmissionDiningPanel({
               <TableHead>Capacity</TableHead>
               <TableHead>Status</TableHead>
               <TableHead>Images</TableHead>
-              <TableHead>Issues</TableHead>
+              {!isFreshDraft ? <TableHead>Issues</TableHead> : null}
               <TableHead className="w-12" />
             </TableRow>
           </TableHeader>
@@ -72,7 +72,7 @@ export function SubmissionDiningPanel({
             {diningAreas.length === 0 ? (
               <TableRow>
                 <TableCell
-                  colSpan={8}
+                  colSpan={isFreshDraft ? 7 : 8}
                   className="h-24 text-center text-muted-foreground"
                 >
                   No dining areas submitted.
@@ -93,27 +93,19 @@ export function SubmissionDiningPanel({
                   <TableCell>
                     <SubmissionImageThumbnails images={area.images} />
                   </TableCell>
-                  <TableCell>
-                    {area.issueCount > 0 ? (
-                      <button
-                        type="button"
-                        className="inline-flex"
-                        onClick={(event) => {
-                          event.stopPropagation()
-                          onViewDiningIssues?.(area.id)
-                        }}
-                      >
-                        <Badge
-                          variant="outline"
-                          className="cursor-pointer border-red-200 bg-red-50 text-red-700 hover:bg-red-100"
-                        >
-                          {area.issueCount}
-                        </Badge>
-                      </button>
-                    ) : (
-                      "0"
-                    )}
-                  </TableCell>
+                  {!isFreshDraft ? (
+                    <TableCell>
+                      {area.issueCount > 0 ? (
+                        <button type="button" className="inline-flex" onClick={(event) => { event.stopPropagation(); onViewDiningIssues?.(area.id) }}>
+                          <Badge variant="outline" className="cursor-pointer border-red-200 bg-red-50 text-red-700 hover:bg-red-100">
+                            {area.issueCount}
+                          </Badge>
+                        </button>
+                      ) : (
+                        "0"
+                      )}
+                    </TableCell>
+                  ) : null}
                   <TableCell>
                     <Button
                       type="button"

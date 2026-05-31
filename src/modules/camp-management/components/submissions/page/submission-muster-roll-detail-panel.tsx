@@ -21,12 +21,14 @@ import {
 import { cn } from "@/lib/utils"
 
 export function SubmissionMusterRollDetailPanel({
+  isFreshDraft = false,
   musterRoll,
   submissionNo,
   focusIssues,
   onBack,
   onViewIssue,
 }: {
+  isFreshDraft?: boolean
   musterRoll: SubmissionMusterRollRow
   submissionNo: string
   focusIssues?: boolean
@@ -62,11 +64,13 @@ export function SubmissionMusterRollDetailPanel({
         <DetailPill label="Shift" value={MUSTER_SHIFT_LABELS[musterRoll.shift]} />
         <DetailPill label="Present" value={musterRoll.presentCount.toString()} />
         <DetailPill label="Absent" value={musterRoll.absentCount.toString()} />
-        <DetailPill
-          label="Issues"
-          value={musterRoll.issueCount.toString()}
-          danger={musterRoll.issueCount > 0}
-        />
+        {isFreshDraft ? null : (
+          <DetailPill
+            label="Issues"
+            value={musterRoll.issueCount.toString()}
+            danger={musterRoll.issueCount > 0}
+          />
+        )}
       </div>
 
       <SubmissionSubmittedImages images={musterRoll.images} />
@@ -78,55 +82,57 @@ export function SubmissionMusterRollDetailPanel({
         </div>
       ) : null}
 
-      <section className="space-y-2">
-        <h4 className="text-sm font-semibold">Entries</h4>
-        <div className="overflow-hidden rounded-xl border">
-          <Table>
-            <TableHeader>
-              <TableRow>
-                <TableHead>Member Name</TableHead>
-                <TableHead>Present</TableHead>
-                <TableHead>Remark</TableHead>
-              </TableRow>
-            </TableHeader>
-            <TableBody>
-              {entries.length === 0 ? (
+      {isFreshDraft ? null : (
+        <section className="space-y-2">
+          <h4 className="text-sm font-semibold">Entries</h4>
+          <div className="overflow-hidden rounded-xl border">
+            <Table>
+              <TableHeader>
                 <TableRow>
-                  <TableCell
-                    colSpan={3}
-                    className="h-24 text-center text-muted-foreground"
-                  >
-                    No entries submitted.
-                  </TableCell>
+                  <TableHead>Member Name</TableHead>
+                  <TableHead>Present</TableHead>
+                  <TableHead>Remark</TableHead>
                 </TableRow>
-              ) : (
-                entries.map((entry) => (
-                  <TableRow key={entry.id}>
-                    <TableCell className="font-medium">
-                      {entry.memberName}
+              </TableHeader>
+              <TableBody>
+                {entries.length === 0 ? (
+                  <TableRow>
+                    <TableCell
+                      colSpan={3}
+                      className="h-24 text-center text-muted-foreground"
+                    >
+                      No entries submitted.
                     </TableCell>
-                    <TableCell>
-                      <Badge
-                        variant="outline"
-                        className={
-                          entry.present
-                            ? "border-emerald-200 bg-emerald-50 text-emerald-700"
-                            : "border-red-200 bg-red-50 text-red-700"
-                        }
-                      >
-                        {entry.present ? "Present" : "Absent"}
-                      </Badge>
-                    </TableCell>
-                    <TableCell>{entry.remark ?? "—"}</TableCell>
                   </TableRow>
-                ))
-              )}
-            </TableBody>
-          </Table>
-        </div>
-      </section>
+                ) : (
+                  entries.map((entry) => (
+                    <TableRow key={entry.id}>
+                      <TableCell className="font-medium">
+                        {entry.memberName}
+                      </TableCell>
+                      <TableCell>
+                        <Badge
+                          variant="outline"
+                          className={
+                            entry.present
+                              ? "border-emerald-200 bg-emerald-50 text-emerald-700"
+                              : "border-red-200 bg-red-50 text-red-700"
+                          }
+                        >
+                          {entry.present ? "Present" : "Absent"}
+                        </Badge>
+                      </TableCell>
+                      <TableCell>{entry.remark ?? "—"}</TableCell>
+                    </TableRow>
+                  ))
+                )}
+              </TableBody>
+            </Table>
+          </div>
+        </section>
+      )}
 
-      {musterRoll.issueCount > 0 ? (
+      {!isFreshDraft && musterRoll.issueCount > 0 ? (
         <Button
           type="button"
           variant="outline"
@@ -143,14 +149,16 @@ export function SubmissionMusterRollDetailPanel({
         </Button>
       ) : null}
 
-      <div id={`muster-issues-${musterRoll.id}`}>
-        <SubmissionBlockIssuesSection
-          blockName={`Muster Roll ${musterRoll.code}`}
-          issues={issues}
-          focusOnMount={focusIssues}
-          onViewIssue={onViewIssue}
-        />
-      </div>
+      {isFreshDraft ? null : (
+        <div id={`muster-issues-${musterRoll.id}`}>
+          <SubmissionBlockIssuesSection
+            blockName={`Muster Roll ${musterRoll.code}`}
+            issues={issues}
+            focusOnMount={focusIssues}
+            onViewIssue={onViewIssue}
+          />
+        </div>
+      )}
     </div>
   )
 }

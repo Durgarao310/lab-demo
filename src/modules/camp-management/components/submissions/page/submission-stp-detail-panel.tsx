@@ -16,12 +16,14 @@ import { cn } from "@/lib/utils"
 
 export function SubmissionSTPDetailPanel({
   stp,
+  isFreshDraft = false,
   submissionNo,
   focusIssues,
   onBack,
   onViewIssue,
 }: {
   stp: SubmissionSTPRow
+  isFreshDraft?: boolean
   submissionNo: string
   focusIssues?: boolean
   onBack: () => void
@@ -52,11 +54,9 @@ export function SubmissionSTPDetailPanel({
         <DetailPill label="Code" value={stp.code} />
         <DetailPill label="Area" value={stp.areaLabel} />
         <DetailPill label="Capacity (KL)" value={stp.capacityKL.toString()} />
-        <DetailPill
-          label="Issues"
-          value={stp.issueCount.toString()}
-          danger={stp.issueCount > 0}
-        />
+        {!isFreshDraft ? (
+          <DetailPill label="Issues" value={stp.issueCount.toString()} danger={stp.issueCount > 0} />
+        ) : null}
       </div>
 
       <SubmissionSubmittedImages images={stp.images} />
@@ -68,7 +68,7 @@ export function SubmissionSTPDetailPanel({
         </div>
       ) : null}
 
-      {components ? (
+      {!isFreshDraft && components ? (
         <SubmissionSanitationComponentsSection
           title="STP Components"
           fields={SUBMISSION_STP_COMPONENT_FIELDS}
@@ -81,7 +81,7 @@ export function SubmissionSTPDetailPanel({
         />
       ) : null}
 
-      {stp.issueCount > 0 ? (
+      {!isFreshDraft && stp.issueCount > 0 ? (
         <Button
           type="button"
           variant="outline"
@@ -97,14 +97,16 @@ export function SubmissionSTPDetailPanel({
         </Button>
       ) : null}
 
-      <div id={`stp-issues-${stp.id}`}>
-        <SubmissionBlockIssuesSection
-          blockName={`STP ${stp.code}`}
-          issues={issues}
-          focusOnMount={focusIssues}
-          onViewIssue={onViewIssue}
-        />
-      </div>
+      {!isFreshDraft ? (
+        <div id={`stp-issues-${stp.id}`}>
+          <SubmissionBlockIssuesSection
+            blockName={`STP ${stp.code}`}
+            issues={issues}
+            focusOnMount={focusIssues}
+            onViewIssue={onViewIssue}
+          />
+        </div>
+      ) : null}
     </div>
   )
 }

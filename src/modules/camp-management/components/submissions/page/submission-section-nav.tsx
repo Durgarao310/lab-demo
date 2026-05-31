@@ -1,6 +1,6 @@
 import { ChevronRightIcon } from "lucide-react"
 import { useEffect, useRef } from "react"
-import { Link, useNavigate } from "react-router"
+import { Link, useLocation, useNavigate } from "react-router"
 import {
   Accordion,
   AccordionContent,
@@ -27,6 +27,7 @@ export function SubmissionSectionNav({
   submissionId,
   submissionLabel,
 }: SubmissionSectionNavProps) {
+  const location = useLocation()
   const navigate = useNavigate()
   const { submissionDetailsSectionPath } = useCampRoutes()
   const navRef = useRef<HTMLElement>(null)
@@ -51,9 +52,9 @@ export function SubmissionSectionNav({
       (child) => !child.disabled && child.slug,
     )
     if (firstChild?.slug) {
-      navigate(
-        submissionDetailsSectionPath(campId, submissionId, firstChild.slug),
-      )
+      navigate(submissionDetailsSectionPath(campId, submissionId, firstChild.slug), {
+        state: location.state,
+      })
     }
   }
 
@@ -123,6 +124,7 @@ export function SubmissionSectionNav({
                           <Link
                             ref={isActive ? activeItemRef : undefined}
                             to={href}
+                            state={location.state}
                             aria-current={isActive ? "page" : undefined}
                             aria-disabled={child.disabled}
                             className={cn(

@@ -18,10 +18,12 @@ import {
 import { cn } from "@/lib/utils"
 
 export function SubmissionCctvCamerasPanel({
+  isFreshDraft = false,
   cctvCameras,
   onViewCctvCamera,
   onViewCctvCameraIssues,
 }: {
+  isFreshDraft?: boolean
   cctvCameras: SubmissionCctvCameraRow[]
   onViewCctvCamera?: (cameraId: string) => void
   onViewCctvCameraIssues?: (cameraId: string) => void
@@ -39,11 +41,13 @@ export function SubmissionCctvCamerasPanel({
 
       <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
         <SummaryPill label="Cameras" value={cctvCameras.length.toString()} />
-        <SummaryPill
-          label="Issues"
-          value={totalIssues.toString()}
-          danger={totalIssues > 0}
-        />
+        {isFreshDraft ? null : (
+          <SummaryPill
+            label="Issues"
+            value={totalIssues.toString()}
+            danger={totalIssues > 0}
+          />
+        )}
         <SummaryPill
           label="Indoor"
           value={
@@ -67,7 +71,7 @@ export function SubmissionCctvCamerasPanel({
               <TableHead>Type</TableHead>
               <TableHead>Status</TableHead>
               <TableHead>Images</TableHead>
-              <TableHead>Issues</TableHead>
+              {isFreshDraft ? null : <TableHead>Issues</TableHead>}
               <TableHead className="w-12" />
             </TableRow>
           </TableHeader>
@@ -75,7 +79,7 @@ export function SubmissionCctvCamerasPanel({
             {cctvCameras.length === 0 ? (
               <TableRow>
                 <TableCell
-                  colSpan={7}
+                  colSpan={isFreshDraft ? 6 : 7}
                   className="h-24 text-center text-muted-foreground"
                 >
                   No CCTV cameras submitted.
@@ -97,27 +101,29 @@ export function SubmissionCctvCamerasPanel({
                   <TableCell>
                     <SubmissionImageThumbnails images={item.images} />
                   </TableCell>
-                  <TableCell>
-                    {item.issueCount > 0 ? (
-                      <button
-                        type="button"
-                        className="inline-flex"
-                        onClick={(event) => {
-                          event.stopPropagation()
-                          onViewCctvCameraIssues?.(item.id)
-                        }}
-                      >
-                        <Badge
-                          variant="outline"
-                          className="cursor-pointer border-red-200 bg-red-50 text-red-700 hover:bg-red-100"
+                  {isFreshDraft ? null : (
+                    <TableCell>
+                      {item.issueCount > 0 ? (
+                        <button
+                          type="button"
+                          className="inline-flex"
+                          onClick={(event) => {
+                            event.stopPropagation()
+                            onViewCctvCameraIssues?.(item.id)
+                          }}
                         >
-                          {item.issueCount}
-                        </Badge>
-                      </button>
-                    ) : (
-                      "0"
-                    )}
-                  </TableCell>
+                          <Badge
+                            variant="outline"
+                            className="cursor-pointer border-red-200 bg-red-50 text-red-700 hover:bg-red-100"
+                          >
+                            {item.issueCount}
+                          </Badge>
+                        </button>
+                      ) : (
+                        "0"
+                      )}
+                    </TableCell>
+                  )}
                   <TableCell>
                     <Button
                       type="button"

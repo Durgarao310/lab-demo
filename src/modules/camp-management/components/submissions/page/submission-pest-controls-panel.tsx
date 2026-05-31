@@ -18,10 +18,12 @@ import {
 import { cn } from "@/lib/utils"
 
 export function SubmissionPestControlsPanel({
+  isFreshDraft = false,
   pestControls,
   onViewPestControl,
   onViewPestControlIssues,
 }: {
+  isFreshDraft?: boolean
   pestControls: SubmissionPestControlRow[]
   onViewPestControl?: (pestControlId: string) => void
   onViewPestControlIssues?: (pestControlId: string) => void
@@ -42,11 +44,13 @@ export function SubmissionPestControlsPanel({
 
       <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
         <SummaryPill label="Records" value={pestControls.length.toString()} />
-        <SummaryPill
-          label="Issues"
-          value={totalIssues.toString()}
-          danger={totalIssues > 0}
-        />
+        {isFreshDraft ? null : (
+          <SummaryPill
+            label="Issues"
+            value={totalIssues.toString()}
+            danger={totalIssues > 0}
+          />
+        )}
         <SummaryPill
           label="Completed"
           value={
@@ -74,7 +78,7 @@ export function SubmissionPestControlsPanel({
               <TableHead>Scheduled</TableHead>
               <TableHead>Status</TableHead>
               <TableHead>Images</TableHead>
-              <TableHead>Issues</TableHead>
+              {isFreshDraft ? null : <TableHead>Issues</TableHead>}
               <TableHead className="w-12" />
             </TableRow>
           </TableHeader>
@@ -82,7 +86,7 @@ export function SubmissionPestControlsPanel({
             {pestControls.length === 0 ? (
               <TableRow>
                 <TableCell
-                  colSpan={7}
+                  colSpan={isFreshDraft ? 6 : 7}
                   className="h-24 text-center text-muted-foreground"
                 >
                   No pest control records submitted.
@@ -106,27 +110,29 @@ export function SubmissionPestControlsPanel({
                   <TableCell>
                     <SubmissionImageThumbnails images={item.images} />
                   </TableCell>
-                  <TableCell>
-                    {item.issueCount > 0 ? (
-                      <button
-                        type="button"
-                        className="inline-flex"
-                        onClick={(event) => {
-                          event.stopPropagation()
-                          onViewPestControlIssues?.(item.id)
-                        }}
-                      >
-                        <Badge
-                          variant="outline"
-                          className="cursor-pointer border-red-200 bg-red-50 text-red-700 hover:bg-red-100"
+                  {isFreshDraft ? null : (
+                    <TableCell>
+                      {item.issueCount > 0 ? (
+                        <button
+                          type="button"
+                          className="inline-flex"
+                          onClick={(event) => {
+                            event.stopPropagation()
+                            onViewPestControlIssues?.(item.id)
+                          }}
                         >
-                          {item.issueCount}
-                        </Badge>
-                      </button>
-                    ) : (
-                      "0"
-                    )}
-                  </TableCell>
+                          <Badge
+                            variant="outline"
+                            className="cursor-pointer border-red-200 bg-red-50 text-red-700 hover:bg-red-100"
+                          >
+                            {item.issueCount}
+                          </Badge>
+                        </button>
+                      ) : (
+                        "0"
+                      )}
+                    </TableCell>
+                  )}
                   <TableCell>
                     <Button
                       type="button"

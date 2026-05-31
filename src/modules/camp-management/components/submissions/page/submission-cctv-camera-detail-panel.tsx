@@ -16,12 +16,14 @@ import {
 import { cn } from "@/lib/utils"
 
 export function SubmissionCctvCameraDetailPanel({
+  isFreshDraft = false,
   cctvCamera,
   submissionNo,
   focusIssues,
   onBack,
   onViewIssue,
 }: {
+  isFreshDraft?: boolean
   cctvCamera: SubmissionCctvCameraRow
   submissionNo: string
   focusIssues?: boolean
@@ -60,11 +62,13 @@ export function SubmissionCctvCameraDetailPanel({
         <DetailPill label="Code" value={cctvCamera.code} />
         <DetailPill label="Location" value={cctvCamera.location} />
         <DetailPill label="Type" value={CCTV_TYPE_LABELS[cctvCamera.type]} />
-        <DetailPill
-          label="Issues"
-          value={cctvCamera.issueCount.toString()}
-          danger={cctvCamera.issueCount > 0}
-        />
+        {isFreshDraft ? null : (
+          <DetailPill
+            label="Issues"
+            value={cctvCamera.issueCount.toString()}
+            danger={cctvCamera.issueCount > 0}
+          />
+        )}
       </div>
 
       <SubmissionSubmittedImages images={cctvCamera.images} />
@@ -76,7 +80,7 @@ export function SubmissionCctvCameraDetailPanel({
         </div>
       ) : null}
 
-      {components ? (
+      {!isFreshDraft && components ? (
         <SubmissionSanitationComponentsSection
           title="CCTV Components"
           fields={SUBMISSION_CCTV_COMPONENT_FIELDS}
@@ -89,7 +93,7 @@ export function SubmissionCctvCameraDetailPanel({
         />
       ) : null}
 
-      {cctvCamera.issueCount > 0 ? (
+      {!isFreshDraft && cctvCamera.issueCount > 0 ? (
         <Button
           type="button"
           variant="outline"
@@ -106,14 +110,16 @@ export function SubmissionCctvCameraDetailPanel({
         </Button>
       ) : null}
 
-      <div id={`cctv-issues-${cctvCamera.id}`}>
-        <SubmissionBlockIssuesSection
-          blockName={`CCTV ${cctvCamera.code}`}
-          issues={issues}
-          focusOnMount={focusIssues}
-          onViewIssue={onViewIssue}
-        />
-      </div>
+      {isFreshDraft ? null : (
+        <div id={`cctv-issues-${cctvCamera.id}`}>
+          <SubmissionBlockIssuesSection
+            blockName={`CCTV ${cctvCamera.code}`}
+            issues={issues}
+            focusOnMount={focusIssues}
+            onViewIssue={onViewIssue}
+          />
+        </div>
+      )}
     </div>
   )
 }

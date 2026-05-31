@@ -18,10 +18,12 @@ import {
 import { cn } from "@/lib/utils"
 
 export function SubmissionWashingAreasPanel({
+  isFreshDraft = false,
   washingAreas,
   onViewWashingArea,
   onViewWashingAreaIssues,
 }: {
+  isFreshDraft?: boolean
   washingAreas: SubmissionWashingAreaRow[]
   onViewWashingArea?: (washingId: string) => void
   onViewWashingAreaIssues?: (washingId: string) => void
@@ -42,11 +44,13 @@ export function SubmissionWashingAreasPanel({
 
       <div className="grid grid-cols-2 gap-3 sm:grid-cols-3">
         <SummaryPill label="Areas" value={washingAreas.length.toString()} />
-        <SummaryPill
-          label="Issues"
-          value={totalIssues.toString()}
-          danger={totalIssues > 0}
-        />
+        {!isFreshDraft ? (
+          <SummaryPill
+            label="Issues"
+            value={totalIssues.toString()}
+            danger={totalIssues > 0}
+          />
+        ) : null}
         <SummaryPill
           label="Open"
           value={washingAreas.filter((item) => item.type === "open").length.toString()}
@@ -62,7 +66,7 @@ export function SubmissionWashingAreasPanel({
               <TableHead>Area</TableHead>
               <TableHead>Status</TableHead>
               <TableHead>Images</TableHead>
-              <TableHead>Issues</TableHead>
+              {!isFreshDraft ? <TableHead>Issues</TableHead> : null}
               <TableHead className="w-12" />
             </TableRow>
           </TableHeader>
@@ -70,7 +74,7 @@ export function SubmissionWashingAreasPanel({
             {washingAreas.length === 0 ? (
               <TableRow>
                 <TableCell
-                  colSpan={7}
+                  colSpan={isFreshDraft ? 6 : 7}
                   className="h-24 text-center text-muted-foreground"
                 >
                   No washing areas submitted.
@@ -92,27 +96,29 @@ export function SubmissionWashingAreasPanel({
                   <TableCell>
                     <SubmissionImageThumbnails images={area.images} />
                   </TableCell>
-                  <TableCell>
-                    {area.issueCount > 0 ? (
-                      <button
-                        type="button"
-                        className="inline-flex"
-                        onClick={(event) => {
-                          event.stopPropagation()
-                          onViewWashingAreaIssues?.(area.id)
-                        }}
-                      >
-                        <Badge
-                          variant="outline"
-                          className="cursor-pointer border-red-200 bg-red-50 text-red-700 hover:bg-red-100"
+                  {!isFreshDraft ? (
+                    <TableCell>
+                      {area.issueCount > 0 ? (
+                        <button
+                          type="button"
+                          className="inline-flex"
+                          onClick={(event) => {
+                            event.stopPropagation()
+                            onViewWashingAreaIssues?.(area.id)
+                          }}
                         >
-                          {area.issueCount}
-                        </Badge>
-                      </button>
-                    ) : (
-                      "0"
-                    )}
-                  </TableCell>
+                          <Badge
+                            variant="outline"
+                            className="cursor-pointer border-red-200 bg-red-50 text-red-700 hover:bg-red-100"
+                          >
+                            {area.issueCount}
+                          </Badge>
+                        </button>
+                      ) : (
+                        "0"
+                      )}
+                    </TableCell>
+                  ) : null}
                   <TableCell>
                     <Button
                       type="button"

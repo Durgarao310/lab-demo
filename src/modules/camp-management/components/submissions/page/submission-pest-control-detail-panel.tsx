@@ -13,12 +13,14 @@ import {
 import { cn } from "@/lib/utils"
 
 export function SubmissionPestControlDetailPanel({
+  isFreshDraft = false,
   pestControl,
   submissionNo,
   focusIssues,
   onBack,
   onViewIssue,
 }: {
+  isFreshDraft?: boolean
   pestControl: SubmissionPestControlRow
   submissionNo: string
   focusIssues?: boolean
@@ -61,11 +63,13 @@ export function SubmissionPestControlDetailPanel({
           value={pestControl.conductedDateLabel ?? "—"}
         />
         <DetailPill label="Conducted By" value={pestControl.conductedBy} />
-        <DetailPill
-          label="Issues"
-          value={pestControl.issueCount.toString()}
-          danger={pestControl.issueCount > 0}
-        />
+        {isFreshDraft ? null : (
+          <DetailPill
+            label="Issues"
+            value={pestControl.issueCount.toString()}
+            danger={pestControl.issueCount > 0}
+          />
+        )}
       </div>
 
       <SubmissionSubmittedImages images={pestControl.images} />
@@ -77,7 +81,7 @@ export function SubmissionPestControlDetailPanel({
         </div>
       ) : null}
 
-      {pestControl.issueCount > 0 ? (
+      {!isFreshDraft && pestControl.issueCount > 0 ? (
         <Button
           type="button"
           variant="outline"
@@ -94,14 +98,16 @@ export function SubmissionPestControlDetailPanel({
         </Button>
       ) : null}
 
-      <div id={`pest-issues-${pestControl.id}`}>
-        <SubmissionBlockIssuesSection
-          blockName={`Pest Control ${pestControl.code}`}
-          issues={issues}
-          focusOnMount={focusIssues}
-          onViewIssue={onViewIssue}
-        />
-      </div>
+      {isFreshDraft ? null : (
+        <div id={`pest-issues-${pestControl.id}`}>
+          <SubmissionBlockIssuesSection
+            blockName={`Pest Control ${pestControl.code}`}
+            issues={issues}
+            focusOnMount={focusIssues}
+            onViewIssue={onViewIssue}
+          />
+        </div>
+      )}
     </div>
   )
 }

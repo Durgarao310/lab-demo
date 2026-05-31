@@ -14,12 +14,14 @@ import {
 import { cn } from "@/lib/utils"
 
 export function SubmissionWasteDetailPanel({
+  isFreshDraft = false,
   waste,
   submissionNo,
   focusIssues,
   onBack,
   onViewIssue,
 }: {
+  isFreshDraft?: boolean
   waste: SubmissionWasteRow
   submissionNo: string
   focusIssues?: boolean
@@ -54,11 +56,13 @@ export function SubmissionWasteDetailPanel({
         <DetailPill label="Blue Bins" value={waste.blue.count.toString()} />
         <DetailPill label="Green Bins" value={waste.green.count.toString()} />
         <DetailPill label="Yellow Bins" value={waste.yellow.count.toString()} />
-        <DetailPill
-          label="Issues"
-          value={waste.issueCount.toString()}
-          danger={waste.issueCount > 0}
-        />
+        {isFreshDraft ? null : (
+          <DetailPill
+            label="Issues"
+            value={waste.issueCount.toString()}
+            danger={waste.issueCount > 0}
+          />
+        )}
       </div>
 
       <section className="space-y-2">
@@ -75,7 +79,7 @@ export function SubmissionWasteDetailPanel({
         </div>
       </section>
 
-      {waste.issueCount > 0 ? (
+      {!isFreshDraft && waste.issueCount > 0 ? (
         <Button
           type="button"
           variant="outline"
@@ -91,14 +95,16 @@ export function SubmissionWasteDetailPanel({
         </Button>
       ) : null}
 
-      <div id={`waste-issues-${waste.id}`}>
-        <SubmissionBlockIssuesSection
-          blockName={`Waste ${waste.blockName}`}
-          issues={issues}
-          focusOnMount={focusIssues}
-          onViewIssue={onViewIssue}
-        />
-      </div>
+      {isFreshDraft ? null : (
+        <div id={`waste-issues-${waste.id}`}>
+          <SubmissionBlockIssuesSection
+            blockName={`Waste ${waste.blockName}`}
+            issues={issues}
+            focusOnMount={focusIssues}
+            onViewIssue={onViewIssue}
+          />
+        </div>
+      )}
     </div>
   )
 }

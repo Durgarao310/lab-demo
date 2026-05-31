@@ -17,12 +17,14 @@ import { cn } from "@/lib/utils"
 
 export function SubmissionDiningDetailPanel({
   diningArea,
+  isFreshDraft = false,
   submissionNo,
   focusIssues,
   onBack,
   onViewIssue,
 }: {
   diningArea: SubmissionDiningAreaRow
+  isFreshDraft?: boolean
   submissionNo: string
   focusIssues?: boolean
   onBack: () => void
@@ -56,12 +58,14 @@ export function SubmissionDiningDetailPanel({
         <DetailPill label="Type" value={FOOD_FACILITY_TYPE_LABELS[diningArea.type]} />
         <DetailPill label="Area" value={diningArea.areaLabel} />
         <DetailPill label="Capacity" value={diningArea.capacity.toString()} />
-        <DetailPill
-          label="Issues"
-          value={diningArea.issueCount.toString()}
-          danger={diningArea.issueCount > 0}
-          className="col-span-2 sm:col-span-1"
-        />
+        {!isFreshDraft ? (
+          <DetailPill
+            label="Issues"
+            value={diningArea.issueCount.toString()}
+            danger={diningArea.issueCount > 0}
+            className="col-span-2 sm:col-span-1"
+          />
+        ) : null}
       </div>
 
       <SubmissionSubmittedImages images={diningArea.images} />
@@ -73,7 +77,7 @@ export function SubmissionDiningDetailPanel({
         </div>
       ) : null}
 
-      {components ? (
+      {!isFreshDraft && components ? (
         <SubmissionSanitationComponentsSection
           title="Dining Components"
           fields={SUBMISSION_DINING_COMPONENT_FIELDS}
@@ -88,7 +92,7 @@ export function SubmissionDiningDetailPanel({
         />
       ) : null}
 
-      {diningArea.issueCount > 0 ? (
+      {!isFreshDraft && diningArea.issueCount > 0 ? (
         <Button
           type="button"
           variant="outline"
@@ -105,14 +109,16 @@ export function SubmissionDiningDetailPanel({
         </Button>
       ) : null}
 
-      <div id={`dining-issues-${diningArea.id}`}>
-        <SubmissionBlockIssuesSection
-          blockName={`Dining ${diningArea.code}`}
-          issues={issues}
-          focusOnMount={focusIssues}
-          onViewIssue={onViewIssue}
-        />
-      </div>
+      {!isFreshDraft ? (
+        <div id={`dining-issues-${diningArea.id}`}>
+          <SubmissionBlockIssuesSection
+            blockName={`Dining ${diningArea.code}`}
+            issues={issues}
+            focusOnMount={focusIssues}
+            onViewIssue={onViewIssue}
+          />
+        </div>
+      ) : null}
     </div>
   )
 }

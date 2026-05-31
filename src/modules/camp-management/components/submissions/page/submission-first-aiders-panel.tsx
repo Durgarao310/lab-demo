@@ -17,10 +17,12 @@ import {
 import { cn } from "@/lib/utils"
 
 export function SubmissionFirstAidersPanel({
+  isFreshDraft = false,
   firstAiders,
   onViewFirstAider,
   onViewFirstAiderIssues,
 }: {
+  isFreshDraft?: boolean
   firstAiders: SubmissionFirstAiderRow[]
   onViewFirstAider?: (id: string) => void
   onViewFirstAiderIssues?: (id: string) => void
@@ -41,11 +43,13 @@ export function SubmissionFirstAidersPanel({
 
       <div className="grid grid-cols-2 gap-3 sm:grid-cols-3">
         <SummaryPill label="First Aiders" value={firstAiders.length.toString()} />
-        <SummaryPill
-          label="Issues"
-          value={totalIssues.toString()}
-          danger={totalIssues > 0}
-        />
+        {isFreshDraft ? null : (
+          <SummaryPill
+            label="Issues"
+            value={totalIssues.toString()}
+            danger={totalIssues > 0}
+          />
+        )}
       </div>
 
       <div className="overflow-hidden rounded-xl border">
@@ -57,14 +61,17 @@ export function SubmissionFirstAidersPanel({
               <TableHead>Cert. Expiry</TableHead>
               <TableHead>Status</TableHead>
               <TableHead>Images</TableHead>
-              <TableHead>Issues</TableHead>
+              {isFreshDraft ? null : <TableHead>Issues</TableHead>}
               <TableHead className="w-12" />
             </TableRow>
           </TableHeader>
           <TableBody>
             {firstAiders.length === 0 ? (
               <TableRow>
-                <TableCell colSpan={7} className="h-24 text-center text-muted-foreground">
+                <TableCell
+                  colSpan={isFreshDraft ? 6 : 7}
+                  className="h-24 text-center text-muted-foreground"
+                >
                   No first aiders submitted.
                 </TableCell>
               </TableRow>
@@ -84,27 +91,29 @@ export function SubmissionFirstAidersPanel({
                   <TableCell>
                     <SubmissionImageThumbnails images={item.images} />
                   </TableCell>
-                  <TableCell>
-                    {item.issueCount > 0 ? (
-                      <button
-                        type="button"
-                        className="inline-flex"
-                        onClick={(e) => {
-                          e.stopPropagation()
-                          onViewFirstAiderIssues?.(item.id)
-                        }}
-                      >
-                        <Badge
-                          variant="outline"
-                          className="cursor-pointer border-red-200 bg-red-50 text-red-700 hover:bg-red-100"
+                  {isFreshDraft ? null : (
+                    <TableCell>
+                      {item.issueCount > 0 ? (
+                        <button
+                          type="button"
+                          className="inline-flex"
+                          onClick={(e) => {
+                            e.stopPropagation()
+                            onViewFirstAiderIssues?.(item.id)
+                          }}
                         >
-                          {item.issueCount}
-                        </Badge>
-                      </button>
-                    ) : (
-                      "0"
-                    )}
-                  </TableCell>
+                          <Badge
+                            variant="outline"
+                            className="cursor-pointer border-red-200 bg-red-50 text-red-700 hover:bg-red-100"
+                          >
+                            {item.issueCount}
+                          </Badge>
+                        </button>
+                      ) : (
+                        "0"
+                      )}
+                    </TableCell>
+                  )}
                   <TableCell>
                     <Button
                       type="button"

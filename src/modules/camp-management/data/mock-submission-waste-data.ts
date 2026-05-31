@@ -1,4 +1,5 @@
 import { SUB_0005_BLOCKS } from "@/modules/camp-management/data/mock-submission-blocks-data"
+import { mergeFreshSubmissionSectionItems } from "@/modules/camp-management/data/fresh-submission-data-store"
 import {
   WASTE_BIN_PHOTO,
   submissionImages,
@@ -75,7 +76,8 @@ function emptyIfNotSub0005<T>(submissionNo: string, data: T): T | [] {
 export function getSubmissionWasteRecords(
   submissionNo: string,
 ): SubmissionWasteRow[] {
-  return emptyIfNotSub0005(submissionNo, SUB_0005_WASTE_RECORDS)
+  const fallbackItems = emptyIfNotSub0005(submissionNo, SUB_0005_WASTE_RECORDS)
+  return mergeFreshSubmissionSectionItems(submissionNo, "waste-waste", fallbackItems)
 }
 
 export function getSubmissionWasteById(
@@ -85,4 +87,18 @@ export function getSubmissionWasteById(
   return getSubmissionWasteRecords(submissionNo).find(
     (item) => item.id === wasteId,
   )
+}
+
+export function createEmptySubmissionWaste(sequence: number): SubmissionWasteRow {
+  return {
+    id: `waste-${sequence}`,
+    blockId: "",
+    blockCode: "",
+    blockName: "",
+    status: "inactive",
+    issueCount: 0,
+    blue: { count: 0, images: [], remark: "" },
+    green: { count: 0, images: [], remark: "" },
+    yellow: { count: 0, images: [], remark: "" },
+  }
 }

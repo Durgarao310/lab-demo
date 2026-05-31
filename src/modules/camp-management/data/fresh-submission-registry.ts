@@ -13,6 +13,7 @@ type FreshSubmissionRecord = {
 }
 
 const freshSubmissionsByNo = new Map<string, FreshSubmissionRecord>()
+const freshSubmissionNoById = new Map<string, string>()
 
 export function registerFreshSubmission(
   submissionNo: string,
@@ -20,6 +21,7 @@ export function registerFreshSubmission(
   submissionId: string,
 ) {
   freshSubmissionsByNo.set(submissionNo, { campId, submissionId })
+  freshSubmissionNoById.set(submissionId, submissionNo)
 }
 
 export function isFreshSubmission(submissionNo: string) {
@@ -28,6 +30,15 @@ export function isFreshSubmission(submissionNo: string) {
 
 export function getFreshSubmissionRecord(submissionNo: string) {
   return freshSubmissionsByNo.get(submissionNo)
+}
+
+export function getFreshSubmissionNumberById(submissionId: string) {
+  return freshSubmissionNoById.get(submissionId)
+}
+
+export function resetFreshSubmissionRegistry() {
+  freshSubmissionsByNo.clear()
+  freshSubmissionNoById.clear()
 }
 
 function formatAreaLabel(camp: (typeof mockCamps)[number]) {

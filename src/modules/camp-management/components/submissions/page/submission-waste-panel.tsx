@@ -16,10 +16,12 @@ import {
 import { cn } from "@/lib/utils"
 
 export function SubmissionWastePanel({
+  isFreshDraft = false,
   wasteRecords,
   onViewWaste,
   onViewWasteIssues,
 }: {
+  isFreshDraft?: boolean
   wasteRecords: SubmissionWasteRow[]
   onViewWaste?: (wasteId: string) => void
   onViewWasteIssues?: (wasteId: string) => void
@@ -40,11 +42,13 @@ export function SubmissionWastePanel({
 
       <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
         <SummaryPill label="Blocks" value={wasteRecords.length.toString()} />
-        <SummaryPill
-          label="Issues"
-          value={totalIssues.toString()}
-          danger={totalIssues > 0}
-        />
+        {isFreshDraft ? null : (
+          <SummaryPill
+            label="Issues"
+            value={totalIssues.toString()}
+            danger={totalIssues > 0}
+          />
+        )}
         <SummaryPill
           label="Blue Bins"
           value={wasteRecords
@@ -69,7 +73,7 @@ export function SubmissionWastePanel({
               <TableHead className="text-center">Blue</TableHead>
               <TableHead className="text-center">Green</TableHead>
               <TableHead className="text-center">Yellow</TableHead>
-              <TableHead>Issues</TableHead>
+              {isFreshDraft ? null : <TableHead>Issues</TableHead>}
               <TableHead className="w-12" />
             </TableRow>
           </TableHeader>
@@ -77,7 +81,7 @@ export function SubmissionWastePanel({
             {wasteRecords.length === 0 ? (
               <TableRow>
                 <TableCell
-                  colSpan={8}
+                  colSpan={isFreshDraft ? 7 : 8}
                   className="h-24 text-center text-muted-foreground"
                 >
                   No waste records submitted.
@@ -104,27 +108,29 @@ export function SubmissionWastePanel({
                   <TableCell className="text-center">
                     <BinCountBadge count={item.yellow.count} color="yellow" />
                   </TableCell>
-                  <TableCell>
-                    {item.issueCount > 0 ? (
-                      <button
-                        type="button"
-                        className="inline-flex"
-                        onClick={(event) => {
-                          event.stopPropagation()
-                          onViewWasteIssues?.(item.id)
-                        }}
-                      >
-                        <Badge
-                          variant="outline"
-                          className="cursor-pointer border-red-200 bg-red-50 text-red-700 hover:bg-red-100"
+                  {isFreshDraft ? null : (
+                    <TableCell>
+                      {item.issueCount > 0 ? (
+                        <button
+                          type="button"
+                          className="inline-flex"
+                          onClick={(event) => {
+                            event.stopPropagation()
+                            onViewWasteIssues?.(item.id)
+                          }}
                         >
-                          {item.issueCount}
-                        </Badge>
-                      </button>
-                    ) : (
-                      "0"
-                    )}
-                  </TableCell>
+                          <Badge
+                            variant="outline"
+                            className="cursor-pointer border-red-200 bg-red-50 text-red-700 hover:bg-red-100"
+                          >
+                            {item.issueCount}
+                          </Badge>
+                        </button>
+                      ) : (
+                        "0"
+                      )}
+                    </TableCell>
+                  )}
                   <TableCell>
                     <Button
                       type="button"

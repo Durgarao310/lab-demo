@@ -18,10 +18,12 @@ import { cn } from "@/lib/utils"
 
 export function SubmissionSTPsPanel({
   stps,
+  isFreshDraft = false,
   onViewSTP,
   onViewSTPIssues,
 }: {
   stps: SubmissionSTPRow[]
+  isFreshDraft?: boolean
   onViewSTP?: (id: string) => void
   onViewSTPIssues?: (id: string) => void
 }) {
@@ -36,7 +38,9 @@ export function SubmissionSTPsPanel({
 
       <div className="grid grid-cols-2 gap-3 sm:grid-cols-3">
         <SummaryPill label="Plants" value={stps.length.toString()} />
-        <SummaryPill label="Issues" value={totalIssues.toString()} danger={totalIssues > 0} />
+        {!isFreshDraft ? (
+          <SummaryPill label="Issues" value={totalIssues.toString()} danger={totalIssues > 0} />
+        ) : null}
       </div>
 
       <div className="overflow-hidden rounded-xl border">
@@ -48,14 +52,14 @@ export function SubmissionSTPsPanel({
               <TableHead>Capacity (KL)</TableHead>
               <TableHead>Status</TableHead>
               <TableHead>Images</TableHead>
-              <TableHead>Issues</TableHead>
+              {!isFreshDraft ? <TableHead>Issues</TableHead> : null}
               <TableHead className="w-12" />
             </TableRow>
           </TableHeader>
           <TableBody>
             {stps.length === 0 ? (
               <TableRow>
-                <TableCell colSpan={7} className="h-24 text-center text-muted-foreground">
+                <TableCell colSpan={isFreshDraft ? 6 : 7} className="h-24 text-center text-muted-foreground">
                   No STP facilities submitted.
                 </TableCell>
               </TableRow>
@@ -73,27 +77,19 @@ export function SubmissionSTPsPanel({
                   <TableCell>
                     <SubmissionImageThumbnails images={item.images} />
                   </TableCell>
-                  <TableCell>
-                    {item.issueCount > 0 ? (
-                      <button
-                        type="button"
-                        className="inline-flex"
-                        onClick={(e) => {
-                          e.stopPropagation()
-                          onViewSTPIssues?.(item.id)
-                        }}
-                      >
-                        <Badge
-                          variant="outline"
-                          className="cursor-pointer border-red-200 bg-red-50 text-red-700 hover:bg-red-100"
-                        >
-                          {item.issueCount}
-                        </Badge>
-                      </button>
-                    ) : (
-                      "0"
-                    )}
-                  </TableCell>
+                  {!isFreshDraft ? (
+                    <TableCell>
+                      {item.issueCount > 0 ? (
+                        <button type="button" className="inline-flex" onClick={(e) => { e.stopPropagation(); onViewSTPIssues?.(item.id) }}>
+                          <Badge variant="outline" className="cursor-pointer border-red-200 bg-red-50 text-red-700 hover:bg-red-100">
+                            {item.issueCount}
+                          </Badge>
+                        </button>
+                      ) : (
+                        "0"
+                      )}
+                    </TableCell>
+                  ) : null}
                   <TableCell>
                     <Button
                       type="button"

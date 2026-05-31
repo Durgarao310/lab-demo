@@ -15,12 +15,14 @@ import {
 import { cn } from "@/lib/utils"
 
 export function SubmissionAmbulanceDetailPanel({
+  isFreshDraft = false,
   ambulance,
   submissionNo,
   focusIssues,
   onBack,
   onViewIssue,
 }: {
+  isFreshDraft?: boolean
   ambulance: SubmissionAmbulanceRow
   submissionNo: string
   focusIssues?: boolean
@@ -60,11 +62,13 @@ export function SubmissionAmbulanceDetailPanel({
         <DetailPill label="Vehicle No." value={ambulance.vehicleNumber} />
         <DetailPill label="Driver" value={ambulance.driverName} />
         <DetailPill label="Driver Mobile" value={ambulance.driverMobile} />
-        <DetailPill
-          label="Issues"
-          value={ambulance.issueCount.toString()}
-          danger={ambulance.issueCount > 0}
-        />
+        {isFreshDraft ? null : (
+          <DetailPill
+            label="Issues"
+            value={ambulance.issueCount.toString()}
+            danger={ambulance.issueCount > 0}
+          />
+        )}
       </div>
 
       <SubmissionSubmittedImages images={ambulance.images} />
@@ -76,7 +80,7 @@ export function SubmissionAmbulanceDetailPanel({
         </div>
       ) : null}
 
-      {components ? (
+      {!isFreshDraft && components ? (
         <SubmissionSanitationComponentsSection
           title="Ambulance Components"
           fields={SUBMISSION_AMBULANCE_COMPONENT_FIELDS}
@@ -88,7 +92,7 @@ export function SubmissionAmbulanceDetailPanel({
         />
       ) : null}
 
-      {ambulance.issueCount > 0 ? (
+      {!isFreshDraft && ambulance.issueCount > 0 ? (
         <Button
           type="button"
           variant="outline"
@@ -105,14 +109,16 @@ export function SubmissionAmbulanceDetailPanel({
         </Button>
       ) : null}
 
-      <div id={`amb-issues-${ambulance.id}`}>
-        <SubmissionBlockIssuesSection
-          blockName={`Ambulance ${ambulance.code}`}
-          issues={issues}
-          focusOnMount={focusIssues}
-          onViewIssue={onViewIssue}
-        />
-      </div>
+      {isFreshDraft ? null : (
+        <div id={`amb-issues-${ambulance.id}`}>
+          <SubmissionBlockIssuesSection
+            blockName={`Ambulance ${ambulance.code}`}
+            issues={issues}
+            focusOnMount={focusIssues}
+            onViewIssue={onViewIssue}
+          />
+        </div>
+      )}
     </div>
   )
 }

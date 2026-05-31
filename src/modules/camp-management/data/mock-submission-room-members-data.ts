@@ -1,3 +1,4 @@
+import { getFreshSubmissionRoomMembers } from "@/modules/camp-management/data/fresh-submission-data-store"
 import type { SubmissionRoomMemberRow } from "@/modules/camp-management/types/submission-room-members"
 
 const SUB_0005_ROOM_MEMBERS: Record<string, SubmissionRoomMemberRow[]> = {
@@ -57,6 +58,11 @@ export function getSubmissionRoomMembers(
   submissionNo: string,
   roomId: string,
 ): SubmissionRoomMemberRow[] {
+  const freshMembers = getFreshSubmissionRoomMembers(submissionNo, roomId)
+  if (freshMembers.length > 0) {
+    return freshMembers
+  }
+
   if (submissionNo !== "SUB-0005") {
     return []
   }

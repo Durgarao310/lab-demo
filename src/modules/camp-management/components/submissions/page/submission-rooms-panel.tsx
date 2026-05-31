@@ -25,6 +25,7 @@ import { cn } from "@/lib/utils"
 
 export type SubmissionRoomsPanelProps = {
   blocks: SubmissionBlockRow[]
+  isFreshDraft?: boolean
   rooms: SubmissionRoomRow[]
   selectedBlockId: string
   onSelectedBlockIdChange: (blockId: string) => void
@@ -34,6 +35,7 @@ export type SubmissionRoomsPanelProps = {
 
 export function SubmissionRoomsPanel({
   blocks,
+  isFreshDraft = false,
   rooms,
   selectedBlockId,
   onSelectedBlockIdChange,
@@ -83,11 +85,13 @@ export function SubmissionRoomsPanel({
         <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
           <SummaryPill label="Capacity" value={selectedBlock.capacity.toString()} />
           <SummaryPill label="Occupancy" value={selectedBlock.occupancy.toString()} />
-          <SummaryPill
-            label="Issues"
-            value={selectedBlock.issueCount.toString()}
-            danger={selectedBlock.issueCount > 0}
-          />
+          {!isFreshDraft ? (
+            <SummaryPill
+              label="Issues"
+              value={selectedBlock.issueCount.toString()}
+              danger={selectedBlock.issueCount > 0}
+            />
+          ) : null}
           <SummaryPill label="Rooms listed" value={filteredRooms.length.toString()} />
         </div>
       ) : null}
@@ -115,7 +119,7 @@ export function SubmissionRoomsPanel({
               <TableHead>Room Size (Submitted)</TableHead>
               <TableHead>Wall Type</TableHead>
               <TableHead>Images</TableHead>
-              <TableHead>Issues</TableHead>
+              {!isFreshDraft ? <TableHead>Issues</TableHead> : null}
               <TableHead>Status</TableHead>
               <TableHead className="w-12" />
             </TableRow>
@@ -124,7 +128,7 @@ export function SubmissionRoomsPanel({
             {filteredRooms.length === 0 ? (
               <TableRow>
                 <TableCell
-                  colSpan={10}
+                  colSpan={isFreshDraft ? 9 : 10}
                   className="h-24 text-center text-muted-foreground"
                 >
                   No rooms found for this block.
@@ -150,29 +154,35 @@ export function SubmissionRoomsPanel({
                   <TableCell>
                     <SubmissionImageThumbnails images={room.images} />
                   </TableCell>
-                  <TableCell>
-                    {room.issueCount > 0 ? (
-                      <button
-                        type="button"
-                        className="inline-flex"
-                        onClick={(event) => {
-                          event.stopPropagation()
-                          onViewRoomIssues?.(room.id)
-                        }}
-                      >
-                        <Badge
-                          variant="outline"
-                          className="cursor-pointer border-red-200 bg-red-50 text-red-700 hover:bg-red-100"
+                  {!isFreshDraft ? (
+                    <TableCell>
+                      {room.issueCount > 0 ? (
+                        <button
+                          type="button"
+                          className="inline-flex"
+                          onClick={(event) => {
+                            event.stopPropagation()
+                            onViewRoomIssues?.(room.id)
+                          }}
                         >
-                          {room.issueCount}
-                        </Badge>
-                      </button>
-                    ) : (
-                      "0"
-                    )}
-                  </TableCell>
+                          <Badge
+                            variant="outline"
+                            className="cursor-pointer border-red-200 bg-red-50 text-red-700 hover:bg-red-100"
+                          >
+                            {room.issueCount}
+                          </Badge>
+                        </button>
+                      ) : (
+                        "0"
+                      )}
+                    </TableCell>
+                  ) : null}
                   <TableCell>
-                    <ReviewStatusBadge status={room.reviewStatus} />
+                    {isFreshDraft ? (
+                      <RoomStatusBadge status={room.status} />
+                    ) : (
+                      <ReviewStatusBadge status={room.reviewStatus} />
+                    )}
                   </TableCell>
                   <TableCell>
                     <Button
@@ -213,6 +223,32 @@ function SummaryPill({
         {value}
       </p>
     </div>
+  )
+}
+
+function RoomStatusBadge({
+  status,
+}: {
+  status: SubmissionRoomRow["status"]
+}) {
+  if (status === "active") {
+    return (
+      <Badge variant="outline" className="border-emerald-200 bg-emerald-50 text-emerald-700">
+        Active
+      </Badge>
+    )
+  }
+  if (status === "inactive") {
+    return (
+      <Badge variant="outline" className="border-slate-200 bg-slate-50 text-slate-700">
+        Inactive
+      </Badge>
+    )
+  }
+  return (
+    <Badge variant="outline" className="border-amber-200 bg-amber-50 text-amber-700">
+      Under Construction
+    </Badge>
   )
 }
 

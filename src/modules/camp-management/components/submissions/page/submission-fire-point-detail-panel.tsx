@@ -16,12 +16,14 @@ import { cn } from "@/lib/utils"
 
 export function SubmissionFirePointDetailPanel({
   firePoint,
+  isFreshDraft = false,
   submissionNo,
   focusIssues,
   onBack,
   onViewIssue,
 }: {
   firePoint: SubmissionFirePointRow
+  isFreshDraft?: boolean
   submissionNo: string
   focusIssues?: boolean
   onBack: () => void
@@ -50,11 +52,9 @@ export function SubmissionFirePointDetailPanel({
 
       <div className="grid grid-cols-2 gap-3 sm:grid-cols-3">
         <DetailPill label="Code" value={firePoint.code} />
-        <DetailPill
-          label="Issues"
-          value={firePoint.issueCount.toString()}
-          danger={firePoint.issueCount > 0}
-        />
+        {!isFreshDraft ? (
+          <DetailPill label="Issues" value={firePoint.issueCount.toString()} danger={firePoint.issueCount > 0} />
+        ) : null}
       </div>
 
       <SubmissionSubmittedImages images={firePoint.images} />
@@ -66,7 +66,7 @@ export function SubmissionFirePointDetailPanel({
         </div>
       ) : null}
 
-      {components ? (
+      {!isFreshDraft && components ? (
         <SubmissionSanitationComponentsSection
           title="Fire Point Components"
           fields={SUBMISSION_FIRE_POINT_COMPONENT_FIELDS}
@@ -79,7 +79,7 @@ export function SubmissionFirePointDetailPanel({
         />
       ) : null}
 
-      {firePoint.issueCount > 0 ? (
+      {!isFreshDraft && firePoint.issueCount > 0 ? (
         <Button
           type="button"
           variant="outline"
@@ -95,14 +95,16 @@ export function SubmissionFirePointDetailPanel({
         </Button>
       ) : null}
 
-      <div id={`fire-issues-${firePoint.id}`}>
-        <SubmissionBlockIssuesSection
-          blockName={`Fire Point ${firePoint.code}`}
-          issues={issues}
-          focusOnMount={focusIssues}
-          onViewIssue={onViewIssue}
-        />
-      </div>
+      {!isFreshDraft ? (
+        <div id={`fire-issues-${firePoint.id}`}>
+          <SubmissionBlockIssuesSection
+            blockName={`Fire Point ${firePoint.code}`}
+            issues={issues}
+            focusOnMount={focusIssues}
+            onViewIssue={onViewIssue}
+          />
+        </div>
+      ) : null}
     </div>
   )
 }

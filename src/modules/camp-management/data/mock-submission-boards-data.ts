@@ -1,3 +1,4 @@
+import { mergeFreshSubmissionSectionItems } from "@/modules/camp-management/data/fresh-submission-data-store"
 import {
   BOARD_PHOTO,
   submissionImages,
@@ -45,11 +46,21 @@ const SUB_0005_BOARDS: SubmissionBoardRow[] = [
   },
 ]
 
-export function getSubmissionBoards(submissionNo: string): SubmissionBoardRow[] {
-  if (submissionNo !== "SUB-0005") {
-    return []
+export function createEmptySubmissionBoard(sequence: number): SubmissionBoardRow {
+  return {
+    id: `board-${sequence}`,
+    name: `Board ${sequence}`,
+    type: "sign",
+    status: "inactive",
+    issueCount: 0,
+    remark: "",
+    images: [],
   }
-  return SUB_0005_BOARDS
+}
+
+export function getSubmissionBoards(submissionNo: string): SubmissionBoardRow[] {
+  const fallbackItems = submissionNo === "SUB-0005" ? SUB_0005_BOARDS : []
+  return mergeFreshSubmissionSectionItems(submissionNo, "boards-boards", fallbackItems)
 }
 
 export function getSubmissionBoardById(

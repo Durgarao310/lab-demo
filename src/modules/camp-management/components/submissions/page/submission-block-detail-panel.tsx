@@ -21,6 +21,7 @@ export function SubmissionBlockDetailPanel({
   onBack,
   onViewIssue,
   onViewRooms,
+  showIssues = true,
 }: {
   block: SubmissionBlockRow
   submissionNo: string
@@ -28,6 +29,7 @@ export function SubmissionBlockDetailPanel({
   onBack: () => void
   onViewIssue?: (issue: CampIssue) => void
   onViewRooms?: (blockId: string) => void
+  showIssues?: boolean
 }) {
   const issues = getSubmissionBlockIssues(submissionNo, block.id)
 
@@ -61,11 +63,13 @@ export function SubmissionBlockDetailPanel({
         <DetailPill label="Capacity" value={block.capacity.toString()} />
         <DetailPill label="Occupancy" value={block.occupancy.toString()} />
         <DetailPill label="Occupancy %" value={`${block.occupancyPercent}%`} />
-        <DetailPill
-          label="Issues"
-          value={block.issueCount.toString()}
-          danger={block.issueCount > 0}
-        />
+        {showIssues ? (
+          <DetailPill
+            label="Issues"
+            value={block.issueCount.toString()}
+            danger={block.issueCount > 0}
+          />
+        ) : null}
         <DetailPill label="Area" value={block.areaLabel} className="col-span-2" />
       </div>
 
@@ -80,7 +84,7 @@ export function SubmissionBlockDetailPanel({
         </div>
       ) : null}
 
-      {block.issueCount > 0 ? (
+      {showIssues && block.issueCount > 0 ? (
         <Button
           type="button"
           variant="outline"
@@ -108,14 +112,16 @@ export function SubmissionBlockDetailPanel({
         </Button>
       ) : null}
 
-      <div id={`block-issues-${block.id}`}>
-        <SubmissionBlockIssuesSection
-          blockName={block.name}
-          issues={issues}
-          focusOnMount={focusIssues}
-          onViewIssue={onViewIssue}
-        />
-      </div>
+      {showIssues ? (
+        <div id={`block-issues-${block.id}`}>
+          <SubmissionBlockIssuesSection
+            blockName={block.name}
+            issues={issues}
+            focusOnMount={focusIssues}
+            onViewIssue={onViewIssue}
+          />
+        </div>
+      ) : null}
     </div>
   )
 }

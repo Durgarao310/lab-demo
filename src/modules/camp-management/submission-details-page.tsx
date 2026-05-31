@@ -6,6 +6,8 @@ import {
   isValidSubmissionSectionSlug,
   submissionSectionSlugToId,
 } from "@/modules/camp-management/config/submission-section-routes.config"
+import { isFreshDraftSectionEnabled } from "@/modules/camp-management/data/fresh-submission-data-store"
+import { isFreshSubmission } from "@/modules/camp-management/data/fresh-submission-registry"
 import { useSubmissionDetails } from "@/modules/camp-management/hooks/use-submission-details"
 import type { CampIssue } from "@/modules/camp-management/types/camp-issues"
 import { useCampRoutes } from "@/providers/camp-routes-provider"
@@ -22,6 +24,8 @@ import {
   EmptyTitle,
 } from "@/components/ui/empty"
 import { Skeleton } from "@/components/ui/skeleton"
+
+const CAMP_DETAILS_SECTION_ID = "camp-details-camp"
 
 export function SubmissionDetailsPage() {
   const { campId, submissionId, section: sectionSlug } = useParams<{
@@ -103,16 +107,36 @@ export function SubmissionDetailsPage() {
         />
       )
 
-    case "success":
+    case "success": {
+      const isFreshDraft = isFreshSubmission(state.data.submission.submissionNo)
+
+      if (
+        isFreshDraft &&
+        activeSectionId !== CAMP_DETAILS_SECTION_ID &&
+        !isFreshDraftSectionEnabled(activeSectionId)
+      ) {
+        return (
+          <Navigate
+            to={submissionDetailsSectionPath(
+              campId,
+              submissionId,
+              DEFAULT_SUBMISSION_SECTION_SLUG,
+            )}
+            replace
+            state={location.state}
+          />
+        )
+      }
+
       return (
         <>
           <div className="min-w-0 space-y-4">
-            {createState?.fromCreate ? (
+            {createState?.fromCreate || isFreshDraft ? (
               <SubmissionWizardBanner
                 submissionNo={
-                  createState.submissionNo ?? state.data.submission.submissionNo
+                  createState?.submissionNo ?? state.data.submission.submissionNo
                 }
-                isNewDraft={createState.isNewDraft}
+                isNewDraft={createState?.isNewDraft ?? isFreshDraft}
               />
             ) : null}
             <SubmissionDetailsHeader data={state.data} />
@@ -141,6 +165,7 @@ export function SubmissionDetailsPage() {
           />
         </>
       )
+    }
   }
 }
 
@@ -156,10 +181,9 @@ function SubmissionWizardBanner({
       <p className="font-medium">Multi-step submission wizard</p>
       <p className="mt-0.5 text-muted-foreground">
         {isNewDraft
-          ? `New submission ${submissionNo} — start with empty section data.`
+          ? `New submission ${submissionNo} — use the enabled sections in the navigation to keep building this draft.`
           : `Continue ${submissionNo}.`}{" "}
-        Fill in each section step by step using the navigation on the left, then
-        submit when all required details are complete.
+        More sections will unlock in follow-up rollout steps.
       </p>
     </div>
   )

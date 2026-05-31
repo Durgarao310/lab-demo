@@ -16,12 +16,14 @@ import { cn } from "@/lib/utils"
 
 export function SubmissionROPlantDetailPanel({
   roPlant,
+  isFreshDraft = false,
   submissionNo,
   focusIssues,
   onBack,
   onViewIssue,
 }: {
   roPlant: SubmissionROPlantRow
+  isFreshDraft?: boolean
   submissionNo: string
   focusIssues?: boolean
   onBack: () => void
@@ -53,11 +55,9 @@ export function SubmissionROPlantDetailPanel({
         <DetailPill label="Area" value={roPlant.areaLabel} />
         <DetailPill label="Capacity (KL)" value={roPlant.capacityKL.toString()} />
         <DetailPill label="Reject Water (KL)" value={roPlant.rejectWaterKL.toString()} />
-        <DetailPill
-          label="Issues"
-          value={roPlant.issueCount.toString()}
-          danger={roPlant.issueCount > 0}
-        />
+        {!isFreshDraft ? (
+          <DetailPill label="Issues" value={roPlant.issueCount.toString()} danger={roPlant.issueCount > 0} />
+        ) : null}
       </div>
 
       <SubmissionSubmittedImages images={roPlant.images} />
@@ -69,7 +69,7 @@ export function SubmissionROPlantDetailPanel({
         </div>
       ) : null}
 
-      {components ? (
+      {!isFreshDraft && components ? (
         <SubmissionSanitationComponentsSection
           title="RO Plant Components"
           fields={SUBMISSION_RO_PLANT_COMPONENT_FIELDS}
@@ -82,7 +82,7 @@ export function SubmissionROPlantDetailPanel({
         />
       ) : null}
 
-      {roPlant.issueCount > 0 ? (
+      {!isFreshDraft && roPlant.issueCount > 0 ? (
         <Button
           type="button"
           variant="outline"
@@ -98,14 +98,16 @@ export function SubmissionROPlantDetailPanel({
         </Button>
       ) : null}
 
-      <div id={`ro-issues-${roPlant.id}`}>
-        <SubmissionBlockIssuesSection
-          blockName={`RO Plant ${roPlant.code}`}
-          issues={issues}
-          focusOnMount={focusIssues}
-          onViewIssue={onViewIssue}
-        />
-      </div>
+      {!isFreshDraft ? (
+        <div id={`ro-issues-${roPlant.id}`}>
+          <SubmissionBlockIssuesSection
+            blockName={`RO Plant ${roPlant.code}`}
+            issues={issues}
+            focusOnMount={focusIssues}
+            onViewIssue={onViewIssue}
+          />
+        </div>
+      ) : null}
     </div>
   )
 }

@@ -16,12 +16,14 @@ import { cn } from "@/lib/utils"
 
 export function SubmissionOWCDetailPanel({
   owc,
+  isFreshDraft = false,
   submissionNo,
   focusIssues,
   onBack,
   onViewIssue,
 }: {
   owc: SubmissionOWCRow
+  isFreshDraft?: boolean
   submissionNo: string
   focusIssues?: boolean
   onBack: () => void
@@ -51,11 +53,9 @@ export function SubmissionOWCDetailPanel({
       <div className="grid grid-cols-2 gap-3 sm:grid-cols-3">
         <DetailPill label="Code" value={owc.code} />
         <DetailPill label="Capacity (KG)" value={owc.capacityKG.toString()} />
-        <DetailPill
-          label="Issues"
-          value={owc.issueCount.toString()}
-          danger={owc.issueCount > 0}
-        />
+        {!isFreshDraft ? (
+          <DetailPill label="Issues" value={owc.issueCount.toString()} danger={owc.issueCount > 0} />
+        ) : null}
       </div>
 
       <SubmissionSubmittedImages images={owc.images} />
@@ -67,7 +67,7 @@ export function SubmissionOWCDetailPanel({
         </div>
       ) : null}
 
-      {components ? (
+      {!isFreshDraft && components ? (
         <SubmissionSanitationComponentsSection
           title="OWC Components"
           fields={SUBMISSION_OWC_COMPONENT_FIELDS}
@@ -79,7 +79,7 @@ export function SubmissionOWCDetailPanel({
         />
       ) : null}
 
-      {owc.issueCount > 0 ? (
+      {!isFreshDraft && owc.issueCount > 0 ? (
         <Button
           type="button"
           variant="outline"
@@ -95,14 +95,16 @@ export function SubmissionOWCDetailPanel({
         </Button>
       ) : null}
 
-      <div id={`owc-issues-${owc.id}`}>
-        <SubmissionBlockIssuesSection
-          blockName={`OWC ${owc.code}`}
-          issues={issues}
-          focusOnMount={focusIssues}
-          onViewIssue={onViewIssue}
-        />
-      </div>
+      {!isFreshDraft ? (
+        <div id={`owc-issues-${owc.id}`}>
+          <SubmissionBlockIssuesSection
+            blockName={`OWC ${owc.code}`}
+            issues={issues}
+            focusOnMount={focusIssues}
+            onViewIssue={onViewIssue}
+          />
+        </div>
+      ) : null}
     </div>
   )
 }

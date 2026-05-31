@@ -19,10 +19,12 @@ import { cn } from "@/lib/utils"
 
 export function SubmissionFencingPanel({
   fencings,
+  isFreshDraft = false,
   onViewFencing,
   onViewFencingIssues,
 }: {
   fencings: SubmissionFencingRow[]
+  isFreshDraft?: boolean
   onViewFencing?: (id: string) => void
   onViewFencingIssues?: (id: string) => void
 }) {
@@ -41,11 +43,9 @@ export function SubmissionFencingPanel({
       <div className="grid grid-cols-2 gap-3 sm:grid-cols-3">
         <SummaryPill label="Sections" value={fencings.length.toString()} />
         <SummaryPill label="Total Length (m)" value={totalLength.toString()} />
-        <SummaryPill
-          label="Issues"
-          value={totalIssues.toString()}
-          danger={totalIssues > 0}
-        />
+        {!isFreshDraft ? (
+          <SummaryPill label="Issues" value={totalIssues.toString()} danger={totalIssues > 0} />
+        ) : null}
       </div>
 
       <div className="overflow-hidden rounded-xl border">
@@ -57,14 +57,14 @@ export function SubmissionFencingPanel({
               <TableHead>Length (m)</TableHead>
               <TableHead>Status</TableHead>
               <TableHead>Images</TableHead>
-              <TableHead>Issues</TableHead>
+              {!isFreshDraft ? <TableHead>Issues</TableHead> : null}
               <TableHead className="w-12" />
             </TableRow>
           </TableHeader>
           <TableBody>
             {fencings.length === 0 ? (
               <TableRow>
-                <TableCell colSpan={7} className="h-24 text-center text-muted-foreground">
+                <TableCell colSpan={isFreshDraft ? 6 : 7} className="h-24 text-center text-muted-foreground">
                   No fencing submitted.
                 </TableCell>
               </TableRow>
@@ -82,27 +82,19 @@ export function SubmissionFencingPanel({
                   <TableCell>
                     <SubmissionImageThumbnails images={item.images} />
                   </TableCell>
-                  <TableCell>
-                    {item.issueCount > 0 ? (
-                      <button
-                        type="button"
-                        className="inline-flex"
-                        onClick={(e) => {
-                          e.stopPropagation()
-                          onViewFencingIssues?.(item.id)
-                        }}
-                      >
-                        <Badge
-                          variant="outline"
-                          className="cursor-pointer border-red-200 bg-red-50 text-red-700 hover:bg-red-100"
-                        >
-                          {item.issueCount}
-                        </Badge>
-                      </button>
-                    ) : (
-                      "0"
-                    )}
-                  </TableCell>
+                  {!isFreshDraft ? (
+                    <TableCell>
+                      {item.issueCount > 0 ? (
+                        <button type="button" className="inline-flex" onClick={(e) => { e.stopPropagation(); onViewFencingIssues?.(item.id) }}>
+                          <Badge variant="outline" className="cursor-pointer border-red-200 bg-red-50 text-red-700 hover:bg-red-100">
+                            {item.issueCount}
+                          </Badge>
+                        </button>
+                      ) : (
+                        "0"
+                      )}
+                    </TableCell>
+                  ) : null}
                   <TableCell>
                     <Button
                       type="button"

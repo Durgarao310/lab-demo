@@ -17,10 +17,12 @@ import {
 import { cn } from "@/lib/utils"
 
 export function SubmissionMedicalRoomsPanel({
+  isFreshDraft = false,
   medicalRooms,
   onViewMedicalRoom,
   onViewMedicalRoomIssues,
 }: {
+  isFreshDraft?: boolean
   medicalRooms: SubmissionMedicalRoomRow[]
   onViewMedicalRoom?: (id: string) => void
   onViewMedicalRoomIssues?: (id: string) => void
@@ -41,11 +43,13 @@ export function SubmissionMedicalRoomsPanel({
 
       <div className="grid grid-cols-2 gap-3 sm:grid-cols-3">
         <SummaryPill label="Rooms" value={medicalRooms.length.toString()} />
-        <SummaryPill
-          label="Issues"
-          value={totalIssues.toString()}
-          danger={totalIssues > 0}
-        />
+        {isFreshDraft ? null : (
+          <SummaryPill
+            label="Issues"
+            value={totalIssues.toString()}
+            danger={totalIssues > 0}
+          />
+        )}
       </div>
 
       <div className="overflow-hidden rounded-xl border">
@@ -56,14 +60,17 @@ export function SubmissionMedicalRoomsPanel({
               <TableHead>Area</TableHead>
               <TableHead>Status</TableHead>
               <TableHead>Images</TableHead>
-              <TableHead>Issues</TableHead>
+              {isFreshDraft ? null : <TableHead>Issues</TableHead>}
               <TableHead className="w-12" />
             </TableRow>
           </TableHeader>
           <TableBody>
             {medicalRooms.length === 0 ? (
               <TableRow>
-                <TableCell colSpan={6} className="h-24 text-center text-muted-foreground">
+                <TableCell
+                  colSpan={isFreshDraft ? 5 : 6}
+                  className="h-24 text-center text-muted-foreground"
+                >
                   No medical rooms submitted.
                 </TableCell>
               </TableRow>
@@ -82,27 +89,29 @@ export function SubmissionMedicalRoomsPanel({
                   <TableCell>
                     <SubmissionImageThumbnails images={item.images} />
                   </TableCell>
-                  <TableCell>
-                    {item.issueCount > 0 ? (
-                      <button
-                        type="button"
-                        className="inline-flex"
-                        onClick={(e) => {
-                          e.stopPropagation()
-                          onViewMedicalRoomIssues?.(item.id)
-                        }}
-                      >
-                        <Badge
-                          variant="outline"
-                          className="cursor-pointer border-red-200 bg-red-50 text-red-700 hover:bg-red-100"
+                  {isFreshDraft ? null : (
+                    <TableCell>
+                      {item.issueCount > 0 ? (
+                        <button
+                          type="button"
+                          className="inline-flex"
+                          onClick={(e) => {
+                            e.stopPropagation()
+                            onViewMedicalRoomIssues?.(item.id)
+                          }}
                         >
-                          {item.issueCount}
-                        </Badge>
-                      </button>
-                    ) : (
-                      "0"
-                    )}
-                  </TableCell>
+                          <Badge
+                            variant="outline"
+                            className="cursor-pointer border-red-200 bg-red-50 text-red-700 hover:bg-red-100"
+                          >
+                            {item.issueCount}
+                          </Badge>
+                        </button>
+                      ) : (
+                        "0"
+                      )}
+                    </TableCell>
+                  )}
                   <TableCell>
                     <Button
                       type="button"

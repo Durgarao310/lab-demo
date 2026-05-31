@@ -14,12 +14,14 @@ import { cn } from "@/lib/utils"
 
 export function SubmissionBoardDetailPanel({
   board,
+  isFreshDraft = false,
   submissionNo,
   focusIssues,
   onBack,
   onViewIssue,
 }: {
   board: SubmissionBoardRow
+  isFreshDraft?: boolean
   submissionNo: string
   focusIssues?: boolean
   onBack: () => void
@@ -48,11 +50,13 @@ export function SubmissionBoardDetailPanel({
       <div className="grid grid-cols-2 gap-3 sm:grid-cols-3">
         <DetailPill label="Name" value={board.name} />
         <DetailPill label="Type" value={BOARD_TYPE_LABELS[board.type]} />
-        <DetailPill
-          label="Issues"
-          value={board.issueCount.toString()}
-          danger={board.issueCount > 0}
-        />
+        {!isFreshDraft ? (
+          <DetailPill
+            label="Issues"
+            value={board.issueCount.toString()}
+            danger={board.issueCount > 0}
+          />
+        ) : null}
       </div>
 
       <SubmissionSubmittedImages images={board.images} />
@@ -64,7 +68,7 @@ export function SubmissionBoardDetailPanel({
         </div>
       ) : null}
 
-      {board.issueCount > 0 ? (
+      {!isFreshDraft && board.issueCount > 0 ? (
         <Button
           type="button"
           variant="outline"
@@ -80,14 +84,16 @@ export function SubmissionBoardDetailPanel({
         </Button>
       ) : null}
 
-      <div id={`board-issues-${board.id}`}>
-        <SubmissionBlockIssuesSection
-          blockName={board.name}
-          issues={issues}
-          focusOnMount={focusIssues}
-          onViewIssue={onViewIssue}
-        />
-      </div>
+      {!isFreshDraft ? (
+        <div id={`board-issues-${board.id}`}>
+          <SubmissionBlockIssuesSection
+            blockName={board.name}
+            issues={issues}
+            focusOnMount={focusIssues}
+            onViewIssue={onViewIssue}
+          />
+        </div>
+      ) : null}
     </div>
   )
 }

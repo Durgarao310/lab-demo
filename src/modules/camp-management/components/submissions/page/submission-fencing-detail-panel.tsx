@@ -17,12 +17,14 @@ import { cn } from "@/lib/utils"
 
 export function SubmissionFencingDetailPanel({
   fencing,
+  isFreshDraft = false,
   submissionNo,
   focusIssues,
   onBack,
   onViewIssue,
 }: {
   fencing: SubmissionFencingRow
+  isFreshDraft?: boolean
   submissionNo: string
   focusIssues?: boolean
   onBack: () => void
@@ -53,11 +55,9 @@ export function SubmissionFencingDetailPanel({
         <DetailPill label="Code" value={fencing.code} />
         <DetailPill label="Type" value={FENCING_TYPE_LABELS[fencing.type]} />
         <DetailPill label="Length (m)" value={fencing.lengthMeters.toString()} />
-        <DetailPill
-          label="Issues"
-          value={fencing.issueCount.toString()}
-          danger={fencing.issueCount > 0}
-        />
+        {!isFreshDraft ? (
+          <DetailPill label="Issues" value={fencing.issueCount.toString()} danger={fencing.issueCount > 0} />
+        ) : null}
       </div>
 
       <SubmissionSubmittedImages images={fencing.images} />
@@ -69,7 +69,7 @@ export function SubmissionFencingDetailPanel({
         </div>
       ) : null}
 
-      {components ? (
+      {!isFreshDraft && components ? (
         <SubmissionSanitationComponentsSection
           title="Fencing Components"
           fields={SUBMISSION_FENCING_COMPONENT_FIELDS}
@@ -80,7 +80,7 @@ export function SubmissionFencingDetailPanel({
         />
       ) : null}
 
-      {fencing.issueCount > 0 ? (
+      {!isFreshDraft && fencing.issueCount > 0 ? (
         <Button
           type="button"
           variant="outline"
@@ -96,14 +96,16 @@ export function SubmissionFencingDetailPanel({
         </Button>
       ) : null}
 
-      <div id={`fencing-issues-${fencing.id}`}>
-        <SubmissionBlockIssuesSection
-          blockName={`Fencing ${fencing.code}`}
-          issues={issues}
-          focusOnMount={focusIssues}
-          onViewIssue={onViewIssue}
-        />
-      </div>
+      {!isFreshDraft ? (
+        <div id={`fencing-issues-${fencing.id}`}>
+          <SubmissionBlockIssuesSection
+            blockName={`Fencing ${fencing.code}`}
+            issues={issues}
+            focusOnMount={focusIssues}
+            onViewIssue={onViewIssue}
+          />
+        </div>
+      ) : null}
     </div>
   )
 }

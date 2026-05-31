@@ -17,12 +17,14 @@ import { cn } from "@/lib/utils"
 
 export function SubmissionCookingDetailPanel({
   cookingArea,
+  isFreshDraft = false,
   submissionNo,
   focusIssues,
   onBack,
   onViewIssue,
 }: {
   cookingArea: SubmissionCookingRow
+  isFreshDraft?: boolean
   submissionNo: string
   focusIssues?: boolean
   onBack: () => void
@@ -53,11 +55,9 @@ export function SubmissionCookingDetailPanel({
         <DetailPill label="Code" value={cookingArea.code} />
         <DetailPill label="Type" value={FOOD_FACILITY_TYPE_LABELS[cookingArea.type]} />
         <DetailPill label="Area" value={cookingArea.areaLabel} />
-        <DetailPill
-          label="Issues"
-          value={cookingArea.issueCount.toString()}
-          danger={cookingArea.issueCount > 0}
-        />
+        {!isFreshDraft ? (
+          <DetailPill label="Issues" value={cookingArea.issueCount.toString()} danger={cookingArea.issueCount > 0} />
+        ) : null}
       </div>
 
       <SubmissionSubmittedImages images={cookingArea.images} />
@@ -69,7 +69,7 @@ export function SubmissionCookingDetailPanel({
         </div>
       ) : null}
 
-      {components ? (
+      {!isFreshDraft && components ? (
         <SubmissionSanitationComponentsSection
           title="Cooking Components"
           fields={SUBMISSION_COOKING_COMPONENT_FIELDS}
@@ -85,7 +85,7 @@ export function SubmissionCookingDetailPanel({
         />
       ) : null}
 
-      {cookingArea.issueCount > 0 ? (
+      {!isFreshDraft && cookingArea.issueCount > 0 ? (
         <Button
           type="button"
           variant="outline"
@@ -102,14 +102,16 @@ export function SubmissionCookingDetailPanel({
         </Button>
       ) : null}
 
-      <div id={`cooking-issues-${cookingArea.id}`}>
-        <SubmissionBlockIssuesSection
-          blockName={`Cooking ${cookingArea.code}`}
-          issues={issues}
-          focusOnMount={focusIssues}
-          onViewIssue={onViewIssue}
-        />
-      </div>
+      {!isFreshDraft ? (
+        <div id={`cooking-issues-${cookingArea.id}`}>
+          <SubmissionBlockIssuesSection
+            blockName={`Cooking ${cookingArea.code}`}
+            issues={issues}
+            focusOnMount={focusIssues}
+            onViewIssue={onViewIssue}
+          />
+        </div>
+      ) : null}
     </div>
   )
 }

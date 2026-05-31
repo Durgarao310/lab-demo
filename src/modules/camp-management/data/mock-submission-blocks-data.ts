@@ -4,6 +4,7 @@ import {
   BLOCK_EXTERIOR_PHOTO,
   submissionImages,
 } from "@/modules/camp-management/data/mock-submission-images"
+import { mergeFreshSubmissionSectionItems } from "@/modules/camp-management/data/fresh-submission-data-store"
 
 const defaultBlockImages = submissionImages(
   "block",
@@ -89,12 +90,31 @@ export const SUB_0005_BLOCKS: SubmissionBlockRow[] = [
   },
 ]
 
-export function getSubmissionBlocks(submissionNo: string): SubmissionBlockRow[] {
-  if (submissionNo === "SUB-0005") {
-    return SUB_0005_BLOCKS
+export function createEmptySubmissionBlock(sequence: number): SubmissionBlockRow {
+  return {
+    id: `blk-${sequence}`,
+    name: `Block ${sequence}`,
+    code: `BLK-${sequence}`,
+    roomCount: 0,
+    capacity: 0,
+    occupancy: 0,
+    occupancyPercent: 0,
+    issueCount: 0,
+    compliancePercent: 0,
+    status: "inactive",
+    areaLabel: "",
+    remarks: "",
+    images: [],
   }
+}
 
-  return []
+export function getSubmissionBlocks(submissionNo: string): SubmissionBlockRow[] {
+  const fallbackItems = submissionNo === "SUB-0005" ? SUB_0005_BLOCKS : []
+  return mergeFreshSubmissionSectionItems(
+    submissionNo,
+    "accommodation-blocks",
+    fallbackItems,
+  )
 }
 
 export function getSubmissionBlockById(

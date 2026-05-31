@@ -15,12 +15,14 @@ import {
 import { cn } from "@/lib/utils"
 
 export function SubmissionSecurityRoomDetailPanel({
+  isFreshDraft = false,
   securityRoom,
   submissionNo,
   focusIssues,
   onBack,
   onViewIssue,
 }: {
+  isFreshDraft?: boolean
   securityRoom: SubmissionSecurityRoomRow
   submissionNo: string
   focusIssues?: boolean
@@ -58,11 +60,13 @@ export function SubmissionSecurityRoomDetailPanel({
       <div className="grid grid-cols-2 gap-3 sm:grid-cols-3">
         <DetailPill label="Code" value={securityRoom.code} />
         <DetailPill label="Area" value={securityRoom.areaLabel} />
-        <DetailPill
-          label="Issues"
-          value={securityRoom.issueCount.toString()}
-          danger={securityRoom.issueCount > 0}
-        />
+        {isFreshDraft ? null : (
+          <DetailPill
+            label="Issues"
+            value={securityRoom.issueCount.toString()}
+            danger={securityRoom.issueCount > 0}
+          />
+        )}
       </div>
 
       <SubmissionSubmittedImages images={securityRoom.images} />
@@ -74,7 +78,7 @@ export function SubmissionSecurityRoomDetailPanel({
         </div>
       ) : null}
 
-      {components ? (
+      {!isFreshDraft && components ? (
         <SubmissionSanitationComponentsSection
           title="Security Room Components"
           fields={SUBMISSION_SECURITY_ROOM_COMPONENT_FIELDS}
@@ -89,7 +93,7 @@ export function SubmissionSecurityRoomDetailPanel({
         />
       ) : null}
 
-      {securityRoom.issueCount > 0 ? (
+      {!isFreshDraft && securityRoom.issueCount > 0 ? (
         <Button
           type="button"
           variant="outline"
@@ -106,14 +110,16 @@ export function SubmissionSecurityRoomDetailPanel({
         </Button>
       ) : null}
 
-      <div id={`sec-room-issues-${securityRoom.id}`}>
-        <SubmissionBlockIssuesSection
-          blockName={`Security Room ${securityRoom.code}`}
-          issues={issues}
-          focusOnMount={focusIssues}
-          onViewIssue={onViewIssue}
-        />
-      </div>
+      {isFreshDraft ? null : (
+        <div id={`sec-room-issues-${securityRoom.id}`}>
+          <SubmissionBlockIssuesSection
+            blockName={`Security Room ${securityRoom.code}`}
+            issues={issues}
+            focusOnMount={focusIssues}
+            onViewIssue={onViewIssue}
+          />
+        </div>
+      )}
     </div>
   )
 }

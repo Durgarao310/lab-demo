@@ -1,3 +1,4 @@
+import { getFreshSubmissionRoomAmenities } from "@/modules/camp-management/data/fresh-submission-data-store"
 import {
   ROOM_BUNK_PHOTO,
   ROOM_INTERIOR_PHOTO,
@@ -109,9 +110,34 @@ export function getSubmissionRoomAmenities(
   submissionNo: string,
   roomId: string,
 ): SubmissionRoomAmenities | null {
+  const freshAmenities = getFreshSubmissionRoomAmenities(submissionNo, roomId)
+  if (freshAmenities) {
+    return freshAmenities
+  }
+
   if (submissionNo !== "SUB-0005") {
     return null
   }
 
   return SUB_0005_ROOM_AMENITIES[roomId] ?? null
+}
+
+export function createEmptySubmissionRoomAmenities(
+  roomId: string,
+): SubmissionRoomAmenities {
+  const component = { roomId, available: false, remark: "", images: [] }
+  return {
+    roomId,
+    fan: { ...component },
+    light: { ...component, type: "" },
+    ceiling: { ...component, type: "" },
+    floor: { ...component, type: "" },
+    cot: { ...component },
+    bed: { ...component },
+    ventilation: { ...component },
+    window: { ...component },
+    blanket: { ...component },
+    bedSheet: { ...component },
+    pillow: { ...component },
+  }
 }

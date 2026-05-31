@@ -17,12 +17,14 @@ import { cn } from "@/lib/utils"
 
 export function SubmissionWashingAreaDetailPanel({
   washingArea,
+  isFreshDraft = false,
   submissionNo,
   focusIssues,
   onBack,
   onViewIssue,
 }: {
   washingArea: SubmissionWashingAreaRow
+  isFreshDraft?: boolean
   submissionNo: string
   focusIssues?: boolean
   onBack: () => void
@@ -53,11 +55,13 @@ export function SubmissionWashingAreaDetailPanel({
         <DetailPill label="Code" value={washingArea.code} />
         <DetailPill label="Type" value={WASHING_TYPE_LABELS[washingArea.type]} />
         <DetailPill label="Area" value={washingArea.areaLabel} />
-        <DetailPill
-          label="Issues"
-          value={washingArea.issueCount.toString()}
-          danger={washingArea.issueCount > 0}
-        />
+        {!isFreshDraft ? (
+          <DetailPill
+            label="Issues"
+            value={washingArea.issueCount.toString()}
+            danger={washingArea.issueCount > 0}
+          />
+        ) : null}
       </div>
 
       <SubmissionSubmittedImages images={washingArea.images} />
@@ -69,7 +73,7 @@ export function SubmissionWashingAreaDetailPanel({
         </div>
       ) : null}
 
-      {components ? (
+      {!isFreshDraft && components ? (
         <SubmissionSanitationComponentsSection
           title="Washing Components"
           fields={SUBMISSION_WASHING_COMPONENT_FIELDS}
@@ -83,7 +87,7 @@ export function SubmissionWashingAreaDetailPanel({
         />
       ) : null}
 
-      {washingArea.issueCount > 0 ? (
+      {!isFreshDraft && washingArea.issueCount > 0 ? (
         <Button
           type="button"
           variant="outline"
@@ -100,14 +104,16 @@ export function SubmissionWashingAreaDetailPanel({
         </Button>
       ) : null}
 
-      <div id={`washing-issues-${washingArea.id}`}>
-        <SubmissionBlockIssuesSection
-          blockName={`Washing ${washingArea.code}`}
-          issues={issues}
-          focusOnMount={focusIssues}
-          onViewIssue={onViewIssue}
-        />
-      </div>
+      {!isFreshDraft ? (
+        <div id={`washing-issues-${washingArea.id}`}>
+          <SubmissionBlockIssuesSection
+            blockName={`Washing ${washingArea.code}`}
+            issues={issues}
+            focusOnMount={focusIssues}
+            onViewIssue={onViewIssue}
+          />
+        </div>
+      ) : null}
     </div>
   )
 }

@@ -15,12 +15,14 @@ import {
 import { cn } from "@/lib/utils"
 
 export function SubmissionMedicalRoomDetailPanel({
+  isFreshDraft = false,
   medicalRoom,
   submissionNo,
   focusIssues,
   onBack,
   onViewIssue,
 }: {
+  isFreshDraft?: boolean
   medicalRoom: SubmissionMedicalRoomRow
   submissionNo: string
   focusIssues?: boolean
@@ -58,11 +60,13 @@ export function SubmissionMedicalRoomDetailPanel({
       <div className="grid grid-cols-2 gap-3 sm:grid-cols-3">
         <DetailPill label="Code" value={medicalRoom.code} />
         <DetailPill label="Area" value={medicalRoom.areaLabel} />
-        <DetailPill
-          label="Issues"
-          value={medicalRoom.issueCount.toString()}
-          danger={medicalRoom.issueCount > 0}
-        />
+        {isFreshDraft ? null : (
+          <DetailPill
+            label="Issues"
+            value={medicalRoom.issueCount.toString()}
+            danger={medicalRoom.issueCount > 0}
+          />
+        )}
       </div>
 
       <SubmissionSubmittedImages images={medicalRoom.images} />
@@ -74,7 +78,7 @@ export function SubmissionMedicalRoomDetailPanel({
         </div>
       ) : null}
 
-      {components ? (
+      {!isFreshDraft && components ? (
         <SubmissionSanitationComponentsSection
           title="Medical Room Components"
           fields={SUBMISSION_MEDICAL_ROOM_COMPONENT_FIELDS}
@@ -89,7 +93,7 @@ export function SubmissionMedicalRoomDetailPanel({
         />
       ) : null}
 
-      {medicalRoom.issueCount > 0 ? (
+      {!isFreshDraft && medicalRoom.issueCount > 0 ? (
         <Button
           type="button"
           variant="outline"
@@ -106,14 +110,16 @@ export function SubmissionMedicalRoomDetailPanel({
         </Button>
       ) : null}
 
-      <div id={`med-room-issues-${medicalRoom.id}`}>
-        <SubmissionBlockIssuesSection
-          blockName={`Medical Room ${medicalRoom.code}`}
-          issues={issues}
-          focusOnMount={focusIssues}
-          onViewIssue={onViewIssue}
-        />
-      </div>
+      {isFreshDraft ? null : (
+        <div id={`med-room-issues-${medicalRoom.id}`}>
+          <SubmissionBlockIssuesSection
+            blockName={`Medical Room ${medicalRoom.code}`}
+            issues={issues}
+            focusOnMount={focusIssues}
+            onViewIssue={onViewIssue}
+          />
+        </div>
+      )}
     </div>
   )
 }

@@ -17,12 +17,14 @@ import { cn } from "@/lib/utils"
 
 export function SubmissionGeneratorRoomDetailPanel({
   generatorRoom,
+  isFreshDraft = false,
   submissionNo,
   focusIssues,
   onBack,
   onViewIssue,
 }: {
   generatorRoom: SubmissionGeneratorRoomRow
+  isFreshDraft?: boolean
   submissionNo: string
   focusIssues?: boolean
   onBack: () => void
@@ -68,11 +70,9 @@ export function SubmissionGeneratorRoomDetailPanel({
       <div className="grid grid-cols-2 gap-3 sm:grid-cols-3">
         <DetailPill label="Code" value={generatorRoom.code} />
         <DetailPill label="Area" value={generatorRoom.areaLabel} />
-        <DetailPill
-          label="Issues"
-          value={generatorRoom.issueCount.toString()}
-          danger={generatorRoom.issueCount > 0}
-        />
+        {!isFreshDraft ? (
+          <DetailPill label="Issues" value={generatorRoom.issueCount.toString()} danger={generatorRoom.issueCount > 0} />
+        ) : null}
       </div>
 
       <SubmissionSubmittedImages images={generatorRoom.images} />
@@ -84,7 +84,7 @@ export function SubmissionGeneratorRoomDetailPanel({
         </div>
       ) : null}
 
-      {components ? (
+      {!isFreshDraft && components ? (
         <SubmissionSanitationComponentsSection
           title="Generator Room Components"
           fields={SUBMISSION_GENERATOR_ROOM_COMPONENT_FIELDS}
@@ -100,7 +100,7 @@ export function SubmissionGeneratorRoomDetailPanel({
         />
       ) : null}
 
-      {generatorRoom.issueCount > 0 ? (
+      {!isFreshDraft && generatorRoom.issueCount > 0 ? (
         <Button
           type="button"
           variant="outline"
@@ -117,14 +117,16 @@ export function SubmissionGeneratorRoomDetailPanel({
         </Button>
       ) : null}
 
-      <div id={`gen-issues-${generatorRoom.id}`}>
-        <SubmissionBlockIssuesSection
-          blockName={`Generator ${generatorRoom.code}`}
-          issues={issues}
-          focusOnMount={focusIssues}
-          onViewIssue={onViewIssue}
-        />
-      </div>
+      {!isFreshDraft ? (
+        <div id={`gen-issues-${generatorRoom.id}`}>
+          <SubmissionBlockIssuesSection
+            blockName={`Generator ${generatorRoom.code}`}
+            issues={issues}
+            focusOnMount={focusIssues}
+            onViewIssue={onViewIssue}
+          />
+        </div>
+      ) : null}
     </div>
   )
 }

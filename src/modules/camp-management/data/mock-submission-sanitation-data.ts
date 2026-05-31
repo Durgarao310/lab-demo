@@ -1,3 +1,4 @@
+import { mergeFreshSubmissionSectionItems } from "@/modules/camp-management/data/fresh-submission-data-store"
 import {
   SANITATION_EXTERIOR_PHOTO,
   SANITATION_INTERIOR_PHOTO,
@@ -287,11 +288,56 @@ const SUB_0005_WASHING_COMPONENTS: Record<
   "washing-003": buildWashingComponents("washing-003", "wsh003"),
 }
 
-export function getSubmissionToilets(submissionNo: string): SubmissionToiletRow[] {
-  if (submissionNo !== "SUB-0005") {
-    return []
+export function createEmptySubmissionToilet(sequence: number): SubmissionToiletRow {
+  return {
+    id: `toilet-${sequence}`,
+    code: `T-${sequence}`,
+    type: "indian",
+    areaLabel: "",
+    status: "inactive",
+    issueCount: 0,
+    remark: "",
+    images: [],
   }
-  return SUB_0005_TOILETS
+}
+
+export function createEmptySubmissionBathroom(
+  sequence: number,
+): SubmissionBathroomRow {
+  return {
+    id: `bathroom-${sequence}`,
+    code: `BTH-${sequence}`,
+    type: "enclosed",
+    areaLabel: "",
+    status: "inactive",
+    issueCount: 0,
+    remark: "",
+    images: [],
+  }
+}
+
+export function createEmptySubmissionWashingArea(
+  sequence: number,
+): SubmissionWashingAreaRow {
+  return {
+    id: `washing-${sequence}`,
+    code: `WSH-${sequence}`,
+    type: "open",
+    areaLabel: "",
+    status: "inactive",
+    issueCount: 0,
+    remark: "",
+    images: [],
+  }
+}
+
+export function getSubmissionToilets(submissionNo: string): SubmissionToiletRow[] {
+  const fallbackItems = submissionNo === "SUB-0005" ? SUB_0005_TOILETS : []
+  return mergeFreshSubmissionSectionItems(
+    submissionNo,
+    "sanitation-toilets",
+    fallbackItems,
+  )
 }
 
 export function getSubmissionToiletById(
@@ -314,10 +360,12 @@ export function getSubmissionToiletComponents(
 export function getSubmissionBathrooms(
   submissionNo: string,
 ): SubmissionBathroomRow[] {
-  if (submissionNo !== "SUB-0005") {
-    return []
-  }
-  return SUB_0005_BATHROOMS
+  const fallbackItems = submissionNo === "SUB-0005" ? SUB_0005_BATHROOMS : []
+  return mergeFreshSubmissionSectionItems(
+    submissionNo,
+    "sanitation-bathrooms",
+    fallbackItems,
+  )
 }
 
 export function getSubmissionBathroomById(
@@ -342,10 +390,12 @@ export function getSubmissionBathroomComponents(
 export function getSubmissionWashingAreas(
   submissionNo: string,
 ): SubmissionWashingAreaRow[] {
-  if (submissionNo !== "SUB-0005") {
-    return []
-  }
-  return SUB_0005_WASHING
+  const fallbackItems = submissionNo === "SUB-0005" ? SUB_0005_WASHING : []
+  return mergeFreshSubmissionSectionItems(
+    submissionNo,
+    "sanitation-washing",
+    fallbackItems,
+  )
 }
 
 export function getSubmissionWashingAreaById(

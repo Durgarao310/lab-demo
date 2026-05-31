@@ -12,12 +12,14 @@ import {
 import { cn } from "@/lib/utils"
 
 export function SubmissionFirstAiderDetailPanel({
+  isFreshDraft = false,
   firstAider,
   submissionNo,
   focusIssues,
   onBack,
   onViewIssue,
 }: {
+  isFreshDraft?: boolean
   firstAider: SubmissionFirstAiderRow
   submissionNo: string
   focusIssues?: boolean
@@ -58,11 +60,13 @@ export function SubmissionFirstAiderDetailPanel({
           label="Cert. Expiry"
           value={firstAider.certificationExpiryLabel ?? "—"}
         />
-        <DetailPill
-          label="Issues"
-          value={firstAider.issueCount.toString()}
-          danger={firstAider.issueCount > 0}
-        />
+        {isFreshDraft ? null : (
+          <DetailPill
+            label="Issues"
+            value={firstAider.issueCount.toString()}
+            danger={firstAider.issueCount > 0}
+          />
+        )}
       </div>
 
       <SubmissionSubmittedImages images={firstAider.images} />
@@ -74,7 +78,7 @@ export function SubmissionFirstAiderDetailPanel({
         </div>
       ) : null}
 
-      {firstAider.issueCount > 0 ? (
+      {!isFreshDraft && firstAider.issueCount > 0 ? (
         <Button
           type="button"
           variant="outline"
@@ -91,14 +95,16 @@ export function SubmissionFirstAiderDetailPanel({
         </Button>
       ) : null}
 
-      <div id={`fa-issues-${firstAider.id}`}>
-        <SubmissionBlockIssuesSection
-          blockName={firstAider.name}
-          issues={issues}
-          focusOnMount={focusIssues}
-          onViewIssue={onViewIssue}
-        />
-      </div>
+      {isFreshDraft ? null : (
+        <div id={`fa-issues-${firstAider.id}`}>
+          <SubmissionBlockIssuesSection
+            blockName={firstAider.name}
+            issues={issues}
+            focusOnMount={focusIssues}
+            onViewIssue={onViewIssue}
+          />
+        </div>
+      )}
     </div>
   )
 }

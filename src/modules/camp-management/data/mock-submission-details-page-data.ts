@@ -1,4 +1,5 @@
 import { buildSubmissionSectionNav } from "@/modules/camp-management/config/submission-section-nav.config"
+import { isFreshSubmission } from "@/modules/camp-management/data/fresh-submission-registry"
 import { getSubmissionCampDetails } from "@/modules/camp-management/data/mock-submission-camp-details-data"
 import { getSubmissionBlocks } from "@/modules/camp-management/data/mock-submission-blocks-data"
 import { getSubmissionBoards } from "@/modules/camp-management/data/mock-submission-boards-data"
@@ -41,8 +42,12 @@ import {
   getSubmissionSTPs,
 } from "@/modules/camp-management/data/mock-submission-utilities-data"
 import { getSubmissionWasteRecords } from "@/modules/camp-management/data/mock-submission-waste-data"
-import { mergeFreshSubmissionSectionItems } from "@/modules/camp-management/data/fresh-submission-data-store"
+import {
+  isFreshDraftSectionEnabled,
+  mergeFreshSubmissionSectionItems,
+} from "@/modules/camp-management/data/fresh-submission-data-store"
 import type { CampSubmission } from "@/modules/camp-management/types/camp-submissions"
+import type { SubmissionSectionNavItem } from "@/modules/camp-management/types/submission-details-page"
 import type { SubmissionDetailsPageViewModel } from "@/modules/camp-management/types/submission-details-page"
 
 type BuildOptions = {
@@ -52,17 +57,35 @@ type BuildOptions = {
   submission: CampSubmission
 }
 
+const CAMP_DETAILS_SECTION_ID = "camp-details-camp"
+
+function limitFreshDraftSectionNav(items: SubmissionSectionNavItem[]) {
+  return items.map((item) => ({
+    ...item,
+    children: item.children?.map((child) => ({
+      ...child,
+      disabled:
+        child.id === CAMP_DETAILS_SECTION_ID
+          ? false
+          : !isFreshDraftSectionEnabled(child.id),
+    })),
+  }))
+}
+
 export function getMockSubmissionDetailsPageData(
   options: BuildOptions,
 ): SubmissionDetailsPageViewModel {
   const submissionNo = options.submission.submissionNo
+  const freshDraft = isFreshSubmission(submissionNo)
 
   return {
     submission: options.submission,
     campId: options.campId,
     campName: options.campName,
     contractorName: options.contractorName,
-    sectionNav: buildSubmissionSectionNav(),
+    sectionNav: freshDraft
+      ? limitFreshDraftSectionNav(buildSubmissionSectionNav())
+      : buildSubmissionSectionNav(),
     campDetails: getSubmissionCampDetails(submissionNo, {
       campName: options.campName,
       contractorName: options.contractorName,

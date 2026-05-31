@@ -1,3 +1,4 @@
+import { mergeFreshSubmissionSectionItems } from "@/modules/camp-management/data/fresh-submission-data-store"
 import {
   SAFETY_ASSEMBLY_PHOTO,
   SAFETY_FENCING_PHOTO,
@@ -311,11 +312,70 @@ const SUB_0005_FENCING_COMPONENTS: Record<string, SubmissionFencingComponents> =
     "fencing-003": buildFencingComponents("fencing-003", "fnc003", 1),
   }
 
+export function createEmptySubmissionFirePoint(
+  sequence: number,
+): SubmissionFirePointRow {
+  return {
+    id: `fire-${sequence}`,
+    code: `FP-${sequence}`,
+    status: "inactive",
+    issueCount: 0,
+    remark: "",
+    images: [],
+  }
+}
+
+export function createEmptySubmissionAssemblyPoint(
+  sequence: number,
+): SubmissionAssemblyPointRow {
+  return {
+    id: `assembly-${sequence}`,
+    code: `AP-${sequence}`,
+    locationLabel: "",
+    capacity: 0,
+    status: "inactive",
+    issueCount: 0,
+    remark: "",
+    images: [],
+  }
+}
+
+export function createEmptySubmissionAlertSystem(
+  sequence: number,
+): SubmissionAlertSystemRow {
+  return {
+    id: `alert-${sequence}`,
+    code: `ALR-${sequence}`,
+    type: "siren",
+    status: "inactive",
+    issueCount: 0,
+    remark: "",
+    images: [],
+  }
+}
+
+export function createEmptySubmissionFencing(sequence: number): SubmissionFencingRow {
+  return {
+    id: `fencing-${sequence}`,
+    code: `FNC-${sequence}`,
+    type: "chain-link",
+    lengthMeters: 0,
+    status: "inactive",
+    issueCount: 0,
+    remark: "",
+    images: [],
+  }
+}
+
 export function getSubmissionFirePoints(
   submissionNo: string,
 ): SubmissionFirePointRow[] {
-  if (submissionNo !== "SUB-0005") return []
-  return SUB_0005_FIRE_POINTS
+  const fallbackItems = submissionNo === "SUB-0005" ? SUB_0005_FIRE_POINTS : []
+  return mergeFreshSubmissionSectionItems(
+    submissionNo,
+    "safety-fire-points",
+    fallbackItems,
+  )
 }
 
 export function getSubmissionFirePointById(
@@ -338,8 +398,13 @@ export function getSubmissionFirePointComponents(
 export function getSubmissionAssemblyPoints(
   submissionNo: string,
 ): SubmissionAssemblyPointRow[] {
-  if (submissionNo !== "SUB-0005") return []
-  return SUB_0005_ASSEMBLY_POINTS
+  const fallbackItems =
+    submissionNo === "SUB-0005" ? SUB_0005_ASSEMBLY_POINTS : []
+  return mergeFreshSubmissionSectionItems(
+    submissionNo,
+    "safety-assembly-points",
+    fallbackItems,
+  )
 }
 
 export function getSubmissionAssemblyPointById(
@@ -362,8 +427,12 @@ export function getSubmissionAssemblyPointComponents(
 export function getSubmissionAlertSystems(
   submissionNo: string,
 ): SubmissionAlertSystemRow[] {
-  if (submissionNo !== "SUB-0005") return []
-  return SUB_0005_ALERT_SYSTEMS
+  const fallbackItems = submissionNo === "SUB-0005" ? SUB_0005_ALERT_SYSTEMS : []
+  return mergeFreshSubmissionSectionItems(
+    submissionNo,
+    "safety-alert-system",
+    fallbackItems,
+  )
 }
 
 export function getSubmissionAlertSystemById(
@@ -386,8 +455,12 @@ export function getSubmissionAlertSystemComponents(
 export function getSubmissionFencings(
   submissionNo: string,
 ): SubmissionFencingRow[] {
-  if (submissionNo !== "SUB-0005") return []
-  return SUB_0005_FENCING
+  const fallbackItems = submissionNo === "SUB-0005" ? SUB_0005_FENCING : []
+  return mergeFreshSubmissionSectionItems(
+    submissionNo,
+    "safety-fencing",
+    fallbackItems,
+  )
 }
 
 export function getSubmissionFencingById(

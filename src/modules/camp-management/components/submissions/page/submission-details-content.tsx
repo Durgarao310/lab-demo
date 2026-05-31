@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useState } from "react"
 import { PlusIcon } from "lucide-react"
-import { useNavigate } from "react-router"
+import { useLocation, useNavigate } from "react-router"
 import { Button } from "@/components/ui/button"
 import { SUBMISSION_SECTION_SLUG_BY_ID } from "@/modules/camp-management/config/submission-section-routes.config"
 import { useCampRoutes } from "@/providers/camp-routes-provider"
@@ -18,94 +18,112 @@ import { SubmissionSecurityRoomsPanel } from "@/modules/camp-management/componen
 import { SubmissionWasteDetailPanel } from "@/modules/camp-management/components/submissions/page/submission-waste-detail-panel"
 import { SubmissionWastePanel } from "@/modules/camp-management/components/submissions/page/submission-waste-panel"
 import { SubmissionAmbulanceDetailPanel } from "@/modules/camp-management/components/submissions/page/submission-ambulance-detail-panel"
+import { SubmissionAmbulanceFormDialog } from "@/modules/camp-management/components/submissions/page/submission-ambulance-form-dialog"
 import { SubmissionAmbulancesPanel } from "@/modules/camp-management/components/submissions/page/submission-ambulances-panel"
 import { SubmissionBoardDetailPanel } from "@/modules/camp-management/components/submissions/page/submission-board-detail-panel"
+import { SubmissionBoardFormDialog } from "@/modules/camp-management/components/submissions/page/submission-board-form-dialog"
 import { SubmissionBoardsPanel } from "@/modules/camp-management/components/submissions/page/submission-boards-panel"
+import { SubmissionCctvCameraFormDialog } from "@/modules/camp-management/components/submissions/page/submission-cctv-camera-form-dialog"
 import { SubmissionDoctorDetailPanel } from "@/modules/camp-management/components/submissions/page/submission-doctor-detail-panel"
+import { SubmissionDoctorFormDialog } from "@/modules/camp-management/components/submissions/page/submission-doctor-form-dialog"
 import { SubmissionDoctorsPanel } from "@/modules/camp-management/components/submissions/page/submission-doctors-panel"
+import { SubmissionCrecheFormDialog } from "@/modules/camp-management/components/submissions/page/submission-creche-form-dialog"
 import { SubmissionFirstAiderDetailPanel } from "@/modules/camp-management/components/submissions/page/submission-first-aider-detail-panel"
+import { SubmissionFirstAiderFormDialog } from "@/modules/camp-management/components/submissions/page/submission-first-aider-form-dialog"
 import { SubmissionFirstAidersPanel } from "@/modules/camp-management/components/submissions/page/submission-first-aiders-panel"
 import { SubmissionMedicalRoomDetailPanel } from "@/modules/camp-management/components/submissions/page/submission-medical-room-detail-panel"
+import { SubmissionMedicalRoomFormDialog } from "@/modules/camp-management/components/submissions/page/submission-medical-room-form-dialog"
 import { SubmissionMedicalRoomsPanel } from "@/modules/camp-management/components/submissions/page/submission-medical-rooms-panel"
+import { SubmissionMusterRollFormDialog } from "@/modules/camp-management/components/submissions/page/submission-muster-roll-form-dialog"
 import { SubmissionNurseDetailPanel } from "@/modules/camp-management/components/submissions/page/submission-nurse-detail-panel"
+import { SubmissionNurseFormDialog } from "@/modules/camp-management/components/submissions/page/submission-nurse-form-dialog"
 import { SubmissionNursesPanel } from "@/modules/camp-management/components/submissions/page/submission-nurses-panel"
+import { SubmissionPestControlFormDialog } from "@/modules/camp-management/components/submissions/page/submission-pest-control-form-dialog"
 import { SubmissionAlertSystemDetailPanel } from "@/modules/camp-management/components/submissions/page/submission-alert-system-detail-panel"
+import { SubmissionAlertSystemFormDialog } from "@/modules/camp-management/components/submissions/page/submission-alert-system-form-dialog"
 import { SubmissionAlertSystemsPanel } from "@/modules/camp-management/components/submissions/page/submission-alert-systems-panel"
 import { SubmissionAssemblyPointDetailPanel } from "@/modules/camp-management/components/submissions/page/submission-assembly-point-detail-panel"
+import { SubmissionAssemblyPointFormDialog } from "@/modules/camp-management/components/submissions/page/submission-assembly-point-form-dialog"
 import { SubmissionAssemblyPointsPanel } from "@/modules/camp-management/components/submissions/page/submission-assembly-points-panel"
 import { SubmissionCookingDetailPanel } from "@/modules/camp-management/components/submissions/page/submission-cooking-detail-panel"
+import { SubmissionCookingFormDialog } from "@/modules/camp-management/components/submissions/page/submission-cooking-form-dialog"
 import { SubmissionCookingPanel } from "@/modules/camp-management/components/submissions/page/submission-cooking-panel"
 import { SubmissionFencingDetailPanel } from "@/modules/camp-management/components/submissions/page/submission-fencing-detail-panel"
+import { SubmissionFencingFormDialog } from "@/modules/camp-management/components/submissions/page/submission-fencing-form-dialog"
 import { SubmissionFencingPanel } from "@/modules/camp-management/components/submissions/page/submission-fencing-panel"
 import { SubmissionFirePointDetailPanel } from "@/modules/camp-management/components/submissions/page/submission-fire-point-detail-panel"
+import { SubmissionFirePointFormDialog } from "@/modules/camp-management/components/submissions/page/submission-fire-point-form-dialog"
 import { SubmissionFirePointsPanel } from "@/modules/camp-management/components/submissions/page/submission-fire-points-panel"
 import { SubmissionDiningDetailPanel } from "@/modules/camp-management/components/submissions/page/submission-dining-detail-panel"
+import { SubmissionDiningFormDialog } from "@/modules/camp-management/components/submissions/page/submission-dining-form-dialog"
 import { SubmissionDiningPanel } from "@/modules/camp-management/components/submissions/page/submission-dining-panel"
 import { SubmissionBathroomDetailPanel } from "@/modules/camp-management/components/submissions/page/submission-bathroom-detail-panel"
+import { SubmissionBathroomFormDialog } from "@/modules/camp-management/components/submissions/page/submission-bathroom-form-dialog"
 import { SubmissionBathroomsPanel } from "@/modules/camp-management/components/submissions/page/submission-bathrooms-panel"
 import { SubmissionBlockDetailPanel } from "@/modules/camp-management/components/submissions/page/submission-block-detail-panel"
+import {
+  SubmissionBlockFormDialog,
+  type SubmissionBlockSchemaValues,
+} from "@/modules/camp-management/components/submissions/page/submission-block-form-dialog"
 import { SubmissionBlocksPanel } from "@/modules/camp-management/components/submissions/page/submission-blocks-panel"
+import {
+  SubmissionRoomFormDialog,
+} from "@/modules/camp-management/components/submissions/page/submission-room-form-dialog"
 import { SubmissionRoomDetailPanel } from "@/modules/camp-management/components/submissions/page/submission-room-detail-panel"
 import { SubmissionRoomsPanel } from "@/modules/camp-management/components/submissions/page/submission-rooms-panel"
 import { SubmissionGeneratorRoomDetailPanel } from "@/modules/camp-management/components/submissions/page/submission-generator-room-detail-panel"
+import { SubmissionGeneratorRoomFormDialog } from "@/modules/camp-management/components/submissions/page/submission-generator-room-form-dialog"
 import { SubmissionGeneratorRoomsPanel } from "@/modules/camp-management/components/submissions/page/submission-generator-rooms-panel"
 import { SubmissionOWCDetailPanel } from "@/modules/camp-management/components/submissions/page/submission-owc-detail-panel"
+import { SubmissionOWCFormDialog } from "@/modules/camp-management/components/submissions/page/submission-owc-form-dialog"
 import { SubmissionOWCsPanel } from "@/modules/camp-management/components/submissions/page/submission-owcs-panel"
 import { SubmissionROPlantDetailPanel } from "@/modules/camp-management/components/submissions/page/submission-ro-plant-detail-panel"
+import { SubmissionROPlantFormDialog } from "@/modules/camp-management/components/submissions/page/submission-ro-plant-form-dialog"
 import { SubmissionROPlantsPanel } from "@/modules/camp-management/components/submissions/page/submission-ro-plants-panel"
 import { SubmissionSTPDetailPanel } from "@/modules/camp-management/components/submissions/page/submission-stp-detail-panel"
+import { SubmissionSTPFormDialog } from "@/modules/camp-management/components/submissions/page/submission-stp-form-dialog"
 import { SubmissionSTPsPanel } from "@/modules/camp-management/components/submissions/page/submission-stps-panel"
 import { SubmissionSectionNav } from "@/modules/camp-management/components/submissions/page/submission-section-nav"
+import { SubmissionSecurityRoomFormDialog } from "@/modules/camp-management/components/submissions/page/submission-security-room-form-dialog"
 import { SubmissionToiletDetailPanel } from "@/modules/camp-management/components/submissions/page/submission-toilet-detail-panel"
+import { SubmissionToiletFormDialog } from "@/modules/camp-management/components/submissions/page/submission-toilet-form-dialog"
 import { SubmissionToiletsPanel } from "@/modules/camp-management/components/submissions/page/submission-toilets-panel"
 import { SubmissionWashingAreaDetailPanel } from "@/modules/camp-management/components/submissions/page/submission-washing-area-detail-panel"
+import { SubmissionWashingAreaFormDialog } from "@/modules/camp-management/components/submissions/page/submission-washing-area-form-dialog"
 import { SubmissionWashingAreasPanel } from "@/modules/camp-management/components/submissions/page/submission-washing-areas-panel"
-import {
-  getSubmissionCrecheById,
-  getSubmissionPestControlById,
-} from "@/modules/camp-management/data/mock-submission-other-facilities-data"
-import { getSubmissionMusterRollById } from "@/modules/camp-management/data/mock-submission-muster-roll-data"
-import {
-  getSubmissionCctvCameraById,
-  getSubmissionSecurityRoomById,
-} from "@/modules/camp-management/data/mock-submission-security-data"
-import { getSubmissionBlockById } from "@/modules/camp-management/data/mock-submission-blocks-data"
-import { getSubmissionBoardById } from "@/modules/camp-management/data/mock-submission-boards-data"
-import {
-  getSubmissionAmbulanceById,
-  getSubmissionDoctorById,
-  getSubmissionFirstAiderById,
-  getSubmissionMedicalRoomById,
-  getSubmissionNurseById,
-} from "@/modules/camp-management/data/mock-submission-medical-data"
-import { getSubmissionRoomById } from "@/modules/camp-management/data/mock-submission-rooms-data"
-import {
-  getSubmissionCookingById,
-  getSubmissionDiningAreaById,
-} from "@/modules/camp-management/data/mock-submission-food-data"
-import {
-  getSubmissionAlertSystemById,
-  getSubmissionAssemblyPointById,
-  getSubmissionFirePointById,
-  getSubmissionFencingById,
-} from "@/modules/camp-management/data/mock-submission-safety-data"
-import {
-  getSubmissionBathroomById,
-  getSubmissionToiletById,
-  getSubmissionWashingAreaById,
-} from "@/modules/camp-management/data/mock-submission-sanitation-data"
-import {
-  getSubmissionGeneratorRoomById,
-  getSubmissionOWCById,
-  getSubmissionROPlantById,
-  getSubmissionSTPById,
-} from "@/modules/camp-management/data/mock-submission-utilities-data"
-import { getSubmissionWasteById } from "@/modules/camp-management/data/mock-submission-waste-data"
+import { SubmissionWasteFormDialog } from "@/modules/camp-management/components/submissions/page/submission-waste-form-dialog"
 import { getMockSubmissionDetailsPageData } from "@/modules/camp-management/data/mock-submission-details-page-data"
 import {
+  createFreshAmbulanceRecord,
+  createFreshGeneratorRoomRecord,
+  createFreshCctvCameraRecord,
+  createFreshCrecheRecord,
+  createFreshDoctorRecord,
+  createFreshFirstAiderRecord,
+  createFreshMedicalRoomRecord,
+  createFreshMusterRollRecord,
+  createFreshNurseRecord,
+  createFreshOWCRecord,
+  createFreshPestControlRecord,
+  createFreshROPlantRecord,
+  createFreshAlertSystemRecord,
+  createFreshAssemblyPointRecord,
+  createFreshBoardRecord,
+  createFreshBathroomRecord,
   canCreateFreshSubmissionSection,
+  createFreshCookingRecord,
+  createFreshDiningAreaRecord,
+  createFreshFirePointRecord,
+  createFreshFencingRecord,
+  createFreshRoomRecord,
+  createFreshSecurityRoomRecord,
+  createFreshSTPRecord,
+  createFreshToiletRecord,
+  createFreshWashingAreaRecord,
   createFreshSubmissionSectionRecord,
+  createFreshWasteRecord,
   getFreshSubmissionCreateLabel,
+  isFreshDraftSectionEnabled,
 } from "@/modules/camp-management/data/fresh-submission-data-store"
 import { isFreshSubmission } from "@/modules/camp-management/data/fresh-submission-registry"
 import type { CampIssue } from "@/modules/camp-management/types/camp-issues"
@@ -145,6 +163,22 @@ function formatSubmissionLabel(submissionNo: string) {
   return `Submission #${numeric}`
 }
 
+function formatAreaLabel(area: SubmissionBlockSchemaValues["area"]) {
+  const parts = [area.length, area.width].filter(
+    (value): value is number => typeof value === "number",
+  )
+
+  if (parts.length === 2) {
+    return `${parts[0]} x ${parts[1]} ${area.unit ?? "sqft"}`
+  }
+
+  if (typeof area.totalAreaSqFt === "number") {
+    return `${area.totalAreaSqFt} ${area.unit ?? "sqft"}`
+  }
+
+  return ""
+}
+
 export function SubmissionDetailsContent({
   data: initialData,
   campId,
@@ -160,6 +194,7 @@ export function SubmissionDetailsContent({
   activeSectionId: string
   onViewIssue?: (issue: CampIssue) => void
 }) {
+  const location = useLocation()
   const navigate = useNavigate()
   const { submissionDetailsSectionPath } = useCampRoutes()
   const [freshRevision, setFreshRevision] = useState(0)
@@ -177,10 +212,174 @@ export function SubmissionDetailsContent({
     })
   }, [campId, freshRevision, initialData, isFresh])
   const canCreateSection =
-    isFresh && canCreateFreshSubmissionSection(activeSectionId)
+    isFresh &&
+    canCreateFreshSubmissionSection(activeSectionId) &&
+    (activeSectionId !== ROOMS_SECTION_ID || data.blocks.length > 0)
   const createSectionLabel = getFreshSubmissionCreateLabel(activeSectionId)
+  const [alertSystemDialogOpen, setAlertSystemDialogOpen] = useState(false)
+  const [assemblyPointDialogOpen, setAssemblyPointDialogOpen] = useState(false)
+  const [boardDialogOpen, setBoardDialogOpen] = useState(false)
+  const [bathroomDialogOpen, setBathroomDialogOpen] = useState(false)
+  const [blockDialogOpen, setBlockDialogOpen] = useState(false)
+  const [cookingDialogOpen, setCookingDialogOpen] = useState(false)
+  const [diningDialogOpen, setDiningDialogOpen] = useState(false)
+  const [fencingDialogOpen, setFencingDialogOpen] = useState(false)
+  const [firePointDialogOpen, setFirePointDialogOpen] = useState(false)
+  const [generatorRoomDialogOpen, setGeneratorRoomDialogOpen] = useState(false)
+  const [medicalRoomDialogOpen, setMedicalRoomDialogOpen] = useState(false)
+  const [doctorDialogOpen, setDoctorDialogOpen] = useState(false)
+  const [nurseDialogOpen, setNurseDialogOpen] = useState(false)
+  const [firstAiderDialogOpen, setFirstAiderDialogOpen] = useState(false)
+  const [ambulanceDialogOpen, setAmbulanceDialogOpen] = useState(false)
+  const [cctvDialogOpen, setCctvDialogOpen] = useState(false)
+  const [securityRoomDialogOpen, setSecurityRoomDialogOpen] = useState(false)
+  const [crecheDialogOpen, setCrecheDialogOpen] = useState(false)
+  const [pestControlDialogOpen, setPestControlDialogOpen] = useState(false)
+  const [wasteDialogOpen, setWasteDialogOpen] = useState(false)
+  const [musterRollDialogOpen, setMusterRollDialogOpen] = useState(false)
+  const [owcDialogOpen, setOwcDialogOpen] = useState(false)
+  const [roomDialogOpen, setRoomDialogOpen] = useState(false)
+  const [roPlantDialogOpen, setRoPlantDialogOpen] = useState(false)
+  const [stpDialogOpen, setStpDialogOpen] = useState(false)
+  const [toiletDialogOpen, setToiletDialogOpen] = useState(false)
+  const [washingDialogOpen, setWashingDialogOpen] = useState(false)
 
   const handleCreateSectionRecord = () => {
+    if (activeSectionId === BLOCKS_SECTION_ID) {
+      setBlockDialogOpen(true)
+      return
+    }
+
+    if (activeSectionId === ROOMS_SECTION_ID) {
+      setRoomDialogOpen(true)
+      return
+    }
+
+    if (activeSectionId === BOARDS_SECTION_ID) {
+      setBoardDialogOpen(true)
+      return
+    }
+
+    if (activeSectionId === TOILETS_SECTION_ID) {
+      setToiletDialogOpen(true)
+      return
+    }
+
+    if (activeSectionId === BATHROOMS_SECTION_ID) {
+      setBathroomDialogOpen(true)
+      return
+    }
+
+    if (activeSectionId === WASHING_SECTION_ID) {
+      setWashingDialogOpen(true)
+      return
+    }
+
+    if (activeSectionId === COOKING_SECTION_ID) {
+      setCookingDialogOpen(true)
+      return
+    }
+
+    if (activeSectionId === DINING_SECTION_ID) {
+      setDiningDialogOpen(true)
+      return
+    }
+
+    if (activeSectionId === FIRE_POINTS_SECTION_ID) {
+      setFirePointDialogOpen(true)
+      return
+    }
+
+    if (activeSectionId === ASSEMBLY_POINTS_SECTION_ID) {
+      setAssemblyPointDialogOpen(true)
+      return
+    }
+
+    if (activeSectionId === ALERT_SYSTEM_SECTION_ID) {
+      setAlertSystemDialogOpen(true)
+      return
+    }
+
+    if (activeSectionId === FENCING_SECTION_ID) {
+      setFencingDialogOpen(true)
+      return
+    }
+
+    if (activeSectionId === RO_PLANT_SECTION_ID) {
+      setRoPlantDialogOpen(true)
+      return
+    }
+
+    if (activeSectionId === STP_SECTION_ID) {
+      setStpDialogOpen(true)
+      return
+    }
+
+    if (activeSectionId === OWC_SECTION_ID) {
+      setOwcDialogOpen(true)
+      return
+    }
+
+    if (activeSectionId === GENERATOR_SECTION_ID) {
+      setGeneratorRoomDialogOpen(true)
+      return
+    }
+
+    if (activeSectionId === MEDICAL_ROOM_SECTION_ID) {
+      setMedicalRoomDialogOpen(true)
+      return
+    }
+
+    if (activeSectionId === MEDICAL_DOCTOR_SECTION_ID) {
+      setDoctorDialogOpen(true)
+      return
+    }
+
+    if (activeSectionId === MEDICAL_NURSE_SECTION_ID) {
+      setNurseDialogOpen(true)
+      return
+    }
+
+    if (activeSectionId === MEDICAL_FIRST_AIDER_SECTION_ID) {
+      setFirstAiderDialogOpen(true)
+      return
+    }
+
+    if (activeSectionId === MEDICAL_AMBULANCE_SECTION_ID) {
+      setAmbulanceDialogOpen(true)
+      return
+    }
+
+    if (activeSectionId === CCTV_SECTION_ID) {
+      setCctvDialogOpen(true)
+      return
+    }
+
+    if (activeSectionId === SECURITY_ROOM_SECTION_ID) {
+      setSecurityRoomDialogOpen(true)
+      return
+    }
+
+    if (activeSectionId === CRECHE_SECTION_ID) {
+      setCrecheDialogOpen(true)
+      return
+    }
+
+    if (activeSectionId === PEST_CONTROL_SECTION_ID) {
+      setPestControlDialogOpen(true)
+      return
+    }
+
+    if (activeSectionId === WASTE_SECTION_ID) {
+      setWasteDialogOpen(true)
+      return
+    }
+
+    if (activeSectionId === MUSTER_ROLL_SECTION_ID) {
+      setMusterRollDialogOpen(true)
+      return
+    }
+
     createFreshSubmissionSectionRecord(
       data.submission.submissionNo,
       activeSectionId,
@@ -279,111 +478,111 @@ export function SubmissionDetailsContent({
   }, [activeSectionId])
 
   const selectedBlock = selectedBlockId
-    ? getSubmissionBlockById(submissionNo, selectedBlockId)
+    ? data.blocks.find((block) => block.id === selectedBlockId)
     : undefined
 
   const selectedRoom = selectedRoomId
-    ? getSubmissionRoomById(submissionNo, selectedRoomId)
+    ? data.rooms.find((room) => room.id === selectedRoomId)
     : undefined
 
   const selectedToilet = selectedToiletId
-    ? getSubmissionToiletById(submissionNo, selectedToiletId)
+    ? data.toilets.find((toilet) => toilet.id === selectedToiletId)
     : undefined
 
   const selectedBathroom = selectedBathroomId
-    ? getSubmissionBathroomById(submissionNo, selectedBathroomId)
+    ? data.bathrooms.find((bathroom) => bathroom.id === selectedBathroomId)
     : undefined
 
   const selectedWashingArea = selectedWashingId
-    ? getSubmissionWashingAreaById(submissionNo, selectedWashingId)
+    ? data.washingAreas.find((washingArea) => washingArea.id === selectedWashingId)
     : undefined
 
   const selectedCookingArea = selectedCookingId
-    ? getSubmissionCookingById(submissionNo, selectedCookingId)
+    ? data.cookingAreas.find((cookingArea) => cookingArea.id === selectedCookingId)
     : undefined
 
   const selectedDiningArea = selectedDiningId
-    ? getSubmissionDiningAreaById(submissionNo, selectedDiningId)
+    ? data.diningAreas.find((diningArea) => diningArea.id === selectedDiningId)
     : undefined
 
   const selectedFirePoint = selectedFirePointId
-    ? getSubmissionFirePointById(submissionNo, selectedFirePointId)
+    ? data.firePoints.find((firePoint) => firePoint.id === selectedFirePointId)
     : undefined
 
   const selectedAssemblyPoint = selectedAssemblyPointId
-    ? getSubmissionAssemblyPointById(submissionNo, selectedAssemblyPointId)
+    ? data.assemblyPoints.find((assemblyPoint) => assemblyPoint.id === selectedAssemblyPointId)
     : undefined
 
   const selectedAlertSystem = selectedAlertSystemId
-    ? getSubmissionAlertSystemById(submissionNo, selectedAlertSystemId)
+    ? data.alertSystems.find((alertSystem) => alertSystem.id === selectedAlertSystemId)
     : undefined
 
   const selectedFencing = selectedFencingId
-    ? getSubmissionFencingById(submissionNo, selectedFencingId)
+    ? data.fencings.find((fencing) => fencing.id === selectedFencingId)
     : undefined
 
   const selectedROPlant = selectedROPlantId
-    ? getSubmissionROPlantById(submissionNo, selectedROPlantId)
+    ? data.roPlants.find((roPlant) => roPlant.id === selectedROPlantId)
     : undefined
 
   const selectedSTP = selectedSTPId
-    ? getSubmissionSTPById(submissionNo, selectedSTPId)
+    ? data.stps.find((stp) => stp.id === selectedSTPId)
     : undefined
 
   const selectedOWC = selectedOWCId
-    ? getSubmissionOWCById(submissionNo, selectedOWCId)
+    ? data.owcs.find((owc) => owc.id === selectedOWCId)
     : undefined
 
   const selectedGeneratorRoom = selectedGeneratorRoomId
-    ? getSubmissionGeneratorRoomById(submissionNo, selectedGeneratorRoomId)
+    ? data.generatorRooms.find((generatorRoom) => generatorRoom.id === selectedGeneratorRoomId)
     : undefined
 
   const selectedBoard = selectedBoardId
-    ? getSubmissionBoardById(submissionNo, selectedBoardId)
+    ? data.boards.find((board) => board.id === selectedBoardId)
     : undefined
 
   const selectedMedicalRoom = selectedMedicalRoomId
-    ? getSubmissionMedicalRoomById(submissionNo, selectedMedicalRoomId)
+    ? data.medicalRooms.find((medicalRoom) => medicalRoom.id === selectedMedicalRoomId)
     : undefined
 
   const selectedDoctor = selectedDoctorId
-    ? getSubmissionDoctorById(submissionNo, selectedDoctorId)
+    ? data.doctors.find((doctor) => doctor.id === selectedDoctorId)
     : undefined
 
   const selectedNurse = selectedNurseId
-    ? getSubmissionNurseById(submissionNo, selectedNurseId)
+    ? data.nurses.find((nurse) => nurse.id === selectedNurseId)
     : undefined
 
   const selectedFirstAider = selectedFirstAiderId
-    ? getSubmissionFirstAiderById(submissionNo, selectedFirstAiderId)
+    ? data.firstAiders.find((firstAider) => firstAider.id === selectedFirstAiderId)
     : undefined
 
   const selectedAmbulance = selectedAmbulanceId
-    ? getSubmissionAmbulanceById(submissionNo, selectedAmbulanceId)
+    ? data.ambulances.find((ambulance) => ambulance.id === selectedAmbulanceId)
     : undefined
 
   const selectedCctvCamera = selectedCctvCameraId
-    ? getSubmissionCctvCameraById(submissionNo, selectedCctvCameraId)
+    ? data.cctvCameras.find((camera) => camera.id === selectedCctvCameraId)
     : undefined
 
   const selectedSecurityRoom = selectedSecurityRoomId
-    ? getSubmissionSecurityRoomById(submissionNo, selectedSecurityRoomId)
+    ? data.securityRooms.find((securityRoom) => securityRoom.id === selectedSecurityRoomId)
     : undefined
 
   const selectedCreche = selectedCrecheId
-    ? getSubmissionCrecheById(submissionNo, selectedCrecheId)
+    ? data.creches.find((creche) => creche.id === selectedCrecheId)
     : undefined
 
   const selectedPestControl = selectedPestControlId
-    ? getSubmissionPestControlById(submissionNo, selectedPestControlId)
+    ? data.pestControls.find((pestControl) => pestControl.id === selectedPestControlId)
     : undefined
 
   const selectedWaste = selectedWasteId
-    ? getSubmissionWasteById(submissionNo, selectedWasteId)
+    ? data.wasteRecords.find((waste) => waste.id === selectedWasteId)
     : undefined
 
   const selectedMusterRoll = selectedMusterRollId
-    ? getSubmissionMusterRollById(submissionNo, selectedMusterRollId)
+    ? data.musterRolls.find((musterRoll) => musterRoll.id === selectedMusterRollId)
     : undefined
 
   function openRoomsForBlock(blockId: string) {
@@ -394,6 +593,7 @@ export function SubmissionDetailsContent({
         submissionId,
         SUBMISSION_SECTION_SLUG_BY_ID[ROOMS_SECTION_ID],
       ),
+      { state: location.state },
     )
   }
 
@@ -672,6 +872,7 @@ export function SubmissionDetailsContent({
       if (selectedToilet) {
         return (
           <SubmissionToiletDetailPanel
+            isFreshDraft={isFresh}
             toilet={selectedToilet}
             submissionNo={submissionNo}
             focusIssues={focusIssues}
@@ -686,9 +887,10 @@ export function SubmissionDetailsContent({
 
       return (
         <SubmissionToiletsPanel
+          isFreshDraft={isFresh}
           toilets={data.toilets}
           onViewToilet={openToilet}
-          onViewToiletIssues={openToiletIssues}
+          onViewToiletIssues={isFresh ? undefined : openToiletIssues}
         />
       )
     }
@@ -697,6 +899,7 @@ export function SubmissionDetailsContent({
       if (selectedBathroom) {
         return (
           <SubmissionBathroomDetailPanel
+            isFreshDraft={isFresh}
             bathroom={selectedBathroom}
             submissionNo={submissionNo}
             focusIssues={focusIssues}
@@ -711,9 +914,10 @@ export function SubmissionDetailsContent({
 
       return (
         <SubmissionBathroomsPanel
+          isFreshDraft={isFresh}
           bathrooms={data.bathrooms}
           onViewBathroom={openBathroom}
-          onViewBathroomIssues={openBathroomIssues}
+          onViewBathroomIssues={isFresh ? undefined : openBathroomIssues}
         />
       )
     }
@@ -722,6 +926,7 @@ export function SubmissionDetailsContent({
       if (selectedWashingArea) {
         return (
           <SubmissionWashingAreaDetailPanel
+            isFreshDraft={isFresh}
             washingArea={selectedWashingArea}
             submissionNo={submissionNo}
             focusIssues={focusIssues}
@@ -736,9 +941,10 @@ export function SubmissionDetailsContent({
 
       return (
         <SubmissionWashingAreasPanel
+          isFreshDraft={isFresh}
           washingAreas={data.washingAreas}
           onViewWashingArea={openWashingArea}
-          onViewWashingAreaIssues={openWashingAreaIssues}
+          onViewWashingAreaIssues={isFresh ? undefined : openWashingAreaIssues}
         />
       )
     }
@@ -752,6 +958,7 @@ export function SubmissionDetailsContent({
         return (
           <SubmissionCookingDetailPanel
             cookingArea={selectedCookingArea}
+            isFreshDraft={isFresh}
             submissionNo={submissionNo}
             focusIssues={focusIssues}
             onBack={() => {
@@ -766,8 +973,9 @@ export function SubmissionDetailsContent({
       return (
         <SubmissionCookingPanel
           cookingAreas={data.cookingAreas}
+          isFreshDraft={isFresh}
           onViewCooking={openCooking}
-          onViewCookingIssues={openCookingIssues}
+          onViewCookingIssues={isFresh ? undefined : openCookingIssues}
         />
       )
     }
@@ -777,6 +985,7 @@ export function SubmissionDetailsContent({
         return (
           <SubmissionDiningDetailPanel
             diningArea={selectedDiningArea}
+            isFreshDraft={isFresh}
             submissionNo={submissionNo}
             focusIssues={focusIssues}
             onBack={() => {
@@ -791,8 +1000,9 @@ export function SubmissionDetailsContent({
       return (
         <SubmissionDiningPanel
           diningAreas={data.diningAreas}
+          isFreshDraft={isFresh}
           onViewDining={openDining}
-          onViewDiningIssues={openDiningIssues}
+          onViewDiningIssues={isFresh ? undefined : openDiningIssues}
         />
       )
     }
@@ -806,6 +1016,7 @@ export function SubmissionDetailsContent({
         return (
           <SubmissionFirePointDetailPanel
             firePoint={selectedFirePoint}
+            isFreshDraft={isFresh}
             submissionNo={submissionNo}
             focusIssues={focusIssues}
             onBack={() => {
@@ -819,8 +1030,9 @@ export function SubmissionDetailsContent({
       return (
         <SubmissionFirePointsPanel
           firePoints={data.firePoints}
+          isFreshDraft={isFresh}
           onViewFirePoint={openFirePoint}
-          onViewFirePointIssues={openFirePointIssues}
+          onViewFirePointIssues={isFresh ? undefined : openFirePointIssues}
         />
       )
     }
@@ -830,6 +1042,7 @@ export function SubmissionDetailsContent({
         return (
           <SubmissionAssemblyPointDetailPanel
             assemblyPoint={selectedAssemblyPoint}
+            isFreshDraft={isFresh}
             submissionNo={submissionNo}
             focusIssues={focusIssues}
             onBack={() => {
@@ -843,8 +1056,9 @@ export function SubmissionDetailsContent({
       return (
         <SubmissionAssemblyPointsPanel
           assemblyPoints={data.assemblyPoints}
+          isFreshDraft={isFresh}
           onViewAssemblyPoint={openAssemblyPoint}
-          onViewAssemblyPointIssues={openAssemblyPointIssues}
+          onViewAssemblyPointIssues={isFresh ? undefined : openAssemblyPointIssues}
         />
       )
     }
@@ -854,6 +1068,7 @@ export function SubmissionDetailsContent({
         return (
           <SubmissionAlertSystemDetailPanel
             alertSystem={selectedAlertSystem}
+            isFreshDraft={isFresh}
             submissionNo={submissionNo}
             focusIssues={focusIssues}
             onBack={() => {
@@ -867,8 +1082,9 @@ export function SubmissionDetailsContent({
       return (
         <SubmissionAlertSystemsPanel
           alertSystems={data.alertSystems}
+          isFreshDraft={isFresh}
           onViewAlertSystem={openAlertSystem}
-          onViewAlertSystemIssues={openAlertSystemIssues}
+          onViewAlertSystemIssues={isFresh ? undefined : openAlertSystemIssues}
         />
       )
     }
@@ -878,6 +1094,7 @@ export function SubmissionDetailsContent({
         return (
           <SubmissionFencingDetailPanel
             fencing={selectedFencing}
+            isFreshDraft={isFresh}
             submissionNo={submissionNo}
             focusIssues={focusIssues}
             onBack={() => {
@@ -891,8 +1108,9 @@ export function SubmissionDetailsContent({
       return (
         <SubmissionFencingPanel
           fencings={data.fencings}
+          isFreshDraft={isFresh}
           onViewFencing={openFencing}
-          onViewFencingIssues={openFencingIssues}
+          onViewFencingIssues={isFresh ? undefined : openFencingIssues}
         />
       )
     }
@@ -906,6 +1124,7 @@ export function SubmissionDetailsContent({
         return (
           <SubmissionROPlantDetailPanel
             roPlant={selectedROPlant}
+            isFreshDraft={isFresh}
             submissionNo={submissionNo}
             focusIssues={focusIssues}
             onBack={() => {
@@ -919,8 +1138,9 @@ export function SubmissionDetailsContent({
       return (
         <SubmissionROPlantsPanel
           roPlants={data.roPlants}
+          isFreshDraft={isFresh}
           onViewROPlant={openROPlant}
-          onViewROPlantIssues={openROPlantIssues}
+          onViewROPlantIssues={isFresh ? undefined : openROPlantIssues}
         />
       )
     }
@@ -930,6 +1150,7 @@ export function SubmissionDetailsContent({
         return (
           <SubmissionSTPDetailPanel
             stp={selectedSTP}
+            isFreshDraft={isFresh}
             submissionNo={submissionNo}
             focusIssues={focusIssues}
             onBack={() => {
@@ -943,8 +1164,9 @@ export function SubmissionDetailsContent({
       return (
         <SubmissionSTPsPanel
           stps={data.stps}
+          isFreshDraft={isFresh}
           onViewSTP={openSTP}
-          onViewSTPIssues={openSTPIssues}
+          onViewSTPIssues={isFresh ? undefined : openSTPIssues}
         />
       )
     }
@@ -954,6 +1176,7 @@ export function SubmissionDetailsContent({
         return (
           <SubmissionOWCDetailPanel
             owc={selectedOWC}
+            isFreshDraft={isFresh}
             submissionNo={submissionNo}
             focusIssues={focusIssues}
             onBack={() => {
@@ -967,8 +1190,9 @@ export function SubmissionDetailsContent({
       return (
         <SubmissionOWCsPanel
           owcs={data.owcs}
+          isFreshDraft={isFresh}
           onViewOWC={openOWC}
-          onViewOWCIssues={openOWCIssues}
+          onViewOWCIssues={isFresh ? undefined : openOWCIssues}
         />
       )
     }
@@ -978,6 +1202,7 @@ export function SubmissionDetailsContent({
         return (
           <SubmissionGeneratorRoomDetailPanel
             generatorRoom={selectedGeneratorRoom}
+            isFreshDraft={isFresh}
             submissionNo={submissionNo}
             focusIssues={focusIssues}
             onBack={() => {
@@ -991,8 +1216,9 @@ export function SubmissionDetailsContent({
       return (
         <SubmissionGeneratorRoomsPanel
           generatorRooms={data.generatorRooms}
+          isFreshDraft={isFresh}
           onViewGeneratorRoom={openGeneratorRoom}
-          onViewGeneratorRoomIssues={openGeneratorRoomIssues}
+          onViewGeneratorRoomIssues={isFresh ? undefined : openGeneratorRoomIssues}
         />
       )
     }
@@ -1009,6 +1235,7 @@ export function SubmissionDetailsContent({
       return (
         <SubmissionBoardDetailPanel
           board={selectedBoard}
+          isFreshDraft={isFresh}
           submissionNo={submissionNo}
           focusIssues={focusIssues}
           onBack={() => {
@@ -1023,8 +1250,9 @@ export function SubmissionDetailsContent({
     return (
       <SubmissionBoardsPanel
         boards={data.boards}
+        isFreshDraft={isFresh}
         onViewBoard={openBoard}
-        onViewBoardIssues={openBoardIssues}
+        onViewBoardIssues={isFresh ? undefined : openBoardIssues}
       />
     )
   }
@@ -1049,6 +1277,7 @@ export function SubmissionDetailsContent({
       if (selectedCctvCamera) {
         return (
           <SubmissionCctvCameraDetailPanel
+            isFreshDraft={isFresh}
             cctvCamera={selectedCctvCamera}
             submissionNo={submissionNo}
             focusIssues={focusIssues}
@@ -1062,9 +1291,10 @@ export function SubmissionDetailsContent({
       }
       return (
         <SubmissionCctvCamerasPanel
+          isFreshDraft={isFresh}
           cctvCameras={data.cctvCameras}
           onViewCctvCamera={openCctvCamera}
-          onViewCctvCameraIssues={openCctvCameraIssues}
+          onViewCctvCameraIssues={isFresh ? undefined : openCctvCameraIssues}
         />
       )
     }
@@ -1073,6 +1303,7 @@ export function SubmissionDetailsContent({
       if (selectedSecurityRoom) {
         return (
           <SubmissionSecurityRoomDetailPanel
+            isFreshDraft={isFresh}
             securityRoom={selectedSecurityRoom}
             submissionNo={submissionNo}
             focusIssues={focusIssues}
@@ -1086,9 +1317,10 @@ export function SubmissionDetailsContent({
       }
       return (
         <SubmissionSecurityRoomsPanel
+          isFreshDraft={isFresh}
           securityRooms={data.securityRooms}
           onViewSecurityRoom={openSecurityRoom}
-          onViewSecurityRoomIssues={openSecurityRoomIssues}
+          onViewSecurityRoomIssues={isFresh ? undefined : openSecurityRoomIssues}
         />
       )
     }
@@ -1101,6 +1333,7 @@ export function SubmissionDetailsContent({
       if (selectedCreche) {
         return (
           <SubmissionCrecheDetailPanel
+            isFreshDraft={isFresh}
             creche={selectedCreche}
             submissionNo={submissionNo}
             focusIssues={focusIssues}
@@ -1114,9 +1347,10 @@ export function SubmissionDetailsContent({
       }
       return (
         <SubmissionCrechesPanel
+          isFreshDraft={isFresh}
           creches={data.creches}
           onViewCreche={openCreche}
-          onViewCrecheIssues={openCrecheIssues}
+          onViewCrecheIssues={isFresh ? undefined : openCrecheIssues}
         />
       )
     }
@@ -1125,6 +1359,7 @@ export function SubmissionDetailsContent({
       if (selectedPestControl) {
         return (
           <SubmissionPestControlDetailPanel
+            isFreshDraft={isFresh}
             pestControl={selectedPestControl}
             submissionNo={submissionNo}
             focusIssues={focusIssues}
@@ -1138,9 +1373,10 @@ export function SubmissionDetailsContent({
       }
       return (
         <SubmissionPestControlsPanel
+          isFreshDraft={isFresh}
           pestControls={data.pestControls}
           onViewPestControl={openPestControl}
-          onViewPestControlIssues={openPestControlIssues}
+          onViewPestControlIssues={isFresh ? undefined : openPestControlIssues}
         />
       )
     }
@@ -1156,6 +1392,7 @@ export function SubmissionDetailsContent({
     if (selectedWaste) {
       return (
         <SubmissionWasteDetailPanel
+          isFreshDraft={isFresh}
           waste={selectedWaste}
           submissionNo={submissionNo}
           focusIssues={focusIssues}
@@ -1170,9 +1407,10 @@ export function SubmissionDetailsContent({
 
     return (
       <SubmissionWastePanel
+        isFreshDraft={isFresh}
         wasteRecords={data.wasteRecords}
         onViewWaste={openWaste}
-        onViewWasteIssues={openWasteIssues}
+        onViewWasteIssues={isFresh ? undefined : openWasteIssues}
       />
     )
   }
@@ -1185,6 +1423,7 @@ export function SubmissionDetailsContent({
     if (selectedMusterRoll) {
       return (
         <SubmissionMusterRollDetailPanel
+          isFreshDraft={isFresh}
           musterRoll={selectedMusterRoll}
           submissionNo={submissionNo}
           focusIssues={focusIssues}
@@ -1199,9 +1438,10 @@ export function SubmissionDetailsContent({
 
     return (
       <SubmissionMusterRollsPanel
+        isFreshDraft={isFresh}
         musterRolls={data.musterRolls}
         onViewMusterRoll={openMusterRoll}
-        onViewMusterRollIssues={openMusterRollIssues}
+        onViewMusterRollIssues={isFresh ? undefined : openMusterRollIssues}
       />
     )
   }
@@ -1211,6 +1451,7 @@ export function SubmissionDetailsContent({
       if (selectedMedicalRoom) {
         return (
           <SubmissionMedicalRoomDetailPanel
+            isFreshDraft={isFresh}
             medicalRoom={selectedMedicalRoom}
             submissionNo={submissionNo}
             focusIssues={focusIssues}
@@ -1224,9 +1465,10 @@ export function SubmissionDetailsContent({
       }
       return (
         <SubmissionMedicalRoomsPanel
+          isFreshDraft={isFresh}
           medicalRooms={data.medicalRooms}
           onViewMedicalRoom={openMedicalRoom}
-          onViewMedicalRoomIssues={openMedicalRoomIssues}
+          onViewMedicalRoomIssues={isFresh ? undefined : openMedicalRoomIssues}
         />
       )
     }
@@ -1235,6 +1477,7 @@ export function SubmissionDetailsContent({
       if (selectedDoctor) {
         return (
           <SubmissionDoctorDetailPanel
+            isFreshDraft={isFresh}
             doctor={selectedDoctor}
             submissionNo={submissionNo}
             focusIssues={focusIssues}
@@ -1248,9 +1491,10 @@ export function SubmissionDetailsContent({
       }
       return (
         <SubmissionDoctorsPanel
+          isFreshDraft={isFresh}
           doctors={data.doctors}
           onViewDoctor={openDoctor}
-          onViewDoctorIssues={openDoctorIssues}
+          onViewDoctorIssues={isFresh ? undefined : openDoctorIssues}
         />
       )
     }
@@ -1259,6 +1503,7 @@ export function SubmissionDetailsContent({
       if (selectedNurse) {
         return (
           <SubmissionNurseDetailPanel
+            isFreshDraft={isFresh}
             nurse={selectedNurse}
             submissionNo={submissionNo}
             focusIssues={focusIssues}
@@ -1272,9 +1517,10 @@ export function SubmissionDetailsContent({
       }
       return (
         <SubmissionNursesPanel
+          isFreshDraft={isFresh}
           nurses={data.nurses}
           onViewNurse={openNurse}
-          onViewNurseIssues={openNurseIssues}
+          onViewNurseIssues={isFresh ? undefined : openNurseIssues}
         />
       )
     }
@@ -1283,6 +1529,7 @@ export function SubmissionDetailsContent({
       if (selectedFirstAider) {
         return (
           <SubmissionFirstAiderDetailPanel
+            isFreshDraft={isFresh}
             firstAider={selectedFirstAider}
             submissionNo={submissionNo}
             focusIssues={focusIssues}
@@ -1296,9 +1543,10 @@ export function SubmissionDetailsContent({
       }
       return (
         <SubmissionFirstAidersPanel
+          isFreshDraft={isFresh}
           firstAiders={data.firstAiders}
           onViewFirstAider={openFirstAider}
-          onViewFirstAiderIssues={openFirstAiderIssues}
+          onViewFirstAiderIssues={isFresh ? undefined : openFirstAiderIssues}
         />
       )
     }
@@ -1307,6 +1555,7 @@ export function SubmissionDetailsContent({
       if (selectedAmbulance) {
         return (
           <SubmissionAmbulanceDetailPanel
+            isFreshDraft={isFresh}
             ambulance={selectedAmbulance}
             submissionNo={submissionNo}
             focusIssues={focusIssues}
@@ -1320,9 +1569,10 @@ export function SubmissionDetailsContent({
       }
       return (
         <SubmissionAmbulancesPanel
+          isFreshDraft={isFresh}
           ambulances={data.ambulances}
           onViewAmbulance={openAmbulance}
-          onViewAmbulanceIssues={openAmbulanceIssues}
+          onViewAmbulanceIssues={isFresh ? undefined : openAmbulanceIssues}
         />
       )
     }
@@ -1390,6 +1640,7 @@ export function SubmissionDetailsContent({
       if (selectedRoom) {
         return (
           <SubmissionRoomDetailPanel
+            isFreshDraft={isFresh}
             room={selectedRoom}
             submissionNo={submissionNo}
             focusIssues={focusIssues}
@@ -1405,11 +1656,12 @@ export function SubmissionDetailsContent({
       return (
         <SubmissionRoomsPanel
           blocks={data.blocks}
+          isFreshDraft={isFresh}
           rooms={data.rooms}
           selectedBlockId={roomsBlockId}
           onSelectedBlockIdChange={setRoomsBlockId}
           onViewRoom={openRoom}
-          onViewRoomIssues={openRoomIssues}
+          onViewRoomIssues={isFresh ? undefined : openRoomIssues}
         />
       )
     }
@@ -1421,12 +1673,17 @@ export function SubmissionDetailsContent({
             block={selectedBlock}
             submissionNo={submissionNo}
             focusIssues={focusIssues}
+            showIssues={!isFresh}
             onBack={() => {
               setSelectedBlockId(null)
               setFocusIssues(false)
             }}
             onViewIssue={onViewIssue}
-            onViewRooms={openRoomsForBlock}
+            onViewRooms={
+              isFresh && !isFreshDraftSectionEnabled(ROOMS_SECTION_ID)
+                ? undefined
+                : openRoomsForBlock
+            }
           />
         )
       }
@@ -1435,7 +1692,8 @@ export function SubmissionDetailsContent({
         <SubmissionBlocksPanel
           blocks={data.blocks}
           onViewBlock={openBlock}
-          onViewBlockIssues={openBlockIssues}
+          onViewBlockIssues={isFresh ? undefined : openBlockIssues}
+          showIssues={!isFresh}
         />
       )
     }
@@ -1472,6 +1730,618 @@ export function SubmissionDetailsContent({
         ) : null}
         {renderMainContent()}
       </section>
+
+      <SubmissionBlockFormDialog
+        open={blockDialogOpen}
+        onOpenChange={setBlockDialogOpen}
+        onSubmit={(values) => {
+          createFreshSubmissionSectionRecord(
+            data.submission.submissionNo,
+            BLOCKS_SECTION_ID,
+            {
+              name: values.name,
+              code: values.code,
+              roomCount: values.rooms,
+              capacity: values.capacity,
+              occupancy: 0,
+              occupancyPercent: 0,
+              status: values.status,
+              areaLabel: formatAreaLabel(values.area),
+              remarks: values.remarks,
+              images: values.photos.map((url, index) => ({
+                id: `${values.code || "block"}-photo-${index + 1}`,
+                url,
+                caption: values.name,
+              })),
+              issueCount: 0,
+              compliancePercent: 0,
+            },
+          )
+          setBlockDialogOpen(false)
+          setFreshRevision((revision) => revision + 1)
+        }}
+      />
+      <SubmissionBoardFormDialog
+        open={boardDialogOpen}
+        onOpenChange={setBoardDialogOpen}
+        onSubmit={(values) => {
+          createFreshBoardRecord(data.submission.submissionNo, {
+            name: values.name,
+            type: values.type,
+            status: values.status,
+            issueCount: 0,
+            remark: values.remark,
+            images: values.images.map((url, index) => ({
+              id: `${values.name || "board"}-photo-${index + 1}`,
+              url,
+              alt: `${values.name} photo ${index + 1}`,
+            })),
+          })
+          setBoardDialogOpen(false)
+          setFreshRevision((revision) => revision + 1)
+        }}
+      />
+      <SubmissionRoomFormDialog
+        open={roomDialogOpen}
+        onOpenChange={setRoomDialogOpen}
+        blocks={data.blocks.map((block) => ({
+          id: block.id,
+          name: block.name,
+        }))}
+        onSubmit={(values) => {
+          const block = data.blocks.find((entry) => entry.id === values.blockId)
+          createFreshRoomRecord(data.submission.submissionNo, {
+            blockId: values.blockId,
+            blockName: block?.name ?? "",
+            roomNo: values.name?.trim() || values.code,
+            code: values.code,
+            capacity: 0,
+            occupancy: 0,
+            roomSizeSubmitted: formatAreaLabel(values.area),
+            wallType: values.wallType,
+            issueCount: 0,
+            reviewStatus: "under_review",
+            status: values.status,
+            images: [],
+            remarks: undefined,
+          })
+          setRoomsBlockId(values.blockId)
+          setRoomDialogOpen(false)
+          setFreshRevision((revision) => revision + 1)
+        }}
+      />
+      <SubmissionToiletFormDialog
+        open={toiletDialogOpen}
+        onOpenChange={setToiletDialogOpen}
+        onSubmit={(values) => {
+          createFreshToiletRecord(data.submission.submissionNo, {
+            code: values.code,
+            type: values.type,
+            areaLabel: formatAreaLabel(values.area),
+            status: values.status,
+            issueCount: 0,
+            remark: values.remark,
+            images: values.images.map((url, index) => ({
+              id: `${values.code || "toilet"}-photo-${index + 1}`,
+              url,
+              alt: `${values.code} photo ${index + 1}`,
+            })),
+          })
+          setToiletDialogOpen(false)
+          setFreshRevision((revision) => revision + 1)
+        }}
+      />
+      <SubmissionBathroomFormDialog
+        open={bathroomDialogOpen}
+        onOpenChange={setBathroomDialogOpen}
+        onSubmit={(values) => {
+          createFreshBathroomRecord(data.submission.submissionNo, {
+            code: values.code,
+            type: values.type,
+            areaLabel: formatAreaLabel(values.area),
+            status: values.status,
+            issueCount: 0,
+            remark: values.remark,
+            images: values.images.map((url, index) => ({
+              id: `${values.code || "bathroom"}-photo-${index + 1}`,
+              url,
+              alt: `${values.code} photo ${index + 1}`,
+            })),
+          })
+          setBathroomDialogOpen(false)
+          setFreshRevision((revision) => revision + 1)
+        }}
+      />
+      <SubmissionWashingAreaFormDialog
+        open={washingDialogOpen}
+        onOpenChange={setWashingDialogOpen}
+        onSubmit={(values) => {
+          createFreshWashingAreaRecord(data.submission.submissionNo, {
+            code: values.code,
+            type: values.type,
+            areaLabel: formatAreaLabel(values.area),
+            status: values.status,
+            issueCount: 0,
+            remark: values.remark,
+            images: values.images.map((url, index) => ({
+              id: `${values.code || "washing"}-photo-${index + 1}`,
+              url,
+              alt: `${values.code} photo ${index + 1}`,
+            })),
+          })
+          setWashingDialogOpen(false)
+          setFreshRevision((revision) => revision + 1)
+        }}
+      />
+      <SubmissionCookingFormDialog
+        open={cookingDialogOpen}
+        onOpenChange={setCookingDialogOpen}
+        onSubmit={(values) => {
+          createFreshCookingRecord(data.submission.submissionNo, {
+            code: values.code,
+            type: values.type,
+            areaLabel: formatAreaLabel(values.area),
+            status: values.status,
+            issueCount: 0,
+            remark: values.remark,
+            images: values.images.map((url, index) => ({
+              id: `${values.code || "cooking"}-photo-${index + 1}`,
+              url,
+              alt: `${values.code} photo ${index + 1}`,
+            })),
+          })
+          setCookingDialogOpen(false)
+          setFreshRevision((revision) => revision + 1)
+        }}
+      />
+      <SubmissionDiningFormDialog
+        open={diningDialogOpen}
+        onOpenChange={setDiningDialogOpen}
+        onSubmit={(values) => {
+          createFreshDiningAreaRecord(data.submission.submissionNo, {
+            code: values.code,
+            type: values.type,
+            areaLabel: formatAreaLabel(values.area),
+            capacity: values.capacity,
+            status: values.status,
+            issueCount: 0,
+            remark: values.remark,
+            images: values.images.map((url, index) => ({
+              id: `${values.code || "dining"}-photo-${index + 1}`,
+              url,
+              alt: `${values.code} photo ${index + 1}`,
+            })),
+          })
+          setDiningDialogOpen(false)
+          setFreshRevision((revision) => revision + 1)
+        }}
+      />
+      <SubmissionFirePointFormDialog
+        open={firePointDialogOpen}
+        onOpenChange={setFirePointDialogOpen}
+        onSubmit={(values) => {
+          createFreshFirePointRecord(data.submission.submissionNo, {
+            code: values.code,
+            status: values.status,
+            issueCount: 0,
+            remark: values.remark,
+            images: values.images.map((url, index) => ({
+              id: `${values.code || "fire"}-photo-${index + 1}`,
+              url,
+              alt: `${values.code} photo ${index + 1}`,
+            })),
+          })
+          setFirePointDialogOpen(false)
+          setFreshRevision((revision) => revision + 1)
+        }}
+      />
+      <SubmissionAssemblyPointFormDialog
+        open={assemblyPointDialogOpen}
+        onOpenChange={setAssemblyPointDialogOpen}
+        onSubmit={(values) => {
+          createFreshAssemblyPointRecord(data.submission.submissionNo, {
+            code: values.code,
+            locationLabel: `${values.latitude}, ${values.longitude}`,
+            capacity: values.capacity,
+            status: values.status,
+            issueCount: 0,
+            remark: values.remark,
+            images: values.images.map((url, index) => ({
+              id: `${values.code || "assembly"}-photo-${index + 1}`,
+              url,
+              alt: `${values.code} photo ${index + 1}`,
+            })),
+          })
+          setAssemblyPointDialogOpen(false)
+          setFreshRevision((revision) => revision + 1)
+        }}
+      />
+      <SubmissionAlertSystemFormDialog
+        open={alertSystemDialogOpen}
+        onOpenChange={setAlertSystemDialogOpen}
+        onSubmit={(values) => {
+          createFreshAlertSystemRecord(data.submission.submissionNo, {
+            code: values.code,
+            type: values.type,
+            status: values.status,
+            issueCount: 0,
+            remark: values.remark,
+            images: values.images.map((url, index) => ({
+              id: `${values.code || "alert"}-photo-${index + 1}`,
+              url,
+              alt: `${values.code} photo ${index + 1}`,
+            })),
+          })
+          setAlertSystemDialogOpen(false)
+          setFreshRevision((revision) => revision + 1)
+        }}
+      />
+      <SubmissionFencingFormDialog
+        open={fencingDialogOpen}
+        onOpenChange={setFencingDialogOpen}
+        onSubmit={(values) => {
+          createFreshFencingRecord(data.submission.submissionNo, {
+            code: values.code,
+            type: values.type,
+            lengthMeters: values.lengthMeters,
+            status: values.status,
+            issueCount: 0,
+            remark: values.remark,
+            images: values.images.map((url, index) => ({
+              id: `${values.code || "fencing"}-photo-${index + 1}`,
+              url,
+              alt: `${values.code} photo ${index + 1}`,
+            })),
+          })
+          setFencingDialogOpen(false)
+          setFreshRevision((revision) => revision + 1)
+        }}
+      />
+      <SubmissionROPlantFormDialog
+        open={roPlantDialogOpen}
+        onOpenChange={setRoPlantDialogOpen}
+        onSubmit={(values) => {
+          createFreshROPlantRecord(data.submission.submissionNo, {
+            code: values.code,
+            areaLabel: formatAreaLabel(values.area),
+            capacityKL: values.capacityKL,
+            rejectWaterKL: values.rejectWaterKL,
+            status: values.status,
+            issueCount: 0,
+            remark: values.remark,
+            images: values.images.map((url, index) => ({
+              id: `${values.code || "ro"}-photo-${index + 1}`,
+              url,
+              alt: `${values.code} photo ${index + 1}`,
+            })),
+          })
+          setRoPlantDialogOpen(false)
+          setFreshRevision((revision) => revision + 1)
+        }}
+      />
+      <SubmissionSTPFormDialog
+        open={stpDialogOpen}
+        onOpenChange={setStpDialogOpen}
+        onSubmit={(values) => {
+          createFreshSTPRecord(data.submission.submissionNo, {
+            code: values.code,
+            areaLabel: formatAreaLabel(values.area),
+            capacityKL: values.capacityKL,
+            status: values.status,
+            issueCount: 0,
+            remark: values.remark,
+            images: values.images.map((url, index) => ({
+              id: `${values.code || "stp"}-photo-${index + 1}`,
+              url,
+              alt: `${values.code} photo ${index + 1}`,
+            })),
+          })
+          setStpDialogOpen(false)
+          setFreshRevision((revision) => revision + 1)
+        }}
+      />
+      <SubmissionOWCFormDialog
+        open={owcDialogOpen}
+        onOpenChange={setOwcDialogOpen}
+        onSubmit={(values) => {
+          createFreshOWCRecord(data.submission.submissionNo, {
+            code: values.code,
+            capacityKG: values.capacityKG,
+            status: values.status,
+            issueCount: 0,
+            remark: values.remark,
+            images: values.images.map((url, index) => ({
+              id: `${values.code || "owc"}-photo-${index + 1}`,
+              url,
+              alt: `${values.code} photo ${index + 1}`,
+            })),
+          })
+          setOwcDialogOpen(false)
+          setFreshRevision((revision) => revision + 1)
+        }}
+      />
+      <SubmissionGeneratorRoomFormDialog
+        open={generatorRoomDialogOpen}
+        onOpenChange={setGeneratorRoomDialogOpen}
+        onSubmit={(values) => {
+          createFreshGeneratorRoomRecord(data.submission.submissionNo, {
+            code: values.code,
+            areaLabel: formatAreaLabel(values.area),
+            status: values.status,
+            issueCount: 0,
+            remark: values.remark,
+            images: values.images.map((url, index) => ({
+              id: `${values.code || "generator"}-photo-${index + 1}`,
+              url,
+              alt: `${values.code} photo ${index + 1}`,
+            })),
+          })
+          setGeneratorRoomDialogOpen(false)
+          setFreshRevision((revision) => revision + 1)
+        }}
+      />
+      <SubmissionMedicalRoomFormDialog
+        open={medicalRoomDialogOpen}
+        onOpenChange={setMedicalRoomDialogOpen}
+        onSubmit={(values) => {
+          createFreshMedicalRoomRecord(data.submission.submissionNo, {
+            code: values.code,
+            areaLabel: formatAreaLabel(values.area),
+            status: values.status,
+            issueCount: 0,
+            remark: values.remark,
+            images: values.images.map((url, index) => ({
+              id: `${values.code || "medical-room"}-photo-${index + 1}`,
+              url,
+              alt: `${values.code} photo ${index + 1}`,
+            })),
+          })
+          setMedicalRoomDialogOpen(false)
+          setFreshRevision((revision) => revision + 1)
+        }}
+      />
+      <SubmissionDoctorFormDialog
+        open={doctorDialogOpen}
+        onOpenChange={setDoctorDialogOpen}
+        onSubmit={(values) => {
+          createFreshDoctorRecord(data.submission.submissionNo, {
+            name: values.name,
+            mobileNumber: values.mobileNumber,
+            qualification: values.qualification,
+            specialization: values.specialization,
+            registrationNumber: values.registrationNumber,
+            visitSchedule: values.visitSchedule,
+            status: values.status,
+            issueCount: 0,
+            remark: values.remark,
+            images: values.images.map((url, index) => ({
+              id: `${values.name || "doctor"}-photo-${index + 1}`,
+              url,
+              alt: `${values.name} photo ${index + 1}`,
+            })),
+          })
+          setDoctorDialogOpen(false)
+          setFreshRevision((revision) => revision + 1)
+        }}
+      />
+      <SubmissionNurseFormDialog
+        open={nurseDialogOpen}
+        onOpenChange={setNurseDialogOpen}
+        onSubmit={(values) => {
+          createFreshNurseRecord(data.submission.submissionNo, {
+            name: values.name,
+            mobileNumber: values.mobileNumber,
+            qualification: values.qualification,
+            registrationNumber: values.registrationNumber,
+            visitSchedule: values.visitSchedule,
+            status: values.status,
+            issueCount: 0,
+            remark: values.remark,
+            images: values.images.map((url, index) => ({
+              id: `${values.name || "nurse"}-photo-${index + 1}`,
+              url,
+              alt: `${values.name} photo ${index + 1}`,
+            })),
+          })
+          setNurseDialogOpen(false)
+          setFreshRevision((revision) => revision + 1)
+        }}
+      />
+      <SubmissionFirstAiderFormDialog
+        open={firstAiderDialogOpen}
+        onOpenChange={setFirstAiderDialogOpen}
+        onSubmit={(values) => {
+          createFreshFirstAiderRecord(data.submission.submissionNo, {
+            name: values.name,
+            mobileNumber: values.mobileNumber,
+            qualification: values.qualification,
+            certificationNumber: values.certificationNumber,
+            certificationExpiryLabel: values.certificationExpiryLabel,
+            status: values.status,
+            issueCount: 0,
+            remark: values.remark,
+            images: values.images.map((url, index) => ({
+              id: `${values.name || "first-aider"}-photo-${index + 1}`,
+              url,
+              alt: `${values.name} photo ${index + 1}`,
+            })),
+          })
+          setFirstAiderDialogOpen(false)
+          setFreshRevision((revision) => revision + 1)
+        }}
+      />
+      <SubmissionAmbulanceFormDialog
+        open={ambulanceDialogOpen}
+        onOpenChange={setAmbulanceDialogOpen}
+        onSubmit={(values) => {
+          createFreshAmbulanceRecord(data.submission.submissionNo, {
+            code: values.code,
+            vehicleNumber: values.vehicleNumber,
+            driverName: values.driverName,
+            driverMobile: values.driverMobile,
+            status: values.status,
+            issueCount: 0,
+            remark: values.remark,
+            images: values.images.map((url, index) => ({
+              id: `${values.code || "ambulance"}-photo-${index + 1}`,
+              url,
+              alt: `${values.code} photo ${index + 1}`,
+            })),
+          })
+          setAmbulanceDialogOpen(false)
+          setFreshRevision((revision) => revision + 1)
+        }}
+      />
+      <SubmissionCctvCameraFormDialog
+        open={cctvDialogOpen}
+        onOpenChange={setCctvDialogOpen}
+        onSubmit={(values) => {
+          createFreshCctvCameraRecord(data.submission.submissionNo, {
+            code: values.code,
+            location: values.location,
+            type: values.type,
+            status: values.status,
+            issueCount: 0,
+            remark: values.remark,
+            images: values.images.map((url, index) => ({
+              id: `${values.code || "cctv"}-photo-${index + 1}`,
+              url,
+              alt: `${values.code} photo ${index + 1}`,
+            })),
+          })
+          setCctvDialogOpen(false)
+          setFreshRevision((revision) => revision + 1)
+        }}
+      />
+      <SubmissionSecurityRoomFormDialog
+        open={securityRoomDialogOpen}
+        onOpenChange={setSecurityRoomDialogOpen}
+        onSubmit={(values) => {
+          createFreshSecurityRoomRecord(data.submission.submissionNo, {
+            code: values.code,
+            areaLabel: formatAreaLabel(values.area),
+            status: values.status,
+            issueCount: 0,
+            remark: values.remark,
+            images: values.images.map((url, index) => ({
+              id: `${values.code || "security-room"}-photo-${index + 1}`,
+              url,
+              alt: `${values.code} photo ${index + 1}`,
+            })),
+          })
+          setSecurityRoomDialogOpen(false)
+          setFreshRevision((revision) => revision + 1)
+        }}
+      />
+      <SubmissionCrecheFormDialog
+        open={crecheDialogOpen}
+        onOpenChange={setCrecheDialogOpen}
+        onSubmit={(values) => {
+          createFreshCrecheRecord(data.submission.submissionNo, {
+            code: values.code,
+            areaLabel: formatAreaLabel(values.area),
+            status: values.status,
+            issueCount: 0,
+            remark: values.remark,
+            images: values.images.map((url, index) => ({
+              id: `${values.code || "creche"}-photo-${index + 1}`,
+              url,
+              alt: `${values.code} photo ${index + 1}`,
+            })),
+          })
+          setCrecheDialogOpen(false)
+          setFreshRevision((revision) => revision + 1)
+        }}
+      />
+      <SubmissionPestControlFormDialog
+        open={pestControlDialogOpen}
+        onOpenChange={setPestControlDialogOpen}
+        onSubmit={(values) => {
+          createFreshPestControlRecord(data.submission.submissionNo, {
+            code: values.code,
+            type: values.type,
+            scheduledDateLabel: values.scheduledDateLabel,
+            conductedDateLabel: values.conductedDateLabel,
+            conductedBy: values.conductedBy,
+            status: values.status,
+            issueCount: 0,
+            remark: values.remark,
+            images: values.images.map((url, index) => ({
+              id: `${values.code || "pest"}-photo-${index + 1}`,
+              url,
+              alt: `${values.code} photo ${index + 1}`,
+            })),
+          })
+          setPestControlDialogOpen(false)
+          setFreshRevision((revision) => revision + 1)
+        }}
+      />
+      <SubmissionWasteFormDialog
+        open={wasteDialogOpen}
+        onOpenChange={setWasteDialogOpen}
+        blocks={data.blocks.map((block) => ({ id: block.id, name: block.name }))}
+        onSubmit={(values) => {
+          const block = data.blocks.find((entry) => entry.id === values.blockId)
+          createFreshWasteRecord(data.submission.submissionNo, {
+            blockId: values.blockId,
+            blockCode: block?.code ?? "",
+            blockName: block?.name ?? "",
+            status: values.status,
+            issueCount: 0,
+            blue: {
+              count: values.blue.count,
+              remark: values.blue.remark,
+              images: values.blue.images.map((url, index) => ({
+                id: `${block?.id || "block"}-blue-${index + 1}`,
+                url,
+                alt: `${block?.name ?? "Block"} blue bin ${index + 1}`,
+              })),
+            },
+            green: {
+              count: values.green.count,
+              remark: values.green.remark,
+              images: values.green.images.map((url, index) => ({
+                id: `${block?.id || "block"}-green-${index + 1}`,
+                url,
+                alt: `${block?.name ?? "Block"} green bin ${index + 1}`,
+              })),
+            },
+            yellow: {
+              count: values.yellow.count,
+              remark: values.yellow.remark,
+              images: values.yellow.images.map((url, index) => ({
+                id: `${block?.id || "block"}-yellow-${index + 1}`,
+                url,
+                alt: `${block?.name ?? "Block"} yellow bin ${index + 1}`,
+              })),
+            },
+          })
+          setWasteDialogOpen(false)
+          setFreshRevision((revision) => revision + 1)
+        }}
+      />
+      <SubmissionMusterRollFormDialog
+        open={musterRollDialogOpen}
+        onOpenChange={setMusterRollDialogOpen}
+        onSubmit={(values) => {
+          createFreshMusterRollRecord(data.submission.submissionNo, {
+            code: values.code,
+            dateLabel: values.dateLabel,
+            shift: values.shift,
+            presentCount: values.presentCount,
+            absentCount: values.absentCount,
+            issueCount: 0,
+            remark: values.remark,
+            images: values.images.map((url, index) => ({
+              id: `${values.code || "muster"}-photo-${index + 1}`,
+              url,
+              alt: `${values.code} photo ${index + 1}`,
+            })),
+          })
+          setMusterRollDialogOpen(false)
+          setFreshRevision((revision) => revision + 1)
+        }}
+      />
     </div>
   )
 }

@@ -16,12 +16,14 @@ import { cn } from "@/lib/utils"
 
 export function SubmissionAssemblyPointDetailPanel({
   assemblyPoint,
+  isFreshDraft = false,
   submissionNo,
   focusIssues,
   onBack,
   onViewIssue,
 }: {
   assemblyPoint: SubmissionAssemblyPointRow
+  isFreshDraft?: boolean
   submissionNo: string
   focusIssues?: boolean
   onBack: () => void
@@ -57,11 +59,9 @@ export function SubmissionAssemblyPointDetailPanel({
         <DetailPill label="Code" value={assemblyPoint.code} />
         <DetailPill label="Location" value={assemblyPoint.locationLabel} />
         <DetailPill label="Capacity" value={assemblyPoint.capacity.toString()} />
-        <DetailPill
-          label="Issues"
-          value={assemblyPoint.issueCount.toString()}
-          danger={assemblyPoint.issueCount > 0}
-        />
+        {!isFreshDraft ? (
+          <DetailPill label="Issues" value={assemblyPoint.issueCount.toString()} danger={assemblyPoint.issueCount > 0} />
+        ) : null}
       </div>
 
       <SubmissionSubmittedImages images={assemblyPoint.images} />
@@ -73,7 +73,7 @@ export function SubmissionAssemblyPointDetailPanel({
         </div>
       ) : null}
 
-      {components ? (
+      {!isFreshDraft && components ? (
         <SubmissionSanitationComponentsSection
           title="Assembly Point Components"
           fields={SUBMISSION_ASSEMBLY_POINT_COMPONENT_FIELDS}
@@ -84,7 +84,7 @@ export function SubmissionAssemblyPointDetailPanel({
         />
       ) : null}
 
-      {assemblyPoint.issueCount > 0 ? (
+      {!isFreshDraft && assemblyPoint.issueCount > 0 ? (
         <Button
           type="button"
           variant="outline"
@@ -101,14 +101,16 @@ export function SubmissionAssemblyPointDetailPanel({
         </Button>
       ) : null}
 
-      <div id={`assembly-issues-${assemblyPoint.id}`}>
-        <SubmissionBlockIssuesSection
-          blockName={`Assembly ${assemblyPoint.code}`}
-          issues={issues}
-          focusOnMount={focusIssues}
-          onViewIssue={onViewIssue}
-        />
-      </div>
+      {!isFreshDraft ? (
+        <div id={`assembly-issues-${assemblyPoint.id}`}>
+          <SubmissionBlockIssuesSection
+            blockName={`Assembly ${assemblyPoint.code}`}
+            issues={issues}
+            focusOnMount={focusIssues}
+            onViewIssue={onViewIssue}
+          />
+        </div>
+      ) : null}
     </div>
   )
 }

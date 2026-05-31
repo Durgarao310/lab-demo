@@ -1,3 +1,4 @@
+import { mergeFreshSubmissionSectionItems } from "@/modules/camp-management/data/fresh-submission-data-store"
 import {
   UTILITY_GENERATOR_PHOTO,
   UTILITY_PLANT_PHOTO,
@@ -242,9 +243,66 @@ const SUB_0005_GENERATOR_COMPONENTS: Record<
   },
 }
 
+export function createEmptySubmissionROPlant(sequence: number): SubmissionROPlantRow {
+  return {
+    id: `ro-${sequence}`,
+    code: `RO-${sequence}`,
+    areaLabel: "",
+    capacityKL: 0,
+    rejectWaterKL: 0,
+    status: "inactive",
+    issueCount: 0,
+    remark: "",
+    images: [],
+  }
+}
+
+export function createEmptySubmissionSTP(sequence: number): SubmissionSTPRow {
+  return {
+    id: `stp-${sequence}`,
+    code: `STP-${sequence}`,
+    areaLabel: "",
+    capacityKL: 0,
+    status: "inactive",
+    issueCount: 0,
+    remark: "",
+    images: [],
+  }
+}
+
+export function createEmptySubmissionOWC(sequence: number): SubmissionOWCRow {
+  return {
+    id: `owc-${sequence}`,
+    code: `OWC-${sequence}`,
+    capacityKG: 0,
+    status: "inactive",
+    issueCount: 0,
+    remark: "",
+    images: [],
+  }
+}
+
+export function createEmptySubmissionGeneratorRoom(
+  sequence: number,
+): SubmissionGeneratorRoomRow {
+  return {
+    id: `gen-${sequence}`,
+    code: `GEN-${sequence}`,
+    areaLabel: "",
+    status: "inactive",
+    issueCount: 0,
+    remark: "",
+    images: [],
+  }
+}
+
 export function getSubmissionROPlants(submissionNo: string): SubmissionROPlantRow[] {
-  if (submissionNo !== "SUB-0005") return []
-  return SUB_0005_RO_PLANTS
+  const fallbackItems = submissionNo === "SUB-0005" ? SUB_0005_RO_PLANTS : []
+  return mergeFreshSubmissionSectionItems(
+    submissionNo,
+    "utilities-ro-plant",
+    fallbackItems,
+  )
 }
 
 export function getSubmissionROPlantById(
@@ -263,8 +321,12 @@ export function getSubmissionROPlantComponents(
 }
 
 export function getSubmissionSTPs(submissionNo: string): SubmissionSTPRow[] {
-  if (submissionNo !== "SUB-0005") return []
-  return SUB_0005_STPS
+  const fallbackItems = submissionNo === "SUB-0005" ? SUB_0005_STPS : []
+  return mergeFreshSubmissionSectionItems(
+    submissionNo,
+    "utilities-stp",
+    fallbackItems,
+  )
 }
 
 export function getSubmissionSTPById(
@@ -283,8 +345,12 @@ export function getSubmissionSTPComponents(
 }
 
 export function getSubmissionOWCs(submissionNo: string): SubmissionOWCRow[] {
-  if (submissionNo !== "SUB-0005") return []
-  return SUB_0005_OWCS
+  const fallbackItems = submissionNo === "SUB-0005" ? SUB_0005_OWCS : []
+  return mergeFreshSubmissionSectionItems(
+    submissionNo,
+    "utilities-owc",
+    fallbackItems,
+  )
 }
 
 export function getSubmissionOWCById(
@@ -305,8 +371,13 @@ export function getSubmissionOWCComponents(
 export function getSubmissionGeneratorRooms(
   submissionNo: string,
 ): SubmissionGeneratorRoomRow[] {
-  if (submissionNo !== "SUB-0005") return []
-  return SUB_0005_GENERATOR_ROOMS
+  const fallbackItems =
+    submissionNo === "SUB-0005" ? SUB_0005_GENERATOR_ROOMS : []
+  return mergeFreshSubmissionSectionItems(
+    submissionNo,
+    "utilities-generator",
+    fallbackItems,
+  )
 }
 
 export function getSubmissionGeneratorRoomById(

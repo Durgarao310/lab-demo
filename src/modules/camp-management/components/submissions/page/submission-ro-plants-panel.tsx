@@ -18,10 +18,12 @@ import { cn } from "@/lib/utils"
 
 export function SubmissionROPlantsPanel({
   roPlants,
+  isFreshDraft = false,
   onViewROPlant,
   onViewROPlantIssues,
 }: {
   roPlants: SubmissionROPlantRow[]
+  isFreshDraft?: boolean
   onViewROPlant?: (id: string) => void
   onViewROPlantIssues?: (id: string) => void
 }) {
@@ -38,11 +40,9 @@ export function SubmissionROPlantsPanel({
 
       <div className="grid grid-cols-2 gap-3 sm:grid-cols-3">
         <SummaryPill label="Plants" value={roPlants.length.toString()} />
-        <SummaryPill
-          label="Issues"
-          value={totalIssues.toString()}
-          danger={totalIssues > 0}
-        />
+        {!isFreshDraft ? (
+          <SummaryPill label="Issues" value={totalIssues.toString()} danger={totalIssues > 0} />
+        ) : null}
       </div>
 
       <div className="overflow-hidden rounded-xl border">
@@ -55,14 +55,14 @@ export function SubmissionROPlantsPanel({
               <TableHead>Reject (KL)</TableHead>
               <TableHead>Status</TableHead>
               <TableHead>Images</TableHead>
-              <TableHead>Issues</TableHead>
+              {!isFreshDraft ? <TableHead>Issues</TableHead> : null}
               <TableHead className="w-12" />
             </TableRow>
           </TableHeader>
           <TableBody>
             {roPlants.length === 0 ? (
               <TableRow>
-                <TableCell colSpan={8} className="h-24 text-center text-muted-foreground">
+                <TableCell colSpan={isFreshDraft ? 7 : 8} className="h-24 text-center text-muted-foreground">
                   No RO plants submitted.
                 </TableCell>
               </TableRow>
@@ -81,27 +81,19 @@ export function SubmissionROPlantsPanel({
                   <TableCell>
                     <SubmissionImageThumbnails images={item.images} />
                   </TableCell>
-                  <TableCell>
-                    {item.issueCount > 0 ? (
-                      <button
-                        type="button"
-                        className="inline-flex"
-                        onClick={(e) => {
-                          e.stopPropagation()
-                          onViewROPlantIssues?.(item.id)
-                        }}
-                      >
-                        <Badge
-                          variant="outline"
-                          className="cursor-pointer border-red-200 bg-red-50 text-red-700 hover:bg-red-100"
-                        >
-                          {item.issueCount}
-                        </Badge>
-                      </button>
-                    ) : (
-                      "0"
-                    )}
-                  </TableCell>
+                  {!isFreshDraft ? (
+                    <TableCell>
+                      {item.issueCount > 0 ? (
+                        <button type="button" className="inline-flex" onClick={(e) => { e.stopPropagation(); onViewROPlantIssues?.(item.id) }}>
+                          <Badge variant="outline" className="cursor-pointer border-red-200 bg-red-50 text-red-700 hover:bg-red-100">
+                            {item.issueCount}
+                          </Badge>
+                        </button>
+                      ) : (
+                        "0"
+                      )}
+                    </TableCell>
+                  ) : null}
                   <TableCell>
                     <Button
                       type="button"

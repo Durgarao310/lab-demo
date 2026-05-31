@@ -1,3 +1,4 @@
+import type { ReactNode } from "react"
 import { ExternalLinkIcon } from "lucide-react"
 import { Button } from "@/components/ui/button"
 import {
@@ -11,20 +12,25 @@ import {
 import type { SubmissionRoomMemberRow } from "@/modules/camp-management/types/submission-room-members"
 
 export function SubmissionRoomMembersSection({
+  action,
   roomNo,
   members,
 }: {
+  action?: ReactNode
   roomNo: string
   members: SubmissionRoomMemberRow[]
 }) {
   return (
     <section className="space-y-3">
-      <div>
-        <h4 className="text-sm font-semibold">Room Members</h4>
-        <p className="text-sm text-muted-foreground">
-          {members.length} member{members.length === 1 ? "" : "s"} assigned to
-          Room {roomNo}.
-        </p>
+      <div className="flex flex-wrap items-start justify-between gap-3">
+        <div>
+          <h4 className="text-sm font-semibold">Room Members</h4>
+          <p className="text-sm text-muted-foreground">
+            {members.length} member{members.length === 1 ? "" : "s"} assigned to
+            Room {roomNo}.
+          </p>
+        </div>
+        {action}
       </div>
 
       {members.length === 0 ? (

@@ -1,4 +1,4 @@
-import { Navigate, Route, Routes, useParams } from "react-router"
+import { Navigate, Route, Routes, useLocation, useParams } from "react-router"
 import { AuthLayout } from "@/layouts/auth-layout"
 import { LoginPage } from "@/pages/login-page"
 import { ProtectedLayoutRoute } from "@/routes/protected-layout-route"
@@ -120,13 +120,18 @@ function SubmissionDetailsSectionRedirectRoute() {
     campId: string
     submissionId: string
   }>()
+  const location = useLocation()
 
   if (!campId || !submissionId) {
     return <Navigate to="/camp-management" replace />
   }
 
   return (
-    <Navigate to={submissionDetailsPath(campId, submissionId)} replace />
+    <Navigate
+      to={submissionDetailsPath(campId, submissionId)}
+      state={location.state}
+      replace
+    />
   )
 }
 
@@ -135,6 +140,7 @@ function ContractorSubmissionDetailsRedirectRoute() {
     campId: string
     submissionId: string
   }>()
+  const location = useLocation()
 
   if (!campId || !submissionId) {
     return <Navigate to={CONTRACTOR_DASHBOARD_PATH} replace />
@@ -147,6 +153,7 @@ function ContractorSubmissionDetailsRedirectRoute() {
         submissionId,
         DEFAULT_SUBMISSION_SECTION_SLUG,
       )}
+      state={location.state}
       replace
     />
   )

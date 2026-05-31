@@ -19,10 +19,12 @@ import { cn } from "@/lib/utils"
 
 export function SubmissionBoardsPanel({
   boards,
+  isFreshDraft = false,
   onViewBoard,
   onViewBoardIssues,
 }: {
   boards: SubmissionBoardRow[]
+  isFreshDraft?: boolean
   onViewBoard?: (id: string) => void
   onViewBoardIssues?: (id: string) => void
 }) {
@@ -39,11 +41,13 @@ export function SubmissionBoardsPanel({
 
       <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
         <SummaryPill label="Boards" value={boards.length.toString()} />
-        <SummaryPill
-          label="Issues"
-          value={totalIssues.toString()}
-          danger={totalIssues > 0}
-        />
+        {!isFreshDraft ? (
+          <SummaryPill
+            label="Issues"
+            value={totalIssues.toString()}
+            danger={totalIssues > 0}
+          />
+        ) : null}
         <SummaryPill
           label="Signs"
           value={boards.filter((item) => item.type === "sign").length.toString()}
@@ -64,14 +68,17 @@ export function SubmissionBoardsPanel({
               <TableHead>Type</TableHead>
               <TableHead>Status</TableHead>
               <TableHead>Images</TableHead>
-              <TableHead>Issues</TableHead>
+              {!isFreshDraft ? <TableHead>Issues</TableHead> : null}
               <TableHead className="w-12" />
             </TableRow>
           </TableHeader>
           <TableBody>
             {boards.length === 0 ? (
               <TableRow>
-                <TableCell colSpan={6} className="h-24 text-center text-muted-foreground">
+                <TableCell
+                  colSpan={isFreshDraft ? 5 : 6}
+                  className="h-24 text-center text-muted-foreground"
+                >
                   No boards submitted.
                 </TableCell>
               </TableRow>
@@ -88,27 +95,29 @@ export function SubmissionBoardsPanel({
                   <TableCell>
                     <SubmissionImageThumbnails images={item.images} />
                   </TableCell>
-                  <TableCell>
-                    {item.issueCount > 0 ? (
-                      <button
-                        type="button"
-                        className="inline-flex"
-                        onClick={(e) => {
-                          e.stopPropagation()
-                          onViewBoardIssues?.(item.id)
-                        }}
-                      >
-                        <Badge
-                          variant="outline"
-                          className="cursor-pointer border-red-200 bg-red-50 text-red-700 hover:bg-red-100"
+                  {!isFreshDraft ? (
+                    <TableCell>
+                      {item.issueCount > 0 ? (
+                        <button
+                          type="button"
+                          className="inline-flex"
+                          onClick={(e) => {
+                            e.stopPropagation()
+                            onViewBoardIssues?.(item.id)
+                          }}
                         >
-                          {item.issueCount}
-                        </Badge>
-                      </button>
-                    ) : (
-                      "0"
-                    )}
-                  </TableCell>
+                          <Badge
+                            variant="outline"
+                            className="cursor-pointer border-red-200 bg-red-50 text-red-700 hover:bg-red-100"
+                          >
+                            {item.issueCount}
+                          </Badge>
+                        </button>
+                      ) : (
+                        "0"
+                      )}
+                    </TableCell>
+                  ) : null}
                   <TableCell>
                     <Button
                       type="button"

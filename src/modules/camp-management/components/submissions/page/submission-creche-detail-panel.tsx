@@ -15,12 +15,14 @@ import {
 import { cn } from "@/lib/utils"
 
 export function SubmissionCrecheDetailPanel({
+  isFreshDraft = false,
   creche,
   submissionNo,
   focusIssues,
   onBack,
   onViewIssue,
 }: {
+  isFreshDraft?: boolean
   creche: SubmissionCrecheRow
   submissionNo: string
   focusIssues?: boolean
@@ -51,11 +53,13 @@ export function SubmissionCrecheDetailPanel({
       <div className="grid grid-cols-2 gap-3 sm:grid-cols-3">
         <DetailPill label="Code" value={creche.code} />
         <DetailPill label="Area" value={creche.areaLabel} />
-        <DetailPill
-          label="Issues"
-          value={creche.issueCount.toString()}
-          danger={creche.issueCount > 0}
-        />
+        {isFreshDraft ? null : (
+          <DetailPill
+            label="Issues"
+            value={creche.issueCount.toString()}
+            danger={creche.issueCount > 0}
+          />
+        )}
       </div>
 
       <SubmissionSubmittedImages images={creche.images} />
@@ -67,7 +71,7 @@ export function SubmissionCrecheDetailPanel({
         </div>
       ) : null}
 
-      {components ? (
+      {!isFreshDraft && components ? (
         <SubmissionSanitationComponentsSection
           title="Creche Components"
           fields={SUBMISSION_CRECHE_COMPONENT_FIELDS}
@@ -82,7 +86,7 @@ export function SubmissionCrecheDetailPanel({
         />
       ) : null}
 
-      {creche.issueCount > 0 ? (
+      {!isFreshDraft && creche.issueCount > 0 ? (
         <Button
           type="button"
           variant="outline"
@@ -98,14 +102,16 @@ export function SubmissionCrecheDetailPanel({
         </Button>
       ) : null}
 
-      <div id={`creche-issues-${creche.id}`}>
-        <SubmissionBlockIssuesSection
-          blockName={`Creche ${creche.code}`}
-          issues={issues}
-          focusOnMount={focusIssues}
-          onViewIssue={onViewIssue}
-        />
-      </div>
+      {isFreshDraft ? null : (
+        <div id={`creche-issues-${creche.id}`}>
+          <SubmissionBlockIssuesSection
+            blockName={`Creche ${creche.code}`}
+            issues={issues}
+            focusOnMount={focusIssues}
+            onViewIssue={onViewIssue}
+          />
+        </div>
+      )}
     </div>
   )
 }

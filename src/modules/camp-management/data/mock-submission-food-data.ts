@@ -1,3 +1,4 @@
+import { mergeFreshSubmissionSectionItems } from "@/modules/camp-management/data/fresh-submission-data-store"
 import {
   FOOD_DINING_PHOTO,
   FOOD_KITCHEN_PHOTO,
@@ -164,13 +165,44 @@ const SUB_0005_DINING_COMPONENTS: Record<string, SubmissionDiningAreaComponents>
     "dining-002": buildDiningComponents("dining-002", "din002", 10, 20),
   }
 
+export function createEmptySubmissionCooking(sequence: number): SubmissionCookingRow {
+  return {
+    id: `cooking-${sequence}`,
+    code: `CK-${sequence}`,
+    type: "open",
+    areaLabel: "",
+    status: "inactive",
+    issueCount: 0,
+    remark: "",
+    images: [],
+  }
+}
+
+export function createEmptySubmissionDiningArea(
+  sequence: number,
+): SubmissionDiningAreaRow {
+  return {
+    id: `dining-${sequence}`,
+    code: `DIN-${sequence}`,
+    type: "open",
+    areaLabel: "",
+    capacity: 0,
+    status: "inactive",
+    issueCount: 0,
+    remark: "",
+    images: [],
+  }
+}
+
 export function getSubmissionCookingAreas(
   submissionNo: string,
 ): SubmissionCookingRow[] {
-  if (submissionNo !== "SUB-0005") {
-    return []
-  }
-  return SUB_0005_COOKING
+  const fallbackItems = submissionNo === "SUB-0005" ? SUB_0005_COOKING : []
+  return mergeFreshSubmissionSectionItems(
+    submissionNo,
+    "food-cooking",
+    fallbackItems,
+  )
 }
 
 export function getSubmissionCookingById(
@@ -195,10 +227,12 @@ export function getSubmissionCookingComponents(
 export function getSubmissionDiningAreas(
   submissionNo: string,
 ): SubmissionDiningAreaRow[] {
-  if (submissionNo !== "SUB-0005") {
-    return []
-  }
-  return SUB_0005_DINING
+  const fallbackItems = submissionNo === "SUB-0005" ? SUB_0005_DINING : []
+  return mergeFreshSubmissionSectionItems(
+    submissionNo,
+    "food-dining",
+    fallbackItems,
+  )
 }
 
 export function getSubmissionDiningAreaById(

@@ -17,12 +17,14 @@ import { cn } from "@/lib/utils"
 
 export function SubmissionBathroomDetailPanel({
   bathroom,
+  isFreshDraft = false,
   submissionNo,
   focusIssues,
   onBack,
   onViewIssue,
 }: {
   bathroom: SubmissionBathroomRow
+  isFreshDraft?: boolean
   submissionNo: string
   focusIssues?: boolean
   onBack: () => void
@@ -53,11 +55,13 @@ export function SubmissionBathroomDetailPanel({
         <DetailPill label="Code" value={bathroom.code} />
         <DetailPill label="Type" value={BATHROOM_TYPE_LABELS[bathroom.type]} />
         <DetailPill label="Area" value={bathroom.areaLabel} />
-        <DetailPill
-          label="Issues"
-          value={bathroom.issueCount.toString()}
-          danger={bathroom.issueCount > 0}
-        />
+        {!isFreshDraft ? (
+          <DetailPill
+            label="Issues"
+            value={bathroom.issueCount.toString()}
+            danger={bathroom.issueCount > 0}
+          />
+        ) : null}
       </div>
 
       <SubmissionSubmittedImages images={bathroom.images} />
@@ -69,7 +73,7 @@ export function SubmissionBathroomDetailPanel({
         </div>
       ) : null}
 
-      {components ? (
+      {!isFreshDraft && components ? (
         <SubmissionSanitationComponentsSection
           title="Bathroom Components"
           fields={SUBMISSION_BATHROOM_COMPONENT_FIELDS}
@@ -85,7 +89,7 @@ export function SubmissionBathroomDetailPanel({
         />
       ) : null}
 
-      {bathroom.issueCount > 0 ? (
+      {!isFreshDraft && bathroom.issueCount > 0 ? (
         <Button
           type="button"
           variant="outline"
@@ -101,14 +105,16 @@ export function SubmissionBathroomDetailPanel({
         </Button>
       ) : null}
 
-      <div id={`bathroom-issues-${bathroom.id}`}>
-        <SubmissionBlockIssuesSection
-          blockName={`Bathroom ${bathroom.code}`}
-          issues={issues}
-          focusOnMount={focusIssues}
-          onViewIssue={onViewIssue}
-        />
-      </div>
+      {!isFreshDraft ? (
+        <div id={`bathroom-issues-${bathroom.id}`}>
+          <SubmissionBlockIssuesSection
+            blockName={`Bathroom ${bathroom.code}`}
+            issues={issues}
+            focusOnMount={focusIssues}
+            onViewIssue={onViewIssue}
+          />
+        </div>
+      ) : null}
     </div>
   )
 }

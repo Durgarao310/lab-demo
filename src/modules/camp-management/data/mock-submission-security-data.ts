@@ -2,6 +2,7 @@ import {
   SECURITY_CCTV_PHOTO,
   submissionImages,
 } from "@/modules/camp-management/data/mock-submission-images"
+import { mergeFreshSubmissionSectionItems } from "@/modules/camp-management/data/fresh-submission-data-store"
 import type {
   SubmissionCctvCameraComponents,
   SubmissionCctvCameraRow,
@@ -154,7 +155,8 @@ function emptyIfNotSub0005<T>(submissionNo: string, data: T): T | [] {
 export function getSubmissionCctvCameras(
   submissionNo: string,
 ): SubmissionCctvCameraRow[] {
-  return emptyIfNotSub0005(submissionNo, SUB_0005_CCTV_CAMERAS)
+  const fallbackItems = emptyIfNotSub0005(submissionNo, SUB_0005_CCTV_CAMERAS)
+  return mergeFreshSubmissionSectionItems(submissionNo, "security-cctv", fallbackItems)
 }
 
 export function getSubmissionCctvCameraById(
@@ -179,7 +181,41 @@ export function getSubmissionCctvCameraComponents(
 export function getSubmissionSecurityRooms(
   submissionNo: string,
 ): SubmissionSecurityRoomRow[] {
-  return emptyIfNotSub0005(submissionNo, SUB_0005_SECURITY_ROOMS)
+  const fallbackItems = emptyIfNotSub0005(submissionNo, SUB_0005_SECURITY_ROOMS)
+  return mergeFreshSubmissionSectionItems(
+    submissionNo,
+    "security-room",
+    fallbackItems,
+  )
+}
+
+export function createEmptySubmissionCctvCamera(
+  sequence: number,
+): SubmissionCctvCameraRow {
+  return {
+    id: `cctv-${sequence}`,
+    code: `CCTV-${sequence}`,
+    location: "",
+    type: "indoor",
+    status: "inactive",
+    issueCount: 0,
+    remark: "",
+    images: [],
+  }
+}
+
+export function createEmptySubmissionSecurityRoom(
+  sequence: number,
+): SubmissionSecurityRoomRow {
+  return {
+    id: `security-room-${sequence}`,
+    code: `SR-${sequence}`,
+    areaLabel: "",
+    status: "inactive",
+    issueCount: 0,
+    remark: "",
+    images: [],
+  }
 }
 
 export function getSubmissionSecurityRoomById(

@@ -19,12 +19,14 @@ import { cn } from "@/lib/utils"
 
 export function SubmissionToiletDetailPanel({
   toilet,
+  isFreshDraft = false,
   submissionNo,
   focusIssues,
   onBack,
   onViewIssue,
 }: {
   toilet: SubmissionToiletRow
+  isFreshDraft?: boolean
   submissionNo: string
   focusIssues?: boolean
   onBack: () => void
@@ -55,11 +57,13 @@ export function SubmissionToiletDetailPanel({
         <DetailPill label="Code" value={toilet.code} />
         <DetailPill label="Type" value={TOILET_TYPE_LABELS[toilet.type]} />
         <DetailPill label="Area" value={toilet.areaLabel} />
-        <DetailPill
-          label="Issues"
-          value={toilet.issueCount.toString()}
-          danger={toilet.issueCount > 0}
-        />
+        {!isFreshDraft ? (
+          <DetailPill
+            label="Issues"
+            value={toilet.issueCount.toString()}
+            danger={toilet.issueCount > 0}
+          />
+        ) : null}
       </div>
 
       <SubmissionSubmittedImages images={toilet.images} />
@@ -71,7 +75,7 @@ export function SubmissionToiletDetailPanel({
         </div>
       ) : null}
 
-      {components ? (
+      {!isFreshDraft && components ? (
         <SubmissionSanitationComponentsSection
           title="Toilet Components"
           fields={SUBMISSION_TOILET_COMPONENT_FIELDS}
@@ -86,7 +90,7 @@ export function SubmissionToiletDetailPanel({
         />
       ) : null}
 
-      {toilet.issueCount > 0 ? (
+      {!isFreshDraft && toilet.issueCount > 0 ? (
         <Button
           type="button"
           variant="outline"
@@ -102,14 +106,16 @@ export function SubmissionToiletDetailPanel({
         </Button>
       ) : null}
 
-      <div id={`toilet-issues-${toilet.id}`}>
-        <SubmissionBlockIssuesSection
-          blockName={`Toilet ${toilet.code}`}
-          issues={issues}
-          focusOnMount={focusIssues}
-          onViewIssue={onViewIssue}
-        />
-      </div>
+      {!isFreshDraft ? (
+        <div id={`toilet-issues-${toilet.id}`}>
+          <SubmissionBlockIssuesSection
+            blockName={`Toilet ${toilet.code}`}
+            issues={issues}
+            focusOnMount={focusIssues}
+            onViewIssue={onViewIssue}
+          />
+        </div>
+      ) : null}
     </div>
   )
 }

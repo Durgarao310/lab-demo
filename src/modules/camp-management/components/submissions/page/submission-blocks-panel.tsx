@@ -17,12 +17,14 @@ export type SubmissionBlocksPanelProps = {
   blocks: SubmissionBlockRow[]
   onViewBlock?: (blockId: string) => void
   onViewBlockIssues?: (blockId: string) => void
+  showIssues?: boolean
 }
 
 export function SubmissionBlocksPanel({
   blocks,
   onViewBlock,
   onViewBlockIssues,
+  showIssues = true,
 }: SubmissionBlocksPanelProps) {
   const totalRooms = blocks.reduce((sum, block) => sum + block.roomCount, 0)
   const totalCapacity = blocks.reduce((sum, block) => sum + block.capacity, 0)
@@ -50,11 +52,13 @@ export function SubmissionBlocksPanel({
           label="Occupancy"
           value={`${totalOccupancy} / ${occupancyPercent}%`}
         />
-        <SummaryPill
-          label="Issues"
-          value={totalIssues.toString()}
-          danger={totalIssues > 0}
-        />
+        {showIssues ? (
+          <SummaryPill
+            label="Issues"
+            value={totalIssues.toString()}
+            danger={totalIssues > 0}
+          />
+        ) : null}
       </div>
 
       <div className="overflow-hidden rounded-xl border">
@@ -68,7 +72,7 @@ export function SubmissionBlocksPanel({
               <TableHead>Occupancy</TableHead>
               <TableHead>Occupancy %</TableHead>
               <TableHead>Images</TableHead>
-              <TableHead>Issues</TableHead>
+              {showIssues ? <TableHead>Issues</TableHead> : null}
               <TableHead className="w-12" />
             </TableRow>
           </TableHeader>
@@ -76,7 +80,7 @@ export function SubmissionBlocksPanel({
             {blocks.length === 0 ? (
               <TableRow>
                 <TableCell
-                  colSpan={9}
+                  colSpan={showIssues ? 9 : 8}
                   className="h-24 text-center text-muted-foreground"
                 >
                   No blocks submitted for this submission.
@@ -98,27 +102,29 @@ export function SubmissionBlocksPanel({
                   <TableCell>
                     <SubmissionImageThumbnails images={block.images} />
                   </TableCell>
-                  <TableCell>
-                    {block.issueCount > 0 ? (
-                      <button
-                        type="button"
-                        className="inline-flex"
-                        onClick={(event) => {
-                          event.stopPropagation()
-                          onViewBlockIssues?.(block.id)
-                        }}
-                      >
-                        <Badge
-                          variant="outline"
-                          className="cursor-pointer border-red-200 bg-red-50 text-red-700 hover:bg-red-100"
+                  {showIssues ? (
+                    <TableCell>
+                      {block.issueCount > 0 ? (
+                        <button
+                          type="button"
+                          className="inline-flex"
+                          onClick={(event) => {
+                            event.stopPropagation()
+                            onViewBlockIssues?.(block.id)
+                          }}
                         >
-                          {block.issueCount}
-                        </Badge>
-                      </button>
-                    ) : (
-                      "0"
-                    )}
-                  </TableCell>
+                          <Badge
+                            variant="outline"
+                            className="cursor-pointer border-red-200 bg-red-50 text-red-700 hover:bg-red-100"
+                          >
+                            {block.issueCount}
+                          </Badge>
+                        </button>
+                      ) : (
+                        "0"
+                      )}
+                    </TableCell>
+                  ) : null}
                   <TableCell>
                     <Button
                       type="button"

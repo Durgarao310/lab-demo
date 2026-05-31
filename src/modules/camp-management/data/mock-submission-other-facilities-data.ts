@@ -2,6 +2,7 @@ import {
   CRECHE_PHOTO,
   submissionImages,
 } from "@/modules/camp-management/data/mock-submission-images"
+import { mergeFreshSubmissionSectionItems } from "@/modules/camp-management/data/fresh-submission-data-store"
 import type {
   SubmissionCrecheComponents,
   SubmissionCrecheRow,
@@ -124,7 +125,8 @@ function emptyIfNotSub0005<T>(submissionNo: string, data: T): T | [] {
 export function getSubmissionCreches(
   submissionNo: string,
 ): SubmissionCrecheRow[] {
-  return emptyIfNotSub0005(submissionNo, SUB_0005_CRECHEs)
+  const fallbackItems = emptyIfNotSub0005(submissionNo, SUB_0005_CRECHEs)
+  return mergeFreshSubmissionSectionItems(submissionNo, "other-creche", fallbackItems)
 }
 
 export function getSubmissionCrecheById(
@@ -147,7 +149,41 @@ export function getSubmissionCrecheComponents(
 export function getSubmissionPestControls(
   submissionNo: string,
 ): SubmissionPestControlRow[] {
-  return emptyIfNotSub0005(submissionNo, SUB_0005_PEST_CONTROLS)
+  const fallbackItems = emptyIfNotSub0005(submissionNo, SUB_0005_PEST_CONTROLS)
+  return mergeFreshSubmissionSectionItems(
+    submissionNo,
+    "other-pest-control",
+    fallbackItems,
+  )
+}
+
+export function createEmptySubmissionCreche(sequence: number): SubmissionCrecheRow {
+  return {
+    id: `creche-${sequence}`,
+    code: `CR-${sequence}`,
+    areaLabel: "",
+    status: "inactive",
+    issueCount: 0,
+    remark: "",
+    images: [],
+  }
+}
+
+export function createEmptySubmissionPestControl(
+  sequence: number,
+): SubmissionPestControlRow {
+  return {
+    id: `pest-${sequence}`,
+    code: `PC-${sequence}`,
+    type: "other",
+    scheduledDateLabel: "",
+    conductedDateLabel: "",
+    conductedBy: "",
+    status: "scheduled",
+    issueCount: 0,
+    remark: "",
+    images: [],
+  }
 }
 
 export function getSubmissionPestControlById(

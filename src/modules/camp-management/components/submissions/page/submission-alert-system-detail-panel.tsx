@@ -17,12 +17,14 @@ import { cn } from "@/lib/utils"
 
 export function SubmissionAlertSystemDetailPanel({
   alertSystem,
+  isFreshDraft = false,
   submissionNo,
   focusIssues,
   onBack,
   onViewIssue,
 }: {
   alertSystem: SubmissionAlertSystemRow
+  isFreshDraft?: boolean
   submissionNo: string
   focusIssues?: boolean
   onBack: () => void
@@ -52,11 +54,9 @@ export function SubmissionAlertSystemDetailPanel({
       <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
         <DetailPill label="Code" value={alertSystem.code} />
         <DetailPill label="Type" value={ALERT_SYSTEM_TYPE_LABELS[alertSystem.type]} />
-        <DetailPill
-          label="Issues"
-          value={alertSystem.issueCount.toString()}
-          danger={alertSystem.issueCount > 0}
-        />
+        {!isFreshDraft ? (
+          <DetailPill label="Issues" value={alertSystem.issueCount.toString()} danger={alertSystem.issueCount > 0} />
+        ) : null}
       </div>
 
       <SubmissionSubmittedImages images={alertSystem.images} />
@@ -68,7 +68,7 @@ export function SubmissionAlertSystemDetailPanel({
         </div>
       ) : null}
 
-      {components ? (
+      {!isFreshDraft && components ? (
         <SubmissionSanitationComponentsSection
           title="Alert System Components"
           fields={SUBMISSION_ALERT_SYSTEM_COMPONENT_FIELDS}
@@ -81,7 +81,7 @@ export function SubmissionAlertSystemDetailPanel({
         />
       ) : null}
 
-      {alertSystem.issueCount > 0 ? (
+      {!isFreshDraft && alertSystem.issueCount > 0 ? (
         <Button
           type="button"
           variant="outline"
@@ -98,14 +98,16 @@ export function SubmissionAlertSystemDetailPanel({
         </Button>
       ) : null}
 
-      <div id={`alert-issues-${alertSystem.id}`}>
-        <SubmissionBlockIssuesSection
-          blockName={`Alert ${alertSystem.code}`}
-          issues={issues}
-          focusOnMount={focusIssues}
-          onViewIssue={onViewIssue}
-        />
-      </div>
+      {!isFreshDraft ? (
+        <div id={`alert-issues-${alertSystem.id}`}>
+          <SubmissionBlockIssuesSection
+            blockName={`Alert ${alertSystem.code}`}
+            issues={issues}
+            focusOnMount={focusIssues}
+            onViewIssue={onViewIssue}
+          />
+        </div>
+      ) : null}
     </div>
   )
 }

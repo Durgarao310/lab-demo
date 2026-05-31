@@ -2,6 +2,7 @@ import {
   MUSTER_ROLL_PHOTO,
   submissionImages,
 } from "@/modules/camp-management/data/mock-submission-images"
+import { mergeFreshSubmissionSectionItems } from "@/modules/camp-management/data/fresh-submission-data-store"
 import type {
   SubmissionMusterRollEntryRow,
   SubmissionMusterRollRow,
@@ -81,7 +82,12 @@ function emptyIfNotSub0005<T>(submissionNo: string, data: T): T | [] {
 export function getSubmissionMusterRolls(
   submissionNo: string,
 ): SubmissionMusterRollRow[] {
-  return emptyIfNotSub0005(submissionNo, SUB_0005_MUSTER_ROLLS)
+  const fallbackItems = emptyIfNotSub0005(submissionNo, SUB_0005_MUSTER_ROLLS)
+  return mergeFreshSubmissionSectionItems(
+    submissionNo,
+    "muster-roll-records",
+    fallbackItems,
+  )
 }
 
 export function getSubmissionMusterRollById(
@@ -101,4 +107,20 @@ export function getSubmissionMusterRollEntries(
     return []
   }
   return SUB_0005_MUSTER_ROLL_ENTRIES[musterRollId] ?? []
+}
+
+export function createEmptySubmissionMusterRoll(
+  sequence: number,
+): SubmissionMusterRollRow {
+  return {
+    id: `muster-${sequence}`,
+    code: `MR-${sequence}`,
+    dateLabel: "",
+    shift: "morning",
+    presentCount: 0,
+    absentCount: 0,
+    issueCount: 0,
+    remark: "",
+    images: [],
+  }
 }

@@ -13,12 +13,14 @@ import {
 import { cn } from "@/lib/utils"
 
 export function SubmissionNurseDetailPanel({
+  isFreshDraft = false,
   nurse,
   submissionNo,
   focusIssues,
   onBack,
   onViewIssue,
 }: {
+  isFreshDraft?: boolean
   nurse: SubmissionNurseRow
   submissionNo: string
   focusIssues?: boolean
@@ -54,11 +56,13 @@ export function SubmissionNurseDetailPanel({
           label="Visit Schedule"
           value={VISIT_SCHEDULE_LABELS[nurse.visitSchedule]}
         />
-        <DetailPill
-          label="Issues"
-          value={nurse.issueCount.toString()}
-          danger={nurse.issueCount > 0}
-        />
+        {isFreshDraft ? null : (
+          <DetailPill
+            label="Issues"
+            value={nurse.issueCount.toString()}
+            danger={nurse.issueCount > 0}
+          />
+        )}
       </div>
 
       <SubmissionSubmittedImages images={nurse.images} />
@@ -70,7 +74,7 @@ export function SubmissionNurseDetailPanel({
         </div>
       ) : null}
 
-      {nurse.issueCount > 0 ? (
+      {!isFreshDraft && nurse.issueCount > 0 ? (
         <Button
           type="button"
           variant="outline"
@@ -86,14 +90,16 @@ export function SubmissionNurseDetailPanel({
         </Button>
       ) : null}
 
-      <div id={`nurse-issues-${nurse.id}`}>
-        <SubmissionBlockIssuesSection
-          blockName={nurse.name}
-          issues={issues}
-          focusOnMount={focusIssues}
-          onViewIssue={onViewIssue}
-        />
-      </div>
+      {isFreshDraft ? null : (
+        <div id={`nurse-issues-${nurse.id}`}>
+          <SubmissionBlockIssuesSection
+            blockName={nurse.name}
+            issues={issues}
+            focusOnMount={focusIssues}
+            onViewIssue={onViewIssue}
+          />
+        </div>
+      )}
     </div>
   )
 }
