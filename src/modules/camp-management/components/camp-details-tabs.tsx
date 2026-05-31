@@ -70,7 +70,7 @@ export function CampDetailsTabs({ details }: CampDetailsTabsProps) {
     <Tabs
       value={activeTab}
       onValueChange={(value) => setActiveTab(value as CampDetailsTabId)}
-      className="gap-6"
+      className="gap-4"
     >
       <TabsList variant="line" className="h-auto w-full justify-start gap-1 overflow-x-auto">
         {tabs.map((tab) => (

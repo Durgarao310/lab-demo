@@ -35,11 +35,12 @@ export function CampDetailsOverview({ details }: CampDetailsOverviewProps) {
   const coordinates = formatGeoCoordinates(camp.location)
 
   return (
-    <div className="space-y-6">
-      <div className="grid gap-6 xl:grid-cols-3">
+    <div className="space-y-4">
+      <div className="grid gap-4 xl:grid-cols-3">
         <CampDetailsInfoCard
           className="xl:col-span-2"
           title="Camp Information"
+          columns={2}
           fields={[
             {
               icon: TentIcon,
@@ -59,6 +60,14 @@ export function CampDetailsOverview({ details }: CampDetailsOverviewProps) {
                   {formatCampStatus(camp.status)}
                 </Badge>
               ),
+            },
+            {
+              icon: CalendarIcon,
+              label: "Established Date",
+              value:
+                formatDisplayDate(profile.establishedDate) ||
+                formatDisplayDate(camp.createdAt) ||
+                "—",
             },
             {
               icon: MapPinIcon,
@@ -90,14 +99,6 @@ export function CampDetailsOverview({ details }: CampDetailsOverviewProps) {
               ),
             },
             {
-              icon: CalendarIcon,
-              label: "Established Date",
-              value:
-                formatDisplayDate(profile.establishedDate) ||
-                formatDisplayDate(camp.createdAt) ||
-                "—",
-            },
-            {
               icon: UsersIcon,
               label: "Camp Capacity",
               value: `${profile.capacity.toLocaleString()} Workers`,
@@ -111,12 +112,12 @@ export function CampDetailsOverview({ details }: CampDetailsOverviewProps) {
               icon: TentIcon,
               label: "Description",
               value: profile.description,
-              className: "xl:col-span-2",
+              className: "col-span-2",
             },
           ]}
         />
 
-        <div className="space-y-6">
+        <div className="space-y-4">
           <CampDetailsInfoCard
             title="Project Information"
             fields={[
@@ -134,6 +135,7 @@ export function CampDetailsOverview({ details }: CampDetailsOverviewProps) {
                 icon: MapPinIcon,
                 label: "Location",
                 value: project.location,
+                className: "col-span-2",
               },
             ]}
           />
@@ -166,7 +168,7 @@ export function CampDetailsOverview({ details }: CampDetailsOverviewProps) {
         </div>
       </div>
 
-      <div className="grid gap-6 lg:grid-cols-2">
+      <div className="grid gap-4 lg:grid-cols-2">
         <CampDetailsInfoCard
           title="PMC Information"
           fields={[

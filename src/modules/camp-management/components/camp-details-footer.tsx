@@ -13,8 +13,8 @@ export function CampDetailsFooter({ audit }: CampDetailsFooterProps) {
   ]
 
   return (
-    <footer className="rounded-xl border bg-muted/20 px-4 py-4 md:px-6">
-      <dl className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
+    <footer className="rounded-xl border bg-muted/20 px-4 py-3 md:px-5">
+      <dl className="grid gap-3 sm:grid-cols-2">
         {items.map((item) => (
           <div key={item.label} className="space-y-1">
             <dt className="text-xs font-medium text-muted-foreground">

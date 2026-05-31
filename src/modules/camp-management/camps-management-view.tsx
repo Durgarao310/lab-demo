@@ -9,7 +9,13 @@ import { AddCampDialog } from "@/modules/dashboard/add-camp-dialog"
 import type { AddCampFormValues } from "@/modules/dashboard/add-camp-form.config"
 import { getMockActiveIssues } from "@/modules/dashboard/mock-camp-active-issues"
 import { createCampsTableConfig } from "@/modules/camp-management/camps-table.config"
+import { CampsGridView } from "@/modules/camp-management/components/camps-grid-view"
+import {
+  CampsViewToolbar,
+  type CampsViewMode,
+} from "@/modules/camp-management/components/camps-view-toolbar"
 import { campDetailsPath } from "@/modules/camp-management/routes"
+import { filterCampRows } from "@/modules/camp-management/utils/filter-camp-rows"
 import { toCampListRow, type Camp } from "@/types/camp"
 
 function toCampListRows(camps: Camp[]) {
@@ -26,6 +32,8 @@ export function CampsManagementView() {
   const navigate = useNavigate()
   const { camps, addCamp } = useCampContext()
   const [addCampOpen, setAddCampOpen] = useState(false)
+  const [viewMode, setViewMode] = useState<CampsViewMode>("list")
+  const [search, setSearch] = useState("")
 
   const handleViewCamp = useCallback(
     (campId: string) => {
@@ -41,12 +49,19 @@ export function CampsManagementView() {
     [addCamp],
   )
 
+  const allRows = useMemo(() => toCampListRows(camps), [camps])
+  const filteredRows = useMemo(
+    () => filterCampRows(allRows, search),
+    [allRows, search],
+  )
+
   const tableConfig = useMemo(
     () => ({
       ...createCampsTableConfig({ onViewCamp: handleViewCamp }),
-      data: toCampListRows(camps),
+      data: filteredRows,
+      enableGlobalSearch: false,
     }),
-    [camps, handleViewCamp],
+    [filteredRows, handleViewCamp],
   )
 
   return (
@@ -66,7 +81,19 @@ export function CampsManagementView() {
         </Button>
       </div>
 
-      <DataTable config={tableConfig} />
+      <CampsViewToolbar
+        search={search}
+        onSearchChange={setSearch}
+        viewMode={viewMode}
+        onViewModeChange={setViewMode}
+        resultCount={filteredRows.length}
+      />
+
+      {viewMode === "grid" ? (
+        <CampsGridView rows={filteredRows} onViewCamp={handleViewCamp} />
+      ) : (
+        <DataTable config={tableConfig} />
+      )}
 
       <AddCampDialog
         open={addCampOpen}

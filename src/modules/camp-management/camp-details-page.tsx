@@ -52,7 +52,7 @@ export function CampDetailsPage() {
 
     case "success":
       return (
-        <div className="min-w-0 space-y-6">
+        <div className="min-w-0 space-y-4">
           <CampDetailsHeader details={state.data} />
           <CampDetailsSummaryCards summary={state.data.summary} />
           <CampDetailsTabs details={state.data} />

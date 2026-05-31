@@ -1,0 +1,142 @@
+import { ChevronRightIcon } from "lucide-react"
+import { Badge } from "@/components/ui/badge"
+import { Button } from "@/components/ui/button"
+import { SubmissionBlockIssuesSection } from "@/modules/camp-management/components/submissions/page/submission-block-issues-section"
+import { SubmissionSubmittedImages } from "@/modules/camp-management/components/submissions/page/submission-submitted-images"
+import { getSubmissionBlockIssues } from "@/modules/camp-management/data/mock-submission-block-issues-data"
+import type { CampIssue } from "@/modules/camp-management/types/camp-issues"
+import type { SubmissionBlockRow } from "@/modules/camp-management/types/submission-blocks"
+import { cn } from "@/lib/utils"
+
+const BLOCK_STATUS_LABELS: Record<SubmissionBlockRow["status"], string> = {
+  active: "Active",
+  inactive: "Inactive",
+  under_construction: "Under Construction",
+}
+
+export function SubmissionBlockDetailPanel({
+  block,
+  submissionNo,
+  focusIssues,
+  onBack,
+  onViewIssue,
+  onViewRooms,
+}: {
+  block: SubmissionBlockRow
+  submissionNo: string
+  focusIssues?: boolean
+  onBack: () => void
+  onViewIssue?: (issue: CampIssue) => void
+  onViewRooms?: (blockId: string) => void
+}) {
+  const issues = getSubmissionBlockIssues(submissionNo, block.id)
+
+  return (
+    <div className="space-y-4">
+      <nav className="flex flex-wrap items-center gap-1 text-sm text-muted-foreground">
+        <button
+          type="button"
+          className="hover:text-foreground"
+          onClick={onBack}
+        >
+          Blocks
+        </button>
+        <ChevronRightIcon className="size-3.5" />
+        <span className="font-medium text-foreground">{block.name}</span>
+      </nav>
+
+      <div className="flex flex-wrap items-start justify-between gap-3">
+        <div>
+          <h3 className="text-lg font-semibold">{block.name}</h3>
+          <p className="text-sm text-muted-foreground">
+            Block details submitted by contractor
+          </p>
+        </div>
+        <Badge variant="outline">{BLOCK_STATUS_LABELS[block.status]}</Badge>
+      </div>
+
+      <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
+        <DetailPill label="Code" value={block.code} />
+        <DetailPill label="Rooms" value={block.roomCount.toString()} />
+        <DetailPill label="Capacity" value={block.capacity.toString()} />
+        <DetailPill label="Occupancy" value={block.occupancy.toString()} />
+        <DetailPill label="Occupancy %" value={`${block.occupancyPercent}%`} />
+        <DetailPill
+          label="Issues"
+          value={block.issueCount.toString()}
+          danger={block.issueCount > 0}
+        />
+        <DetailPill label="Area" value={block.areaLabel} className="col-span-2" />
+      </div>
+
+      <SubmissionSubmittedImages images={block.images} />
+
+      {block.remarks ? (
+        <div className="rounded-lg border bg-muted/20 p-4">
+          <p className="text-xs font-medium text-muted-foreground">
+            Contractor Remarks
+          </p>
+          <p className="mt-1 text-sm">{block.remarks}</p>
+        </div>
+      ) : null}
+
+      {block.issueCount > 0 ? (
+        <Button
+          type="button"
+          variant="outline"
+          size="sm"
+          className="w-fit"
+          onClick={() => {
+            document
+              .getElementById(`block-issues-${block.id}`)
+              ?.scrollIntoView({ behavior: "smooth", block: "start" })
+          }}
+        >
+          View {block.issueCount} issue{block.issueCount === 1 ? "" : "s"}
+        </Button>
+      ) : null}
+
+      {onViewRooms ? (
+        <Button
+          type="button"
+          variant="outline"
+          size="sm"
+          className="w-fit"
+          onClick={() => onViewRooms(block.id)}
+        >
+          View rooms in {block.name}
+        </Button>
+      ) : null}
+
+      <div id={`block-issues-${block.id}`}>
+        <SubmissionBlockIssuesSection
+          blockName={block.name}
+          issues={issues}
+          focusOnMount={focusIssues}
+          onViewIssue={onViewIssue}
+        />
+      </div>
+    </div>
+  )
+}
+
+function DetailPill({
+  label,
+  value,
+  danger,
+  className,
+}: {
+  label: string
+  value: string
+  danger?: boolean
+  className?: string
+}) {
+  return (
+    <div className={cn("rounded-lg border bg-muted/20 px-3 py-2", className)}>
+      <p className="text-xs text-muted-foreground">{label}</p>
+      <p className={cn("text-sm font-semibold", danger && "text-red-600")}>
+        {value}
+      </p>
+    </div>
+  )
+}

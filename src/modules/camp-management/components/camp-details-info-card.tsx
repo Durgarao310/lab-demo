@@ -14,19 +14,26 @@ export type CampDetailsInfoCardProps = {
   title: string
   fields: CampDetailsInfoField[]
   className?: string
+  columns?: 1 | 2
 }
 
 export function CampDetailsInfoCard({
   title,
   fields,
   className,
+  columns = 2,
 }: CampDetailsInfoCardProps) {
   return (
     <Card className={cn("shadow-sm", className)}>
-      <CardHeader className="border-b pb-4">
+      <CardHeader className="border-b pb-3">
         <CardTitle className="text-base font-semibold">{title}</CardTitle>
       </CardHeader>
-      <CardContent className="space-y-4 pt-5">
+      <CardContent
+        className={cn(
+          "grid gap-3 pt-4",
+          columns === 2 ? "grid-cols-2" : "grid-cols-1",
+        )}
+      >
         {fields.map((field) => {
           const Icon = field.icon
 

@@ -37,7 +37,7 @@ export const SUPER_ADMIN_SIDEBAR_ROUTES: SidebarRoute[] = [
   },
   {
     id: "camp-management",
-    title: "Camp Management",
+    title: "Camp",
     path: "/camp-management",
     icon: Tent,
   },

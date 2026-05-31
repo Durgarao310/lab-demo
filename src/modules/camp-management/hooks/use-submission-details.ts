@@ -2,23 +2,22 @@ import { CONTRACTOR_NAME_BY_ID } from "@/modules/camp/data/organizations"
 import { useCampContext } from "@/modules/camp/providers/camp-provider"
 import { CampNotFoundError } from "@/modules/camp/services/camp-service"
 import { getMockCampSubmissionsData } from "@/modules/camp-management/data/mock-camp-submissions-data"
-import { getMockSubmissionPageData } from "@/modules/camp-management/data/mock-submission-page-data"
-import { getCampDetailsEnrichment } from "@/modules/camp-management/data/mock-camp-details-data"
-import type { SubmissionPageViewModel } from "@/modules/camp-management/types/submission-page"
+import { getMockSubmissionDetailsPageData } from "@/modules/camp-management/data/mock-submission-details-page-data"
+import type { SubmissionDetailsPageViewModel } from "@/modules/camp-management/types/submission-details-page"
 import { useEffect, useState } from "react"
 
-type SubmissionPageState =
+type SubmissionDetailsState =
   | { status: "idle" | "loading" }
-  | { status: "success"; data: SubmissionPageViewModel }
+  | { status: "success"; data: SubmissionDetailsPageViewModel }
   | { status: "not-found" }
   | { status: "error"; message: string }
 
-export function useSubmissionPage(
+export function useSubmissionDetails(
   campId: string | undefined,
   submissionId: string | undefined,
 ) {
   const { getCampById } = useCampContext()
-  const [state, setState] = useState<SubmissionPageState>({ status: "idle" })
+  const [state, setState] = useState<SubmissionDetailsState>({ status: "idle" })
 
   useEffect(() => {
     if (!campId || !submissionId) {
@@ -37,7 +36,6 @@ export function useSubmissionPage(
 
         const contractorName =
           CONTRACTOR_NAME_BY_ID[camp.contractor] ?? camp.contractor
-        const enrichment = getCampDetailsEnrichment(camp)
         const submissions = getMockCampSubmissionsData(
           campId,
           contractorName,
@@ -51,11 +49,9 @@ export function useSubmissionPage(
 
         setState({
           status: "success",
-          data: getMockSubmissionPageData({
+          data: getMockSubmissionDetailsPageData({
             campId,
             campName: camp.name,
-            campCode: camp.code ?? "—",
-            projectName: enrichment.project.name,
             contractorName,
             submission: matched,
           }),
