@@ -296,12 +296,18 @@ export function createEmptySubmissionGeneratorRoom(
   }
 }
 
+function singleUtilityItem<T>(items: T[]) {
+  return items.slice(0, 1)
+}
+
 export function getSubmissionROPlants(submissionNo: string): SubmissionROPlantRow[] {
   const fallbackItems = submissionNo === "SUB-0005" ? SUB_0005_RO_PLANTS : []
-  return mergeFreshSubmissionSectionItems(
+  return singleUtilityItem(
+    mergeFreshSubmissionSectionItems(
     submissionNo,
     "utilities-ro-plant",
     fallbackItems,
+    ),
   )
 }
 
@@ -322,10 +328,12 @@ export function getSubmissionROPlantComponents(
 
 export function getSubmissionSTPs(submissionNo: string): SubmissionSTPRow[] {
   const fallbackItems = submissionNo === "SUB-0005" ? SUB_0005_STPS : []
-  return mergeFreshSubmissionSectionItems(
+  return singleUtilityItem(
+    mergeFreshSubmissionSectionItems(
     submissionNo,
     "utilities-stp",
     fallbackItems,
+    ),
   )
 }
 
@@ -346,10 +354,12 @@ export function getSubmissionSTPComponents(
 
 export function getSubmissionOWCs(submissionNo: string): SubmissionOWCRow[] {
   const fallbackItems = submissionNo === "SUB-0005" ? SUB_0005_OWCS : []
-  return mergeFreshSubmissionSectionItems(
+  return singleUtilityItem(
+    mergeFreshSubmissionSectionItems(
     submissionNo,
     "utilities-owc",
     fallbackItems,
+    ),
   )
 }
 
@@ -373,10 +383,12 @@ export function getSubmissionGeneratorRooms(
 ): SubmissionGeneratorRoomRow[] {
   const fallbackItems =
     submissionNo === "SUB-0005" ? SUB_0005_GENERATOR_ROOMS : []
-  return mergeFreshSubmissionSectionItems(
+  return singleUtilityItem(
+    mergeFreshSubmissionSectionItems(
     submissionNo,
     "utilities-generator",
     fallbackItems,
+    ),
   )
 }
 

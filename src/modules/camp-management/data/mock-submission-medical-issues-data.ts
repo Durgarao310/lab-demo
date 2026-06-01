@@ -1,3 +1,4 @@
+import { mergeRecordReviewIssues } from "@/modules/camp-management/data/submission-review-issues-store"
 import type { CampIssue } from "@/modules/camp-management/types/camp-issues"
 
 const SUB_0005_MEDICAL_ROOM_ISSUES: Record<string, CampIssue[]> = {
@@ -73,9 +74,9 @@ export function getSubmissionMedicalRoomIssues(
   medicalRoomId: string,
 ): CampIssue[] {
   if (submissionNo !== "SUB-0005") {
-    return []
+    return mergeRecordReviewIssues([], submissionNo)
   }
-  return SUB_0005_MEDICAL_ROOM_ISSUES[medicalRoomId] ?? []
+  return mergeRecordReviewIssues(SUB_0005_MEDICAL_ROOM_ISSUES[medicalRoomId] ?? [], submissionNo)
 }
 
 export function getSubmissionDoctorIssues(
@@ -83,9 +84,9 @@ export function getSubmissionDoctorIssues(
   doctorId: string,
 ): CampIssue[] {
   if (submissionNo !== "SUB-0005") {
-    return []
+    return mergeRecordReviewIssues([], submissionNo)
   }
-  return SUB_0005_DOCTOR_ISSUES[doctorId] ?? []
+  return mergeRecordReviewIssues(SUB_0005_DOCTOR_ISSUES[doctorId] ?? [], submissionNo)
 }
 
 export function getSubmissionNurseIssues(
@@ -93,9 +94,9 @@ export function getSubmissionNurseIssues(
   _nurseId: string,
 ): CampIssue[] {
   if (submissionNo !== "SUB-0005") {
-    return []
+    return mergeRecordReviewIssues([], submissionNo)
   }
-  return []
+  return mergeRecordReviewIssues([], submissionNo)
 }
 
 export function getSubmissionFirstAiderIssues(
@@ -103,9 +104,9 @@ export function getSubmissionFirstAiderIssues(
   firstAiderId: string,
 ): CampIssue[] {
   if (submissionNo !== "SUB-0005") {
-    return []
+    return mergeRecordReviewIssues([], submissionNo)
   }
-  return SUB_0005_FIRST_AIDER_ISSUES[firstAiderId] ?? []
+  return mergeRecordReviewIssues(SUB_0005_FIRST_AIDER_ISSUES[firstAiderId] ?? [], submissionNo)
 }
 
 export function getSubmissionAmbulanceIssues(
@@ -113,7 +114,7 @@ export function getSubmissionAmbulanceIssues(
   ambulanceId: string,
 ): CampIssue[] {
   if (submissionNo !== "SUB-0005") {
-    return []
+    return mergeRecordReviewIssues([], submissionNo)
   }
-  return SUB_0005_AMBULANCE_ISSUES[ambulanceId] ?? []
+  return mergeRecordReviewIssues(SUB_0005_AMBULANCE_ISSUES[ambulanceId] ?? [], submissionNo)
 }

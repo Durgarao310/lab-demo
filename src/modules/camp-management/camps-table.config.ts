@@ -1,6 +1,10 @@
 import { EyeIcon } from "lucide-react"
 import { defineTableConfig } from "@/platform/table/types"
 import { campDetailsPath } from "@/modules/camp-management/routes"
+import {
+  formatCampStatus,
+  getCampStatusBadgeClassName,
+} from "@/modules/camp/utils/format-camp-status"
 import type { CampListRow } from "@/types/camp"
 
 type CreateCampsTableConfigOptions = {
@@ -17,7 +21,7 @@ export function createCampsTableConfig({
     enableColumnVisibility: true,
     pageSize: 10,
     getRowId: (row) => row.id,
-    emptyTitle: "No camps found",
+    emptyTitle: "No Camps Created Yet",
     emptyDescription: "Camps will appear here once they are registered.",
     onRowClick: (row) => onViewCamp(row.id),
     columns: [
@@ -89,6 +93,9 @@ export function createCampsTableConfig({
           if (value === "under_construction") return "secondary"
           return "outline"
         },
+        badgeLabel: (value) => formatCampStatus(value as CampListRow["status"]),
+        badgeClassName: (value) =>
+          getCampStatusBadgeClassName(value as CampListRow["status"]),
       },
       {
         id: "updatedAt",

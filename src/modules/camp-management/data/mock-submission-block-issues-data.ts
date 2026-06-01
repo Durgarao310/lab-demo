@@ -1,3 +1,4 @@
+import { mergeRecordReviewIssues } from "@/modules/camp-management/data/submission-review-issues-store"
 import type { CampIssue } from "@/modules/camp-management/types/camp-issues"
 
 const SUB_0005_BLOCK_ISSUES: Record<string, CampIssue[]> = {
@@ -160,10 +161,10 @@ const SUB_0005_BLOCK_ISSUES: Record<string, CampIssue[]> = {
 export function getSubmissionBlockIssues(
   submissionNo: string,
   blockId: string,
+  blockName?: string,
 ): CampIssue[] {
-  if (submissionNo !== "SUB-0005") {
-    return []
-  }
-
-  return SUB_0005_BLOCK_ISSUES[blockId] ?? []
+  const mock =
+    submissionNo === "SUB-0005" ? (SUB_0005_BLOCK_ISSUES[blockId] ?? []) : []
+  const prefix = blockName ? `Accommodation / ${blockName} /` : undefined
+  return mergeRecordReviewIssues(mock, submissionNo, prefix)
 }

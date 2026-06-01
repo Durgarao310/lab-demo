@@ -2,10 +2,14 @@ import { ChevronRightIcon } from "lucide-react"
 import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
 import { SubmissionBlockIssuesSection } from "@/modules/camp-management/components/submissions/page/submission-block-issues-section"
+import { reviewerFieldRowProps } from "@/modules/camp-management/components/submissions/page/submission-reviewer-field-helpers"
+import { SubmissionReviewerFieldRow } from "@/modules/camp-management/components/submissions/page/submission-reviewer-field-row"
 import { SubmissionSanitationComponentsSection } from "@/modules/camp-management/components/submissions/page/submission-sanitation-components-section"
 import { SubmissionSubmittedImages } from "@/modules/camp-management/components/submissions/page/submission-submitted-images"
 import { getSubmissionWashingComponents } from "@/modules/camp-management/data/mock-submission-sanitation-data"
 import { getSubmissionWashingIssues } from "@/modules/camp-management/data/mock-submission-sanitation-issues-data"
+import type { UserRole } from "@/types/auth"
+import type { FieldIssueContext } from "@/modules/camp-management/data/submission-review-issues-store"
 import type { CampIssue } from "@/modules/camp-management/types/camp-issues"
 import {
   FACILITY_STATUS_LABELS,
@@ -15,6 +19,8 @@ import {
 } from "@/modules/camp-management/types/submission-sanitation"
 import { cn } from "@/lib/utils"
 
+const SANITATION_SECTION_GROUP = "Sanitation"
+
 export function SubmissionWashingAreaDetailPanel({
   washingArea,
   isFreshDraft = false,
@@ -22,6 +28,9 @@ export function SubmissionWashingAreaDetailPanel({
   focusIssues,
   onBack,
   onViewIssue,
+  userRole,
+  onRaiseIssue,
+  onViewFieldIssues,
 }: {
   washingArea: SubmissionWashingAreaRow
   isFreshDraft?: boolean
@@ -29,8 +38,38 @@ export function SubmissionWashingAreaDetailPanel({
   focusIssues?: boolean
   onBack: () => void
   onViewIssue?: (issue: CampIssue) => void
+  userRole?: UserRole
+  onRaiseIssue?: (context: FieldIssueContext) => void
+  onViewFieldIssues?: (fieldSection: string, fieldLabel: string, issues: CampIssue[]) => void
 }) {
   const issues = getSubmissionWashingIssues(submissionNo, washingArea.id)
+  const reviewerHandlers = {
+    userRole,
+    onRaiseIssue,
+    onViewFieldIssues,
+  }
+  const recordName = `Washing ${washingArea.code}`
+
+  const field = (label: string, value: string, options?: { danger?: boolean; className?: string }) =>
+    !isFreshDraft && userRole ? (
+      <SubmissionReviewerFieldRow
+        key={label}
+        label={label}
+        value={value}
+        danger={options?.danger}
+        className={options?.className}
+        {...reviewerFieldRowProps(issues, SANITATION_SECTION_GROUP, recordName, label, reviewerHandlers)}
+      />
+    ) : (
+      <DetailPill
+        key={label}
+        label={label}
+        value={value}
+        danger={options?.danger}
+        className={options?.className}
+      />
+    )
+
   const components = getSubmissionWashingComponents(submissionNo, washingArea.id)
 
   return (
@@ -52,16 +91,10 @@ export function SubmissionWashingAreaDetailPanel({
       </div>
 
       <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
-        <DetailPill label="Code" value={washingArea.code} />
-        <DetailPill label="Type" value={WASHING_TYPE_LABELS[washingArea.type]} />
-        <DetailPill label="Area" value={washingArea.areaLabel} />
-        {!isFreshDraft ? (
-          <DetailPill
-            label="Issues"
-            value={washingArea.issueCount.toString()}
-            danger={washingArea.issueCount > 0}
-          />
-        ) : null}
+        {field("Code", washingArea.code)}
+        {field("Type", WASHING_TYPE_LABELS[washingArea.type])}
+        {field("Area", washingArea.areaLabel)}
+        {!isFreshDraft ? field("Issues", washingArea.issueCount.toString(), { danger: washingArea.issueCount > 0 }) : null}
       </div>
 
       <SubmissionSubmittedImages images={washingArea.images} />
@@ -84,6 +117,10 @@ export function SubmissionWashingAreaDetailPanel({
             floor: components.floor,
             ventilation: components.ventilation,
           }}
+          sectionGroup={SANITATION_SECTION_GROUP}
+          recordName={recordName}
+          recordIssues={issues}
+          reviewerHandlers={reviewerHandlers}
         />
       ) : null}
 

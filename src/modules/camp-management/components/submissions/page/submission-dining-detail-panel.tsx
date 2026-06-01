@@ -2,10 +2,14 @@ import { ChevronRightIcon } from "lucide-react"
 import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
 import { SubmissionBlockIssuesSection } from "@/modules/camp-management/components/submissions/page/submission-block-issues-section"
+import { reviewerFieldRowProps } from "@/modules/camp-management/components/submissions/page/submission-reviewer-field-helpers"
+import { SubmissionReviewerFieldRow } from "@/modules/camp-management/components/submissions/page/submission-reviewer-field-row"
 import { SubmissionSanitationComponentsSection } from "@/modules/camp-management/components/submissions/page/submission-sanitation-components-section"
 import { SubmissionSubmittedImages } from "@/modules/camp-management/components/submissions/page/submission-submitted-images"
 import { getSubmissionDiningComponents } from "@/modules/camp-management/data/mock-submission-food-data"
 import { getSubmissionDiningIssues } from "@/modules/camp-management/data/mock-submission-food-issues-data"
+import type { UserRole } from "@/types/auth"
+import type { FieldIssueContext } from "@/modules/camp-management/data/submission-review-issues-store"
 import type { CampIssue } from "@/modules/camp-management/types/camp-issues"
 import {
   FACILITY_STATUS_LABELS,
@@ -15,6 +19,8 @@ import {
 } from "@/modules/camp-management/types/submission-food"
 import { cn } from "@/lib/utils"
 
+const FOOD_SECTION_GROUP = "Food"
+
 export function SubmissionDiningDetailPanel({
   diningArea,
   isFreshDraft = false,
@@ -22,6 +28,9 @@ export function SubmissionDiningDetailPanel({
   focusIssues,
   onBack,
   onViewIssue,
+  userRole,
+  onRaiseIssue,
+  onViewFieldIssues,
 }: {
   diningArea: SubmissionDiningAreaRow
   isFreshDraft?: boolean
@@ -29,8 +38,38 @@ export function SubmissionDiningDetailPanel({
   focusIssues?: boolean
   onBack: () => void
   onViewIssue?: (issue: CampIssue) => void
+  userRole?: UserRole
+  onRaiseIssue?: (context: FieldIssueContext) => void
+  onViewFieldIssues?: (fieldSection: string, fieldLabel: string, issues: CampIssue[]) => void
 }) {
   const issues = getSubmissionDiningIssues(submissionNo, diningArea.id)
+  const reviewerHandlers = {
+    userRole,
+    onRaiseIssue,
+    onViewFieldIssues,
+  }
+  const recordName = `Dining ${diningArea.code}`
+
+  const field = (label: string, value: string, options?: { danger?: boolean; className?: string }) =>
+    !isFreshDraft && userRole ? (
+      <SubmissionReviewerFieldRow
+        key={label}
+        label={label}
+        value={value}
+        danger={options?.danger}
+        className={options?.className}
+        {...reviewerFieldRowProps(issues, FOOD_SECTION_GROUP, recordName, label, reviewerHandlers)}
+      />
+    ) : (
+      <DetailPill
+        key={label}
+        label={label}
+        value={value}
+        danger={options?.danger}
+        className={options?.className}
+      />
+    )
+
   const components = getSubmissionDiningComponents(submissionNo, diningArea.id)
 
   return (
@@ -54,18 +93,11 @@ export function SubmissionDiningDetailPanel({
       </div>
 
       <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
-        <DetailPill label="Code" value={diningArea.code} />
-        <DetailPill label="Type" value={FOOD_FACILITY_TYPE_LABELS[diningArea.type]} />
-        <DetailPill label="Area" value={diningArea.areaLabel} />
-        <DetailPill label="Capacity" value={diningArea.capacity.toString()} />
-        {!isFreshDraft ? (
-          <DetailPill
-            label="Issues"
-            value={diningArea.issueCount.toString()}
-            danger={diningArea.issueCount > 0}
-            className="col-span-2 sm:col-span-1"
-          />
-        ) : null}
+        {field("Code", diningArea.code)}
+        {field("Type", FOOD_FACILITY_TYPE_LABELS[diningArea.type])}
+        {field("Area", diningArea.areaLabel)}
+        {field("Capacity", diningArea.capacity.toString())}
+        {!isFreshDraft ? field("Issues", diningArea.issueCount.toString(), { className: "col-span-2 sm:col-span-1", danger: diningArea.issueCount > 0 }) : null}
       </div>
 
       <SubmissionSubmittedImages images={diningArea.images} />
@@ -89,6 +121,10 @@ export function SubmissionDiningDetailPanel({
             waterSupply: components.waterSupply,
             floor: components.floor,
           }}
+          sectionGroup={FOOD_SECTION_GROUP}
+          recordName={recordName}
+          recordIssues={issues}
+          reviewerHandlers={reviewerHandlers}
         />
       ) : null}
 

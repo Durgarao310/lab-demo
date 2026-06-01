@@ -5,7 +5,7 @@ export const SUBMISSION_SECTION_SLUG_BY_ID: Record<string, string> = {
   "camp-details-camp": "camp-details",
   "accommodation-blocks": "blocks",
   "accommodation-rooms": "rooms",
-  "boards-boards": "boards",
+  boards: "boards",
   "sanitation-toilets": "toilets",
   "sanitation-bathrooms": "bathrooms",
   "sanitation-washing": "washing-areas",
@@ -15,10 +15,12 @@ export const SUBMISSION_SECTION_SLUG_BY_ID: Record<string, string> = {
   "safety-assembly-points": "assembly-points",
   "safety-alert-system": "alert-system",
   "safety-fencing": "fencing",
+  utilities: "utilities",
   "utilities-ro-plant": "ro-plant",
   "utilities-stp": "stp",
   "utilities-owc": "owc",
   "utilities-generator": "generator",
+  medical: "medical",
   "medical-room": "medical-room",
   "medical-doctor": "doctor",
   "medical-nurse": "nurse",
@@ -26,6 +28,7 @@ export const SUBMISSION_SECTION_SLUG_BY_ID: Record<string, string> = {
   "medical-ambulance": "ambulance",
   "security-cctv": "cctv",
   "security-room": "security-room",
+  "other-facilities": "other-facilities",
   "other-creche": "creche",
   "other-pest-control": "pest-control",
   "waste-waste": "waste",
@@ -88,6 +91,7 @@ export function attachSectionSlugs(
 ): SubmissionSectionNavItem[] {
   return items.map((item) => ({
     ...item,
+    slug: item.slug ?? submissionSectionIdToSlug(item.id),
     children: item.children?.map((child) => ({
       ...child,
       slug: submissionSectionIdToSlug(child.id) ?? child.slug,

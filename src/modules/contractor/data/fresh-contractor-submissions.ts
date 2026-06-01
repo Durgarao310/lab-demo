@@ -7,8 +7,22 @@ import {
   seedFreshSubmissionBlocks,
 } from "@/modules/camp-management/data/fresh-submission-data-store"
 import type { CampSubmission } from "@/modules/camp-management/types/camp-submissions"
+import { mockCamps } from "@/modules/camp/data/mock-camps"
+import { CONTRACTOR_NAME_BY_ID } from "@/modules/camp/data/organizations"
+import { MOCK_CONTRACTOR_ORG_ID } from "@/modules/contractor/routes"
 
 const FRESH_CONTRACTOR_SUBMISSIONS_KEY = "contractor-fresh-submissions"
+const DEFAULT_SEED_CAMP_ID = "camp-1"
+
+/** Keep in sync with mock-camp-submissions-data SUBMISSION_COUNT_BY_CAMP. */
+const BASE_SUBMISSION_COUNT_BY_CAMP: Record<string, number> = {
+  "camp-1": 5,
+  "camp-2": 3,
+  "camp-3": 9,
+  "camp-4": 11,
+  "camp-5": 2,
+  "camp-6": 6,
+}
 
 type CreateFreshContractorSubmissionOptions = {
   campId: string
@@ -64,6 +78,43 @@ function persistFreshContractorSubmissions() {
   )
 }
 
+function getVisibleBaseSubmissions(contractorId = MOCK_CONTRACTOR_ORG_ID) {
+  return mockCamps
+    .filter((camp) => camp.contractor === contractorId)
+    .flatMap((camp) => {
+      const count = BASE_SUBMISSION_COUNT_BY_CAMP[camp.id] ?? 3
+      return Array.from({ length: count }, (_, index) => ({
+        submissionNo: `SUB-${String(count - index).padStart(4, "0")}`,
+      })) as CampSubmission[]
+    })
+}
+
+function hasStoredFreshSubmissions() {
+  return Array.from(freshSubmissionsByCampId.values()).some(
+    (submissions) => submissions.length > 0,
+  )
+}
+
+function seedDefaultFreshContractorSubmission() {
+  const camp =
+    mockCamps.find(
+      (item) => item.id === DEFAULT_SEED_CAMP_ID && item.contractor === MOCK_CONTRACTOR_ORG_ID,
+    ) ?? mockCamps.find((item) => item.contractor === MOCK_CONTRACTOR_ORG_ID)
+
+  if (!camp) {
+    return null
+  }
+
+  const contractorName =
+    CONTRACTOR_NAME_BY_ID[camp.contractor] ?? camp.contractor
+
+  return createFreshContractorSubmission({
+    campId: camp.id,
+    contractorName,
+    visibleSubmissions: getVisibleBaseSubmissions(camp.contractor),
+  })
+}
+
 function ensureFreshContractorSubmissionsHydrated() {
   if (didHydrateFreshContractorSubmissions) {
     return
@@ -71,19 +122,20 @@ function ensureFreshContractorSubmissionsHydrated() {
 
   didHydrateFreshContractorSubmissions = true
   const storedSubmissions = readFreshContractorSubmissions()
-  if (!storedSubmissions) {
+  if (storedSubmissions) {
+    for (const [campId, submissions] of Object.entries(storedSubmissions)) {
+      const normalizedSubmissions = Array.isArray(submissions) ? submissions : []
+      freshSubmissionsByCampId.set(campId, normalizedSubmissions)
+
+      for (const submission of normalizedSubmissions) {
+        registerFreshSubmission(submission.submissionNo, campId, submission.id)
+        seedFreshSubmissionBlocks(submission.submissionNo)
+      }
+    }
     return
   }
 
-  for (const [campId, submissions] of Object.entries(storedSubmissions)) {
-    const normalizedSubmissions = Array.isArray(submissions) ? submissions : []
-    freshSubmissionsByCampId.set(campId, normalizedSubmissions)
-
-    for (const submission of normalizedSubmissions) {
-      registerFreshSubmission(submission.submissionNo, campId, submission.id)
-      seedFreshSubmissionBlocks(submission.submissionNo)
-    }
-  }
+  seedDefaultFreshContractorSubmission()
 }
 
 export function createFreshContractorSubmission(
@@ -116,6 +168,15 @@ export function createFreshContractorSubmission(
 export function getFreshContractorSubmissions(campId: string) {
   ensureFreshContractorSubmissionsHydrated()
   return freshSubmissionsByCampId.get(campId) ?? []
+}
+
+/** Creates one default draft when no fresh submissions exist in session storage. */
+export function seedFreshContractorSubmissionIfEmpty(): CampSubmission | null {
+  ensureFreshContractorSubmissionsHydrated()
+  if (hasStoredFreshSubmissions()) {
+    return null
+  }
+  return seedDefaultFreshContractorSubmission()
 }
 
 export function resetFreshContractorSubmissions() {

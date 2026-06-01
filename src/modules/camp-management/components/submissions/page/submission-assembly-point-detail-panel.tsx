@@ -2,10 +2,14 @@ import { ChevronRightIcon } from "lucide-react"
 import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
 import { SubmissionBlockIssuesSection } from "@/modules/camp-management/components/submissions/page/submission-block-issues-section"
+import { reviewerFieldRowProps } from "@/modules/camp-management/components/submissions/page/submission-reviewer-field-helpers"
+import { SubmissionReviewerFieldRow } from "@/modules/camp-management/components/submissions/page/submission-reviewer-field-row"
 import { SubmissionSanitationComponentsSection } from "@/modules/camp-management/components/submissions/page/submission-sanitation-components-section"
 import { SubmissionSubmittedImages } from "@/modules/camp-management/components/submissions/page/submission-submitted-images"
 import { getSubmissionAssemblyPointComponents } from "@/modules/camp-management/data/mock-submission-safety-data"
 import { getSubmissionAssemblyPointIssues } from "@/modules/camp-management/data/mock-submission-safety-issues-data"
+import type { UserRole } from "@/types/auth"
+import type { FieldIssueContext } from "@/modules/camp-management/data/submission-review-issues-store"
 import type { CampIssue } from "@/modules/camp-management/types/camp-issues"
 import {
   ACTIVE_STATUS_LABELS,
@@ -14,6 +18,8 @@ import {
 } from "@/modules/camp-management/types/submission-safety"
 import { cn } from "@/lib/utils"
 
+const SAFETY_SECTION_GROUP = "Safety"
+
 export function SubmissionAssemblyPointDetailPanel({
   assemblyPoint,
   isFreshDraft = false,
@@ -21,6 +27,9 @@ export function SubmissionAssemblyPointDetailPanel({
   focusIssues,
   onBack,
   onViewIssue,
+  userRole,
+  onRaiseIssue,
+  onViewFieldIssues,
 }: {
   assemblyPoint: SubmissionAssemblyPointRow
   isFreshDraft?: boolean
@@ -28,8 +37,38 @@ export function SubmissionAssemblyPointDetailPanel({
   focusIssues?: boolean
   onBack: () => void
   onViewIssue?: (issue: CampIssue) => void
+  userRole?: UserRole
+  onRaiseIssue?: (context: FieldIssueContext) => void
+  onViewFieldIssues?: (fieldSection: string, fieldLabel: string, issues: CampIssue[]) => void
 }) {
   const issues = getSubmissionAssemblyPointIssues(submissionNo, assemblyPoint.id)
+  const reviewerHandlers = {
+    userRole,
+    onRaiseIssue,
+    onViewFieldIssues,
+  }
+  const recordName = `Assembly ${assemblyPoint.code}`
+
+  const field = (label: string, value: string, options?: { danger?: boolean; className?: string }) =>
+    !isFreshDraft && userRole ? (
+      <SubmissionReviewerFieldRow
+        key={label}
+        label={label}
+        value={value}
+        danger={options?.danger}
+        className={options?.className}
+        {...reviewerFieldRowProps(issues, SAFETY_SECTION_GROUP, recordName, label, reviewerHandlers)}
+      />
+    ) : (
+      <DetailPill
+        key={label}
+        label={label}
+        value={value}
+        danger={options?.danger}
+        className={options?.className}
+      />
+    )
+
   const components = getSubmissionAssemblyPointComponents(
     submissionNo,
     assemblyPoint.id,
@@ -56,12 +95,10 @@ export function SubmissionAssemblyPointDetailPanel({
       </div>
 
       <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
-        <DetailPill label="Code" value={assemblyPoint.code} />
-        <DetailPill label="Location" value={assemblyPoint.locationLabel} />
-        <DetailPill label="Capacity" value={assemblyPoint.capacity.toString()} />
-        {!isFreshDraft ? (
-          <DetailPill label="Issues" value={assemblyPoint.issueCount.toString()} danger={assemblyPoint.issueCount > 0} />
-        ) : null}
+        {field("Code", assemblyPoint.code)}
+        {field("Location", assemblyPoint.locationLabel)}
+        {field("Capacity", assemblyPoint.capacity.toString())}
+        {!isFreshDraft ? field("Issues", assemblyPoint.issueCount.toString(), { danger: assemblyPoint.issueCount > 0 }) : null}
       </div>
 
       <SubmissionSubmittedImages images={assemblyPoint.images} />
@@ -81,6 +118,10 @@ export function SubmissionAssemblyPointDetailPanel({
             signage: components.signage,
             light: components.light,
           }}
+          sectionGroup={SAFETY_SECTION_GROUP}
+          recordName={recordName}
+          recordIssues={issues}
+          reviewerHandlers={reviewerHandlers}
         />
       ) : null}
 
@@ -119,13 +160,15 @@ function DetailPill({
   label,
   value,
   danger,
+  className,
 }: {
   label: string
   value: string
   danger?: boolean
+  className?: string
 }) {
   return (
-    <div className="rounded-lg border bg-muted/20 px-3 py-2">
+    <div className={cn("rounded-lg border bg-muted/20 px-3 py-2", className)}>
       <p className="text-xs text-muted-foreground">{label}</p>
       <p className={cn("text-sm font-semibold", danger && "text-red-600")}>{value}</p>
     </div>

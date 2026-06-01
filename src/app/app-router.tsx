@@ -15,7 +15,6 @@ import { CampDetailsPage } from "@/modules/camp-management/camp-details-page"
 import { SubmissionDetailsPage } from "@/modules/camp-management/submission-details-page"
 import { UsersPage } from "@/modules/users/users-page"
 import { AuthorityApprovalsPage } from "@/modules/approvals/authority-approvals-page"
-import { VerificationQueuePage } from "@/modules/reviews/verification-queue-page"
 import { ContractorDashboardPage } from "@/modules/contractor/contractor-dashboard-page"
 import { ContractorCampDetailsPage } from "@/modules/contractor/contractor-camp-details-page"
 import {
@@ -37,16 +36,16 @@ export function AppRouter() {
         <Route element={<RoleLayoutOutlet />}>
           <Route index element={<RoleHomeRedirect />} />
 
-          <Route element={<RequireRole roles={["SUPER_ADMIN", "AUTHORITY", "PMC", "PGMC"]} />}>
+          <Route element={<RequireRole roles={["SUPER_ADMIN", "PMC", "PGMC"]} />}>
             <Route path="dashboard" element={<DashboardPage />} />
           </Route>
 
-          <Route element={<RequireRole roles={["AUTHORITY"]} />}>
+          <Route element={<RequireRole roles={["SUPER_ADMIN"]} />}>
             <Route path="approvals" element={<AuthorityApprovalsPage />} />
           </Route>
 
           <Route element={<RequireRole roles={["PMC", "PGMC"]} />}>
-            <Route path="reviews" element={<VerificationQueuePage />} />
+            <Route path="reviews" element={<Navigate to="/camp-management" replace />} />
           </Route>
 
           <Route

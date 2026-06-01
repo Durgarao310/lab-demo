@@ -1,6 +1,4 @@
-import { EyeIcon } from "lucide-react"
 import { Badge } from "@/components/ui/badge"
-import { Button } from "@/components/ui/button"
 import {
   Table,
   TableBody,
@@ -10,6 +8,7 @@ import {
   TableRow,
 } from "@/components/ui/table"
 import { SubmissionImageThumbnails } from "@/modules/camp-management/components/submissions/page/submission-submitted-images"
+import { SubmissionTableRowActions } from "@/modules/camp-management/components/submissions/page/submission-table-row-actions"
 import {
   BATHROOM_TYPE_LABELS,
   FACILITY_STATUS_LABELS,
@@ -20,11 +19,13 @@ import { cn } from "@/lib/utils"
 export function SubmissionBathroomsPanel({
   bathrooms,
   isFreshDraft = false,
+  onEditBathroom,
   onViewBathroom,
   onViewBathroomIssues,
 }: {
   bathrooms: SubmissionBathroomRow[]
   isFreshDraft?: boolean
+  onEditBathroom?: (bathroomId: string) => void
   onViewBathroom?: (bathroomId: string) => void
   onViewBathroomIssues?: (bathroomId: string) => void
 }) {
@@ -64,7 +65,7 @@ export function SubmissionBathroomsPanel({
               <TableHead>Status</TableHead>
               <TableHead>Images</TableHead>
               {!isFreshDraft ? <TableHead>Issues</TableHead> : null}
-              <TableHead className="w-12" />
+              <TableHead className="w-20" />
             </TableRow>
           </TableHeader>
           <TableBody>
@@ -117,17 +118,11 @@ export function SubmissionBathroomsPanel({
                     </TableCell>
                   ) : null}
                   <TableCell>
-                    <Button
-                      type="button"
-                      variant="ghost"
-                      size="icon-sm"
-                      onClick={(event) => {
-                        event.stopPropagation()
-                        onViewBathroom?.(bathroom.id)
-                      }}
-                    >
-                      <EyeIcon />
-                    </Button>
+                    <SubmissionTableRowActions
+                      showEdit={isFreshDraft}
+                      onEdit={onEditBathroom ? () => onEditBathroom(bathroom.id) : undefined}
+                      onView={onViewBathroom ? () => onViewBathroom(bathroom.id) : undefined}
+                    />
                   </TableCell>
                 </TableRow>
               ))

@@ -166,10 +166,22 @@ const SUBMISSION_COUNT_BY_CAMP: Record<string, number> = {
   "camp-6": 6,
 }
 
+export type CampSubmissionsDataOptions = {
+  /** Draft submissions are visible to contractors only. */
+  includeDraftSubmissions?: boolean
+}
+
+/** Pass when loading submissions for contractor-facing views. */
+export const CONTRACTOR_CAMP_SUBMISSIONS_OPTIONS: CampSubmissionsDataOptions = {
+  includeDraftSubmissions: true,
+}
+
 export function getMockCampSubmissionsData(
   campId: string,
   contractorName: string,
+  options: CampSubmissionsDataOptions = {},
 ): CampSubmissionsData {
+  const { includeDraftSubmissions = false } = options
   const baseData =
     campId === "camp-1"
       ? buildCampOneSubmissions(contractorName)
@@ -179,11 +191,12 @@ export function getMockCampSubmissionsData(
           SUBMISSION_COUNT_BY_CAMP[campId] ?? 3,
         )
 
+  const draftSubmissions = includeDraftSubmissions
+    ? getFreshContractorSubmissions(campId)
+    : []
+
   return {
     ...baseData,
-    submissions: [
-      ...getFreshContractorSubmissions(campId),
-      ...baseData.submissions,
-    ],
+    submissions: [...draftSubmissions, ...baseData.submissions],
   }
 }

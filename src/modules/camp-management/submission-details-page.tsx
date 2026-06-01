@@ -10,6 +10,7 @@ import { isFreshDraftSectionEnabled } from "@/modules/camp-management/data/fresh
 import { isFreshSubmission } from "@/modules/camp-management/data/fresh-submission-registry"
 import { useSubmissionDetails } from "@/modules/camp-management/hooks/use-submission-details"
 import type { CampIssue } from "@/modules/camp-management/types/camp-issues"
+import { useAuth } from "@/hooks/use-auth"
 import { useCampRoutes } from "@/providers/camp-routes-provider"
 import { useSetBreadcrumbTrail } from "@/providers/breadcrumb-provider"
 import { AlertCircleIcon, SearchIcon } from "lucide-react"
@@ -26,6 +27,27 @@ import {
 import { Skeleton } from "@/components/ui/skeleton"
 
 const CAMP_DETAILS_SECTION_ID = "camp-details-camp"
+const BOARDS_SECTION_ID = "boards"
+const UTILITIES_SECTION_ID = "utilities"
+const LEGACY_UTILITY_SECTION_IDS = new Set([
+  "utilities-ro-plant",
+  "utilities-stp",
+  "utilities-owc",
+  "utilities-generator",
+])
+const MEDICAL_SECTION_ID = "medical"
+const LEGACY_MEDICAL_SECTION_IDS = new Set([
+  "medical-room",
+  "medical-doctor",
+  "medical-nurse",
+  "medical-first-aider",
+  "medical-ambulance",
+])
+const OTHER_FACILITIES_SECTION_ID = "other-facilities"
+const LEGACY_OTHER_FACILITIES_SECTION_IDS = new Set([
+  "other-creche",
+  "other-pest-control",
+])
 
 export function SubmissionDetailsPage() {
   const { campId, submissionId, section: sectionSlug } = useParams<{
@@ -38,7 +60,12 @@ export function SubmissionDetailsPage() {
     campDetailsPath,
     submissionDetailsSectionPath,
   } = useCampRoutes()
-  const state = useSubmissionDetails(campId, submissionId)
+  const { user } = useAuth()
+  const isContractor = user?.role === "CONTRACTOR"
+  const isReviewerMode = user?.role === "PMC" || user?.role === "PGMC"
+  const state = useSubmissionDetails(campId, submissionId, {
+    includeDraftSubmissions: isContractor,
+  })
   const location = useLocation()
   const createState = location.state as
     | {
@@ -83,6 +110,36 @@ export function SubmissionDetailsPage() {
 
   const activeSectionId = submissionSectionSlugToId(sectionSlug)!
 
+  if (LEGACY_UTILITY_SECTION_IDS.has(activeSectionId)) {
+    return (
+      <Navigate
+        to={submissionDetailsSectionPath(campId, submissionId, "utilities")}
+        replace
+        state={location.state}
+      />
+    )
+  }
+
+  if (LEGACY_MEDICAL_SECTION_IDS.has(activeSectionId)) {
+    return (
+      <Navigate
+        to={submissionDetailsSectionPath(campId, submissionId, "medical")}
+        replace
+        state={location.state}
+      />
+    )
+  }
+
+  if (LEGACY_OTHER_FACILITIES_SECTION_IDS.has(activeSectionId)) {
+    return (
+      <Navigate
+        to={submissionDetailsSectionPath(campId, submissionId, "other-facilities")}
+        replace
+        state={location.state}
+      />
+    )
+  }
+
   switch (state.status) {
     case "idle":
     case "loading":
@@ -113,6 +170,10 @@ export function SubmissionDetailsPage() {
       if (
         isFreshDraft &&
         activeSectionId !== CAMP_DETAILS_SECTION_ID &&
+        activeSectionId !== BOARDS_SECTION_ID &&
+        activeSectionId !== UTILITIES_SECTION_ID &&
+        activeSectionId !== MEDICAL_SECTION_ID &&
+        activeSectionId !== OTHER_FACILITIES_SECTION_ID &&
         !isFreshDraftSectionEnabled(activeSectionId)
       ) {
         return (
@@ -131,7 +192,7 @@ export function SubmissionDetailsPage() {
       return (
         <>
           <div className="min-w-0 space-y-4">
-            {createState?.fromCreate || isFreshDraft ? (
+            {createState?.fromCreate || (isFreshDraft && !isReviewerMode) ? (
               <SubmissionWizardBanner
                 submissionNo={
                   createState?.submissionNo ?? state.data.submission.submissionNo
@@ -146,6 +207,8 @@ export function SubmissionDetailsPage() {
               submissionId={submissionId}
               activeSectionSlug={sectionSlug}
               activeSectionId={activeSectionId}
+              isReviewerMode={isReviewerMode}
+              userRole={user?.role}
               onViewIssue={(issue) => {
                 setSelectedIssue(issue)
                 setIssueDialogOpen(true)

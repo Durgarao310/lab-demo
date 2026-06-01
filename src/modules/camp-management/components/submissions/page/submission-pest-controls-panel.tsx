@@ -1,6 +1,4 @@
-import { EyeIcon } from "lucide-react"
 import { Badge } from "@/components/ui/badge"
-import { Button } from "@/components/ui/button"
 import {
   Table,
   TableBody,
@@ -10,6 +8,7 @@ import {
   TableRow,
 } from "@/components/ui/table"
 import { SubmissionImageThumbnails } from "@/modules/camp-management/components/submissions/page/submission-submitted-images"
+import { SubmissionTableRowActions } from "@/modules/camp-management/components/submissions/page/submission-table-row-actions"
 import {
   PEST_CONTROL_STATUS_LABELS,
   PEST_CONTROL_TYPE_LABELS,
@@ -20,11 +19,13 @@ import { cn } from "@/lib/utils"
 export function SubmissionPestControlsPanel({
   isFreshDraft = false,
   pestControls,
+  onEditPestControl,
   onViewPestControl,
   onViewPestControlIssues,
 }: {
   isFreshDraft?: boolean
   pestControls: SubmissionPestControlRow[]
+  onEditPestControl?: (id: string) => void
   onViewPestControl?: (pestControlId: string) => void
   onViewPestControlIssues?: (pestControlId: string) => void
 }) {
@@ -79,7 +80,7 @@ export function SubmissionPestControlsPanel({
               <TableHead>Status</TableHead>
               <TableHead>Images</TableHead>
               {isFreshDraft ? null : <TableHead>Issues</TableHead>}
-              <TableHead className="w-12" />
+              <TableHead className="w-20" />
             </TableRow>
           </TableHeader>
           <TableBody>
@@ -134,17 +135,11 @@ export function SubmissionPestControlsPanel({
                     </TableCell>
                   )}
                   <TableCell>
-                    <Button
-                      type="button"
-                      variant="ghost"
-                      size="icon-sm"
-                      onClick={(event) => {
-                        event.stopPropagation()
-                        onViewPestControl?.(item.id)
-                      }}
-                    >
-                      <EyeIcon />
-                    </Button>
+                    <SubmissionTableRowActions
+                      showEdit={isFreshDraft}
+                      onEdit={onEditPestControl ? () => onEditPestControl(item.id) : undefined}
+                      onView={onViewPestControl ? () => onViewPestControl(item.id) : undefined}
+                    />
                   </TableCell>
                 </TableRow>
               ))

@@ -1,6 +1,4 @@
 import {
-  AlertTriangleIcon,
-  CheckCircle2Icon,
   Clock3Icon,
   FileTextIcon,
   type LucideIcon,
@@ -11,14 +9,14 @@ import type { CampDetailsSummary } from "@/modules/camp-management/types/camp-de
 
 export type CampDetailsSummaryCardsProps = {
   summary: CampDetailsSummary
-  onNavigate?: (section: "submissions" | "issues" | "reviews") => void
+  onNavigate?: (section: "submissions" | "reviews") => void
 }
 
 const SUMMARY_ITEMS: Array<{
   id: keyof CampDetailsSummary
   label: string
   linkLabel: string
-  section: "submissions" | "issues" | "reviews"
+  section: "submissions" | "reviews"
   icon: LucideIcon
   iconClassName: string
   valueClassName: string
@@ -31,24 +29,6 @@ const SUMMARY_ITEMS: Array<{
     icon: FileTextIcon,
     iconClassName: "bg-blue-500/10 text-blue-600 dark:text-blue-400",
     valueClassName: "text-blue-600 dark:text-blue-400",
-  },
-  {
-    id: "openIssues",
-    label: "Open Issues",
-    linkLabel: "View all issues",
-    section: "issues",
-    icon: AlertTriangleIcon,
-    iconClassName: "bg-orange-500/10 text-orange-600 dark:text-orange-400",
-    valueClassName: "text-orange-600 dark:text-orange-400",
-  },
-  {
-    id: "resolvedIssues",
-    label: "Resolved Issues",
-    linkLabel: "View resolved issues",
-    section: "issues",
-    icon: CheckCircle2Icon,
-    iconClassName: "bg-emerald-500/10 text-emerald-600 dark:text-emerald-400",
-    valueClassName: "text-emerald-600 dark:text-emerald-400",
   },
   {
     id: "pendingReviews",
@@ -70,7 +50,7 @@ export function CampDetailsSummaryCards({
   onNavigate,
 }: CampDetailsSummaryCardsProps) {
   return (
-    <section className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4">
+    <section className="grid grid-cols-1 gap-4 sm:grid-cols-2">
       {SUMMARY_ITEMS.map((item) => {
         const Icon = item.icon
 

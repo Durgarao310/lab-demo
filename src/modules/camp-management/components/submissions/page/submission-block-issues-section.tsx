@@ -1,7 +1,8 @@
-import { EyeIcon } from "lucide-react"
+import { AlertTriangleIcon, EyeIcon } from "lucide-react"
 import { useEffect, useRef } from "react"
 import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
+import { TableEmptyState } from "@/components/ui/table-empty-state"
 import {
   Table,
   TableBody,
@@ -14,7 +15,7 @@ import type { CampIssue } from "@/modules/camp-management/types/camp-issues"
 import {
   formatIssuePriority,
   formatIssueStatus,
-  getIssuePriorityClassName,
+  getIssuePriorityBadgeClassName,
   getIssueStatusBadgeClassName,
 } from "@/modules/camp-management/utils/format-issue-status"
 import { formatDisplayDateTime } from "@/platform/shared/utils/format-date"
@@ -50,9 +51,11 @@ export function SubmissionBlockIssuesSection({
       </div>
 
       {issues.length === 0 ? (
-        <div className="rounded-lg border border-dashed bg-muted/20 px-4 py-8 text-center text-sm text-muted-foreground">
-          No issues reported for this block.
-        </div>
+        <TableEmptyState
+          icon={AlertTriangleIcon}
+          title="No Issues Found"
+          description="No issues reported for this block."
+        />
       ) : (
         <div className="overflow-hidden rounded-lg border">
           <Table>
@@ -89,14 +92,12 @@ export function SubmissionBlockIssuesSection({
                     </Badge>
                   </TableCell>
                   <TableCell>
-                    <span
-                      className={cn(
-                        "text-sm font-medium capitalize",
-                        getIssuePriorityClassName(issue.priority),
-                      )}
+                    <Badge
+                      variant="outline"
+                      className={cn(getIssuePriorityBadgeClassName(issue.priority))}
                     >
                       {formatIssuePriority(issue.priority)}
-                    </span>
+                    </Badge>
                   </TableCell>
                   <TableCell>
                     {onViewIssue ? (

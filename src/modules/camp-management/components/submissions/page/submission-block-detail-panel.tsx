@@ -2,8 +2,12 @@ import { ChevronRightIcon } from "lucide-react"
 import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
 import { SubmissionBlockIssuesSection } from "@/modules/camp-management/components/submissions/page/submission-block-issues-section"
+import { reviewerFieldRowProps } from "@/modules/camp-management/components/submissions/page/submission-reviewer-field-helpers"
+import { SubmissionReviewerFieldRow } from "@/modules/camp-management/components/submissions/page/submission-reviewer-field-row"
 import { SubmissionSubmittedImages } from "@/modules/camp-management/components/submissions/page/submission-submitted-images"
 import { getSubmissionBlockIssues } from "@/modules/camp-management/data/mock-submission-block-issues-data"
+import type { UserRole } from "@/types/auth"
+import type { FieldIssueContext } from "@/modules/camp-management/data/submission-review-issues-store"
 import type { CampIssue } from "@/modules/camp-management/types/camp-issues"
 import type { SubmissionBlockRow } from "@/modules/camp-management/types/submission-blocks"
 import { cn } from "@/lib/utils"
@@ -14,6 +18,8 @@ const BLOCK_STATUS_LABELS: Record<SubmissionBlockRow["status"], string> = {
   under_construction: "Under Construction",
 }
 
+const BLOCK_SECTION_GROUP = "Accommodation"
+
 export function SubmissionBlockDetailPanel({
   block,
   submissionNo,
@@ -22,6 +28,9 @@ export function SubmissionBlockDetailPanel({
   onViewIssue,
   onViewRooms,
   showIssues = true,
+  userRole,
+  onRaiseIssue,
+  onViewFieldIssues,
 }: {
   block: SubmissionBlockRow
   submissionNo: string
@@ -30,8 +39,36 @@ export function SubmissionBlockDetailPanel({
   onViewIssue?: (issue: CampIssue) => void
   onViewRooms?: (blockId: string) => void
   showIssues?: boolean
+  userRole?: UserRole
+  onRaiseIssue?: (context: FieldIssueContext) => void
+  onViewFieldIssues?: (fieldSection: string, fieldLabel: string, issues: CampIssue[]) => void
 }) {
-  const issues = getSubmissionBlockIssues(submissionNo, block.id)
+  const issues = getSubmissionBlockIssues(submissionNo, block.id, block.name)
+  const reviewerHandlers = {
+    userRole,
+    onRaiseIssue,
+    onViewFieldIssues,
+  }
+
+  const field = (label: string, value: string, options?: { danger?: boolean; className?: string }) =>
+    showIssues && userRole ? (
+      <SubmissionReviewerFieldRow
+        key={label}
+        label={label}
+        value={value}
+        danger={options?.danger}
+        className={options?.className}
+        {...reviewerFieldRowProps(issues, BLOCK_SECTION_GROUP, block.name, label, reviewerHandlers)}
+      />
+    ) : (
+      <DetailPill
+        key={label}
+        label={label}
+        value={value}
+        danger={options?.danger}
+        className={options?.className}
+      />
+    )
 
   return (
     <div className="space-y-4">
@@ -58,19 +95,17 @@ export function SubmissionBlockDetailPanel({
       </div>
 
       <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
-        <DetailPill label="Code" value={block.code} />
-        <DetailPill label="Rooms" value={block.roomCount.toString()} />
-        <DetailPill label="Capacity" value={block.capacity.toString()} />
-        <DetailPill label="Occupancy" value={block.occupancy.toString()} />
-        <DetailPill label="Occupancy %" value={`${block.occupancyPercent}%`} />
-        {showIssues ? (
-          <DetailPill
-            label="Issues"
-            value={block.issueCount.toString()}
-            danger={block.issueCount > 0}
-          />
-        ) : null}
-        <DetailPill label="Area" value={block.areaLabel} className="col-span-2" />
+        {field("Code", block.code)}
+        {field("Rooms", block.roomCount.toString())}
+        {field("Capacity", block.capacity.toString())}
+        {field("Occupancy", block.occupancy.toString())}
+        {field("Occupancy %", `${block.occupancyPercent}%`)}
+        {showIssues
+          ? field("Issues", block.issueCount.toString(), {
+              danger: block.issueCount > 0,
+            })
+          : null}
+        {field("Area", block.areaLabel, { className: "col-span-2" })}
       </div>
 
       <SubmissionSubmittedImages images={block.images} />

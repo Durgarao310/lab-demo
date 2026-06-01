@@ -8,7 +8,6 @@ import { SubmissionCampDetailsPanel } from "@/modules/camp-management/components
 import { SubmissionCctvCameraDetailPanel } from "@/modules/camp-management/components/submissions/page/submission-cctv-camera-detail-panel"
 import { SubmissionCctvCamerasPanel } from "@/modules/camp-management/components/submissions/page/submission-cctv-cameras-panel"
 import { SubmissionCrecheDetailPanel } from "@/modules/camp-management/components/submissions/page/submission-creche-detail-panel"
-import { SubmissionCrechesPanel } from "@/modules/camp-management/components/submissions/page/submission-creches-panel"
 import { SubmissionMusterRollDetailPanel } from "@/modules/camp-management/components/submissions/page/submission-muster-roll-detail-panel"
 import { SubmissionMusterRollsPanel } from "@/modules/camp-management/components/submissions/page/submission-muster-rolls-panel"
 import { SubmissionPestControlDetailPanel } from "@/modules/camp-management/components/submissions/page/submission-pest-control-detail-panel"
@@ -19,25 +18,20 @@ import { SubmissionWasteDetailPanel } from "@/modules/camp-management/components
 import { SubmissionWastePanel } from "@/modules/camp-management/components/submissions/page/submission-waste-panel"
 import { SubmissionAmbulanceDetailPanel } from "@/modules/camp-management/components/submissions/page/submission-ambulance-detail-panel"
 import { SubmissionAmbulanceFormDialog } from "@/modules/camp-management/components/submissions/page/submission-ambulance-form-dialog"
-import { SubmissionAmbulancesPanel } from "@/modules/camp-management/components/submissions/page/submission-ambulances-panel"
 import { SubmissionBoardDetailPanel } from "@/modules/camp-management/components/submissions/page/submission-board-detail-panel"
 import { SubmissionBoardFormDialog } from "@/modules/camp-management/components/submissions/page/submission-board-form-dialog"
 import { SubmissionBoardsPanel } from "@/modules/camp-management/components/submissions/page/submission-boards-panel"
 import { SubmissionCctvCameraFormDialog } from "@/modules/camp-management/components/submissions/page/submission-cctv-camera-form-dialog"
 import { SubmissionDoctorDetailPanel } from "@/modules/camp-management/components/submissions/page/submission-doctor-detail-panel"
 import { SubmissionDoctorFormDialog } from "@/modules/camp-management/components/submissions/page/submission-doctor-form-dialog"
-import { SubmissionDoctorsPanel } from "@/modules/camp-management/components/submissions/page/submission-doctors-panel"
 import { SubmissionCrecheFormDialog } from "@/modules/camp-management/components/submissions/page/submission-creche-form-dialog"
 import { SubmissionFirstAiderDetailPanel } from "@/modules/camp-management/components/submissions/page/submission-first-aider-detail-panel"
 import { SubmissionFirstAiderFormDialog } from "@/modules/camp-management/components/submissions/page/submission-first-aider-form-dialog"
-import { SubmissionFirstAidersPanel } from "@/modules/camp-management/components/submissions/page/submission-first-aiders-panel"
 import { SubmissionMedicalRoomDetailPanel } from "@/modules/camp-management/components/submissions/page/submission-medical-room-detail-panel"
 import { SubmissionMedicalRoomFormDialog } from "@/modules/camp-management/components/submissions/page/submission-medical-room-form-dialog"
-import { SubmissionMedicalRoomsPanel } from "@/modules/camp-management/components/submissions/page/submission-medical-rooms-panel"
 import { SubmissionMusterRollFormDialog } from "@/modules/camp-management/components/submissions/page/submission-muster-roll-form-dialog"
 import { SubmissionNurseDetailPanel } from "@/modules/camp-management/components/submissions/page/submission-nurse-detail-panel"
 import { SubmissionNurseFormDialog } from "@/modules/camp-management/components/submissions/page/submission-nurse-form-dialog"
-import { SubmissionNursesPanel } from "@/modules/camp-management/components/submissions/page/submission-nurses-panel"
 import { SubmissionPestControlFormDialog } from "@/modules/camp-management/components/submissions/page/submission-pest-control-form-dialog"
 import { SubmissionAlertSystemDetailPanel } from "@/modules/camp-management/components/submissions/page/submission-alert-system-detail-panel"
 import { SubmissionAlertSystemFormDialog } from "@/modules/camp-management/components/submissions/page/submission-alert-system-form-dialog"
@@ -73,16 +67,12 @@ import { SubmissionRoomDetailPanel } from "@/modules/camp-management/components/
 import { SubmissionRoomsPanel } from "@/modules/camp-management/components/submissions/page/submission-rooms-panel"
 import { SubmissionGeneratorRoomDetailPanel } from "@/modules/camp-management/components/submissions/page/submission-generator-room-detail-panel"
 import { SubmissionGeneratorRoomFormDialog } from "@/modules/camp-management/components/submissions/page/submission-generator-room-form-dialog"
-import { SubmissionGeneratorRoomsPanel } from "@/modules/camp-management/components/submissions/page/submission-generator-rooms-panel"
 import { SubmissionOWCDetailPanel } from "@/modules/camp-management/components/submissions/page/submission-owc-detail-panel"
 import { SubmissionOWCFormDialog } from "@/modules/camp-management/components/submissions/page/submission-owc-form-dialog"
-import { SubmissionOWCsPanel } from "@/modules/camp-management/components/submissions/page/submission-owcs-panel"
 import { SubmissionROPlantDetailPanel } from "@/modules/camp-management/components/submissions/page/submission-ro-plant-detail-panel"
 import { SubmissionROPlantFormDialog } from "@/modules/camp-management/components/submissions/page/submission-ro-plant-form-dialog"
-import { SubmissionROPlantsPanel } from "@/modules/camp-management/components/submissions/page/submission-ro-plants-panel"
 import { SubmissionSTPDetailPanel } from "@/modules/camp-management/components/submissions/page/submission-stp-detail-panel"
 import { SubmissionSTPFormDialog } from "@/modules/camp-management/components/submissions/page/submission-stp-form-dialog"
-import { SubmissionSTPsPanel } from "@/modules/camp-management/components/submissions/page/submission-stps-panel"
 import { SubmissionSectionNav } from "@/modules/camp-management/components/submissions/page/submission-section-nav"
 import { SubmissionSecurityRoomFormDialog } from "@/modules/camp-management/components/submissions/page/submission-security-room-form-dialog"
 import { SubmissionToiletDetailPanel } from "@/modules/camp-management/components/submissions/page/submission-toilet-detail-panel"
@@ -124,15 +114,31 @@ import {
   createFreshWasteRecord,
   getFreshSubmissionCreateLabel,
   isFreshDraftSectionEnabled,
+  updateFreshSubmissionSectionRecord,
 } from "@/modules/camp-management/data/fresh-submission-data-store"
 import { isFreshSubmission } from "@/modules/camp-management/data/fresh-submission-registry"
+import {
+  addReviewIssue,
+  type FieldIssueContext,
+} from "@/modules/camp-management/data/submission-review-issues-store"
+import { SubmissionFieldIssuesDialog } from "@/modules/camp-management/components/submissions/page/submission-field-issues-dialog"
+import {
+  SubmissionRaiseIssueFormDialog,
+  type SubmissionRaiseIssueFormValues,
+} from "@/modules/camp-management/components/submissions/page/submission-raise-issue-form-dialog"
+import {
+  canRaiseFieldIssues,
+  canViewFieldIssues,
+  userRoleToIssueRaisedBy,
+} from "@/modules/camp-management/components/submissions/page/submission-reviewer-field-helpers"
 import type { CampIssue } from "@/modules/camp-management/types/camp-issues"
+import type { UserRole } from "@/types/auth"
 import type { SubmissionDetailsPageViewModel } from "@/modules/camp-management/types/submission-details-page"
 
 const BLOCKS_SECTION_ID = "accommodation-blocks"
 const ROOMS_SECTION_ID = "accommodation-rooms"
 const CAMP_DETAILS_SECTION_ID = "camp-details-camp"
-const BOARDS_SECTION_ID = "boards-boards"
+const BOARDS_SECTION_ID = "boards"
 const TOILETS_SECTION_ID = "sanitation-toilets"
 const BATHROOMS_SECTION_ID = "sanitation-bathrooms"
 const WASHING_SECTION_ID = "sanitation-washing"
@@ -142,10 +148,12 @@ const FIRE_POINTS_SECTION_ID = "safety-fire-points"
 const ASSEMBLY_POINTS_SECTION_ID = "safety-assembly-points"
 const ALERT_SYSTEM_SECTION_ID = "safety-alert-system"
 const FENCING_SECTION_ID = "safety-fencing"
+const UTILITIES_SECTION_ID = "utilities"
 const RO_PLANT_SECTION_ID = "utilities-ro-plant"
 const STP_SECTION_ID = "utilities-stp"
 const OWC_SECTION_ID = "utilities-owc"
 const GENERATOR_SECTION_ID = "utilities-generator"
+const MEDICAL_SECTION_ID = "medical"
 const MEDICAL_ROOM_SECTION_ID = "medical-room"
 const MEDICAL_DOCTOR_SECTION_ID = "medical-doctor"
 const MEDICAL_NURSE_SECTION_ID = "medical-nurse"
@@ -153,10 +161,17 @@ const MEDICAL_FIRST_AIDER_SECTION_ID = "medical-first-aider"
 const MEDICAL_AMBULANCE_SECTION_ID = "medical-ambulance"
 const CCTV_SECTION_ID = "security-cctv"
 const SECURITY_ROOM_SECTION_ID = "security-room"
+const OTHER_FACILITIES_SECTION_ID = "other-facilities"
 const CRECHE_SECTION_ID = "other-creche"
 const PEST_CONTROL_SECTION_ID = "other-pest-control"
 const WASTE_SECTION_ID = "waste-waste"
 const MUSTER_ROLL_SECTION_ID = "muster-roll-records"
+const SINGLE_ITEM_UTILITY_SECTION_IDS = new Set([
+  RO_PLANT_SECTION_ID,
+  STP_SECTION_ID,
+  OWC_SECTION_ID,
+  GENERATOR_SECTION_ID,
+])
 
 function formatSubmissionLabel(submissionNo: string) {
   const numeric = submissionNo.replace(/^SUB-0*/i, "")
@@ -179,12 +194,42 @@ function formatAreaLabel(area: SubmissionBlockSchemaValues["area"]) {
   return ""
 }
 
+function parseAreaLabel(areaLabel: string): SubmissionBlockSchemaValues["area"] {
+  const parts = areaLabel.trim().split(/\s+/)
+  if (parts.length >= 4 && parts[1].toLowerCase() === "x") {
+    return {
+      length: Number(parts[0]) || undefined,
+      width: Number(parts[2]) || undefined,
+      unit: (parts[3] as SubmissionBlockSchemaValues["area"]["unit"]) || "sqft",
+    }
+  }
+
+  if (parts.length >= 2) {
+    return {
+      totalAreaSqFt: Number(parts[0]) || undefined,
+      unit: (parts[1] as SubmissionBlockSchemaValues["area"]["unit"]) || "sqft",
+    }
+  }
+
+  return { unit: "sqft" }
+}
+
+function parseLocationLabel(locationLabel: string) {
+  const [latitudeRaw, longitudeRaw] = locationLabel.split(",")
+  return {
+    latitude: Number(latitudeRaw?.trim()) || 0,
+    longitude: Number(longitudeRaw?.trim()) || 0,
+  }
+}
+
 export function SubmissionDetailsContent({
   data: initialData,
   campId,
   submissionId,
   activeSectionSlug,
   activeSectionId,
+  isReviewerMode = false,
+  userRole,
   onViewIssue,
 }: {
   data: SubmissionDetailsPageViewModel
@@ -192,13 +237,23 @@ export function SubmissionDetailsContent({
   submissionId: string
   activeSectionSlug: string
   activeSectionId: string
+  isReviewerMode?: boolean
+  userRole?: UserRole
   onViewIssue?: (issue: CampIssue) => void
 }) {
   const location = useLocation()
   const navigate = useNavigate()
   const { submissionDetailsSectionPath } = useCampRoutes()
   const [freshRevision, setFreshRevision] = useState(0)
+  const [issueRevision, setIssueRevision] = useState(0)
+  const [raiseIssueOpen, setRaiseIssueOpen] = useState(false)
+  const [raiseIssueContext, setRaiseIssueContext] = useState<FieldIssueContext | null>(null)
+  const [fieldIssuesOpen, setFieldIssuesOpen] = useState(false)
+  const [fieldIssuesSection, setFieldIssuesSection] = useState("")
+  const [fieldIssuesLabel, setFieldIssuesLabel] = useState("")
+  const [fieldIssuesList, setFieldIssuesList] = useState<CampIssue[]>([])
   const isFresh = isFreshSubmission(initialData.submission.submissionNo)
+  const showIssues = !isFresh || isReviewerMode
   const data = useMemo(() => {
     if (!isFresh) {
       return initialData
@@ -211,10 +266,19 @@ export function SubmissionDetailsContent({
       submission: initialData.submission,
     })
   }, [campId, freshRevision, initialData, isFresh])
+  const isSingleItemUtilitySection =
+    SINGLE_ITEM_UTILITY_SECTION_IDS.has(activeSectionId)
+  const singleItemUtilityHasRecord =
+    (activeSectionId === RO_PLANT_SECTION_ID && data.roPlants.length > 0) ||
+    (activeSectionId === STP_SECTION_ID && data.stps.length > 0) ||
+    (activeSectionId === OWC_SECTION_ID && data.owcs.length > 0) ||
+    (activeSectionId === GENERATOR_SECTION_ID && data.generatorRooms.length > 0)
   const canCreateSection =
+    !isReviewerMode &&
     isFresh &&
     canCreateFreshSubmissionSection(activeSectionId) &&
-    (activeSectionId !== ROOMS_SECTION_ID || data.blocks.length > 0)
+    (activeSectionId !== ROOMS_SECTION_ID || data.blocks.length > 0) &&
+    (!isSingleItemUtilitySection || !singleItemUtilityHasRecord)
   const createSectionLabel = getFreshSubmissionCreateLabel(activeSectionId)
   const [alertSystemDialogOpen, setAlertSystemDialogOpen] = useState(false)
   const [assemblyPointDialogOpen, setAssemblyPointDialogOpen] = useState(false)
@@ -243,6 +307,103 @@ export function SubmissionDetailsContent({
   const [stpDialogOpen, setStpDialogOpen] = useState(false)
   const [toiletDialogOpen, setToiletDialogOpen] = useState(false)
   const [washingDialogOpen, setWashingDialogOpen] = useState(false)
+  const [editingROPlant, setEditingROPlant] =
+    useState<SubmissionDetailsPageViewModel["roPlants"][number] | null>(null)
+  const [editingSTP, setEditingSTP] =
+    useState<SubmissionDetailsPageViewModel["stps"][number] | null>(null)
+  const [editingOWC, setEditingOWC] =
+    useState<SubmissionDetailsPageViewModel["owcs"][number] | null>(null)
+  const [editingGeneratorRoom, setEditingGeneratorRoom] =
+    useState<SubmissionDetailsPageViewModel["generatorRooms"][number] | null>(null)
+  const [editingMedicalRoom, setEditingMedicalRoom] =
+    useState<SubmissionDetailsPageViewModel["medicalRooms"][number] | null>(null)
+  const [editingDoctor, setEditingDoctor] =
+    useState<SubmissionDetailsPageViewModel["doctors"][number] | null>(null)
+  const [editingNurse, setEditingNurse] =
+    useState<SubmissionDetailsPageViewModel["nurses"][number] | null>(null)
+  const [editingFirstAider, setEditingFirstAider] =
+    useState<SubmissionDetailsPageViewModel["firstAiders"][number] | null>(null)
+  const [editingAmbulance, setEditingAmbulance] =
+    useState<SubmissionDetailsPageViewModel["ambulances"][number] | null>(null)
+  const [editingCreche, setEditingCreche] =
+    useState<SubmissionDetailsPageViewModel["creches"][number] | null>(null)
+  const [editingPestControl, setEditingPestControl] =
+    useState<SubmissionDetailsPageViewModel["pestControls"][number] | null>(null)
+  const [editingBlock, setEditingBlock] =
+    useState<SubmissionDetailsPageViewModel["blocks"][number] | null>(null)
+  const [editingBoard, setEditingBoard] =
+    useState<SubmissionDetailsPageViewModel["boards"][number] | null>(null)
+  const [editingRoom, setEditingRoom] =
+    useState<SubmissionDetailsPageViewModel["rooms"][number] | null>(null)
+  const [editingToilet, setEditingToilet] =
+    useState<SubmissionDetailsPageViewModel["toilets"][number] | null>(null)
+  const [editingBathroom, setEditingBathroom] =
+    useState<SubmissionDetailsPageViewModel["bathrooms"][number] | null>(null)
+  const [editingWashingArea, setEditingWashingArea] =
+    useState<SubmissionDetailsPageViewModel["washingAreas"][number] | null>(null)
+  const [editingCookingArea, setEditingCookingArea] =
+    useState<SubmissionDetailsPageViewModel["cookingAreas"][number] | null>(null)
+  const [editingDiningArea, setEditingDiningArea] =
+    useState<SubmissionDetailsPageViewModel["diningAreas"][number] | null>(null)
+  const [editingFirePoint, setEditingFirePoint] =
+    useState<SubmissionDetailsPageViewModel["firePoints"][number] | null>(null)
+  const [editingAssemblyPoint, setEditingAssemblyPoint] =
+    useState<SubmissionDetailsPageViewModel["assemblyPoints"][number] | null>(null)
+  const [editingAlertSystem, setEditingAlertSystem] =
+    useState<SubmissionDetailsPageViewModel["alertSystems"][number] | null>(null)
+  const [editingFencing, setEditingFencing] =
+    useState<SubmissionDetailsPageViewModel["fencings"][number] | null>(null)
+
+  const submissionNo = data.submission.submissionNo
+  const submissionVersion = data.submission.version
+
+  const openRaiseIssue = (context: FieldIssueContext) => {
+    setRaiseIssueContext(context)
+    setRaiseIssueOpen(true)
+  }
+
+  const openFieldIssues = (
+    fieldSection: string,
+    fieldLabel: string,
+    issues: CampIssue[],
+  ) => {
+    if (issues.length === 1 && onViewIssue) {
+      onViewIssue(issues[0])
+      return
+    }
+
+    setFieldIssuesSection(fieldSection)
+    setFieldIssuesLabel(fieldLabel)
+    setFieldIssuesList(issues)
+    setFieldIssuesOpen(true)
+  }
+
+  const reviewerFieldHandlers = {
+    userRole,
+    onRaiseIssue: canRaiseFieldIssues(userRole) ? openRaiseIssue : undefined,
+    onViewFieldIssues: canViewFieldIssues(userRole) ? openFieldIssues : undefined,
+  }
+
+  const handleSubmitRaiseIssue = (values: SubmissionRaiseIssueFormValues) => {
+    const raisedBy = userRoleToIssueRaisedBy(userRole)
+    if (!raiseIssueContext || !raisedBy) {
+      return
+    }
+
+    addReviewIssue({
+      submissionNo,
+      submissionVersion,
+      fieldSection: raiseIssueContext.fieldSection,
+      description: values.remark
+        ? `${values.description}\n\nRemark: ${values.remark}`
+        : values.description,
+      priority: values.priority,
+      raisedBy,
+    })
+    setRaiseIssueOpen(false)
+    setRaiseIssueContext(null)
+    setIssueRevision((revision) => revision + 1)
+  }
 
   const handleCreateSectionRecord = () => {
     if (activeSectionId === BLOCKS_SECTION_ID) {
@@ -407,24 +568,8 @@ export function SubmissionDetailsContent({
   const [selectedFencingId, setSelectedFencingId] = useState<string | null>(
     null,
   )
-  const [selectedROPlantId, setSelectedROPlantId] = useState<string | null>(
-    null,
-  )
-  const [selectedSTPId, setSelectedSTPId] = useState<string | null>(null)
-  const [selectedOWCId, setSelectedOWCId] = useState<string | null>(null)
-  const [selectedGeneratorRoomId, setSelectedGeneratorRoomId] = useState<
-    string | null
-  >(null)
   const [selectedBoardId, setSelectedBoardId] = useState<string | null>(null)
-  const [selectedMedicalRoomId, setSelectedMedicalRoomId] = useState<
-    string | null
-  >(null)
-  const [selectedDoctorId, setSelectedDoctorId] = useState<string | null>(null)
-  const [selectedNurseId, setSelectedNurseId] = useState<string | null>(null)
-  const [selectedFirstAiderId, setSelectedFirstAiderId] = useState<
-    string | null
-  >(null)
-  const [selectedAmbulanceId, setSelectedAmbulanceId] = useState<string | null>(
+  const [selectedPestControlId, setSelectedPestControlId] = useState<string | null>(
     null,
   )
   const [selectedCctvCameraId, setSelectedCctvCameraId] = useState<string | null>(
@@ -433,18 +578,12 @@ export function SubmissionDetailsContent({
   const [selectedSecurityRoomId, setSelectedSecurityRoomId] = useState<
     string | null
   >(null)
-  const [selectedCrecheId, setSelectedCrecheId] = useState<string | null>(null)
-  const [selectedPestControlId, setSelectedPestControlId] = useState<
-    string | null
-  >(null)
   const [selectedWasteId, setSelectedWasteId] = useState<string | null>(null)
   const [selectedMusterRollId, setSelectedMusterRollId] = useState<string | null>(
     null,
   )
   const [roomsBlockId, setRoomsBlockId] = useState(data.blocks[0]?.id ?? "blk-a")
   const [focusIssues, setFocusIssues] = useState(false)
-
-  const submissionNo = data.submission.submissionNo
 
   useEffect(() => {
     setSelectedBlockId(null)
@@ -458,20 +597,10 @@ export function SubmissionDetailsContent({
     setSelectedAssemblyPointId(null)
     setSelectedAlertSystemId(null)
     setSelectedFencingId(null)
-    setSelectedROPlantId(null)
-    setSelectedSTPId(null)
-    setSelectedOWCId(null)
-    setSelectedGeneratorRoomId(null)
     setSelectedBoardId(null)
-    setSelectedMedicalRoomId(null)
-    setSelectedDoctorId(null)
-    setSelectedNurseId(null)
-    setSelectedFirstAiderId(null)
-    setSelectedAmbulanceId(null)
+    setSelectedPestControlId(null)
     setSelectedCctvCameraId(null)
     setSelectedSecurityRoomId(null)
-    setSelectedCrecheId(null)
-    setSelectedPestControlId(null)
     setSelectedWasteId(null)
     setSelectedMusterRollId(null)
     setFocusIssues(false)
@@ -521,44 +650,12 @@ export function SubmissionDetailsContent({
     ? data.fencings.find((fencing) => fencing.id === selectedFencingId)
     : undefined
 
-  const selectedROPlant = selectedROPlantId
-    ? data.roPlants.find((roPlant) => roPlant.id === selectedROPlantId)
-    : undefined
-
-  const selectedSTP = selectedSTPId
-    ? data.stps.find((stp) => stp.id === selectedSTPId)
-    : undefined
-
-  const selectedOWC = selectedOWCId
-    ? data.owcs.find((owc) => owc.id === selectedOWCId)
-    : undefined
-
-  const selectedGeneratorRoom = selectedGeneratorRoomId
-    ? data.generatorRooms.find((generatorRoom) => generatorRoom.id === selectedGeneratorRoomId)
-    : undefined
-
   const selectedBoard = selectedBoardId
     ? data.boards.find((board) => board.id === selectedBoardId)
     : undefined
 
-  const selectedMedicalRoom = selectedMedicalRoomId
-    ? data.medicalRooms.find((medicalRoom) => medicalRoom.id === selectedMedicalRoomId)
-    : undefined
-
-  const selectedDoctor = selectedDoctorId
-    ? data.doctors.find((doctor) => doctor.id === selectedDoctorId)
-    : undefined
-
-  const selectedNurse = selectedNurseId
-    ? data.nurses.find((nurse) => nurse.id === selectedNurseId)
-    : undefined
-
-  const selectedFirstAider = selectedFirstAiderId
-    ? data.firstAiders.find((firstAider) => firstAider.id === selectedFirstAiderId)
-    : undefined
-
-  const selectedAmbulance = selectedAmbulanceId
-    ? data.ambulances.find((ambulance) => ambulance.id === selectedAmbulanceId)
+  const selectedPestControl = selectedPestControlId
+    ? data.pestControls.find((pestControl) => pestControl.id === selectedPestControlId)
     : undefined
 
   const selectedCctvCamera = selectedCctvCameraId
@@ -567,14 +664,6 @@ export function SubmissionDetailsContent({
 
   const selectedSecurityRoom = selectedSecurityRoomId
     ? data.securityRooms.find((securityRoom) => securityRoom.id === selectedSecurityRoomId)
-    : undefined
-
-  const selectedCreche = selectedCrecheId
-    ? data.creches.find((creche) => creche.id === selectedCrecheId)
-    : undefined
-
-  const selectedPestControl = selectedPestControlId
-    ? data.pestControls.find((pestControl) => pestControl.id === selectedPestControlId)
     : undefined
 
   const selectedWaste = selectedWasteId
@@ -707,46 +796,6 @@ export function SubmissionDetailsContent({
     setFocusIssues(true)
   }
 
-  function openROPlant(roPlantId: string) {
-    setSelectedROPlantId(roPlantId)
-    setFocusIssues(false)
-  }
-
-  function openROPlantIssues(roPlantId: string) {
-    setSelectedROPlantId(roPlantId)
-    setFocusIssues(true)
-  }
-
-  function openSTP(stpId: string) {
-    setSelectedSTPId(stpId)
-    setFocusIssues(false)
-  }
-
-  function openSTPIssues(stpId: string) {
-    setSelectedSTPId(stpId)
-    setFocusIssues(true)
-  }
-
-  function openOWC(owcId: string) {
-    setSelectedOWCId(owcId)
-    setFocusIssues(false)
-  }
-
-  function openOWCIssues(owcId: string) {
-    setSelectedOWCId(owcId)
-    setFocusIssues(true)
-  }
-
-  function openGeneratorRoom(generatorRoomId: string) {
-    setSelectedGeneratorRoomId(generatorRoomId)
-    setFocusIssues(false)
-  }
-
-  function openGeneratorRoomIssues(generatorRoomId: string) {
-    setSelectedGeneratorRoomId(generatorRoomId)
-    setFocusIssues(true)
-  }
-
   function openBoard(boardId: string) {
     setSelectedBoardId(boardId)
     setFocusIssues(false)
@@ -754,56 +803,6 @@ export function SubmissionDetailsContent({
 
   function openBoardIssues(boardId: string) {
     setSelectedBoardId(boardId)
-    setFocusIssues(true)
-  }
-
-  function openMedicalRoom(medicalRoomId: string) {
-    setSelectedMedicalRoomId(medicalRoomId)
-    setFocusIssues(false)
-  }
-
-  function openMedicalRoomIssues(medicalRoomId: string) {
-    setSelectedMedicalRoomId(medicalRoomId)
-    setFocusIssues(true)
-  }
-
-  function openDoctor(doctorId: string) {
-    setSelectedDoctorId(doctorId)
-    setFocusIssues(false)
-  }
-
-  function openDoctorIssues(doctorId: string) {
-    setSelectedDoctorId(doctorId)
-    setFocusIssues(true)
-  }
-
-  function openNurse(nurseId: string) {
-    setSelectedNurseId(nurseId)
-    setFocusIssues(false)
-  }
-
-  function openNurseIssues(nurseId: string) {
-    setSelectedNurseId(nurseId)
-    setFocusIssues(true)
-  }
-
-  function openFirstAider(firstAiderId: string) {
-    setSelectedFirstAiderId(firstAiderId)
-    setFocusIssues(false)
-  }
-
-  function openFirstAiderIssues(firstAiderId: string) {
-    setSelectedFirstAiderId(firstAiderId)
-    setFocusIssues(true)
-  }
-
-  function openAmbulance(ambulanceId: string) {
-    setSelectedAmbulanceId(ambulanceId)
-    setFocusIssues(false)
-  }
-
-  function openAmbulanceIssues(ambulanceId: string) {
-    setSelectedAmbulanceId(ambulanceId)
     setFocusIssues(true)
   }
 
@@ -824,16 +823,6 @@ export function SubmissionDetailsContent({
 
   function openSecurityRoomIssues(securityRoomId: string) {
     setSelectedSecurityRoomId(securityRoomId)
-    setFocusIssues(true)
-  }
-
-  function openCreche(crecheId: string) {
-    setSelectedCrecheId(crecheId)
-    setFocusIssues(false)
-  }
-
-  function openCrecheIssues(crecheId: string) {
-    setSelectedCrecheId(crecheId)
     setFocusIssues(true)
   }
 
@@ -867,6 +856,97 @@ export function SubmissionDetailsContent({
     setFocusIssues(true)
   }
 
+  function openEditBlock(blockId: string) {
+    const block = data.blocks.find((item) => item.id === blockId)
+    if (!block) return
+    setEditingBlock(block)
+    setBlockDialogOpen(true)
+  }
+
+  function openEditRoom(roomId: string) {
+    const room = data.rooms.find((item) => item.id === roomId)
+    if (!room) return
+    setEditingRoom(room)
+    setRoomDialogOpen(true)
+  }
+
+  function openEditBoard(boardId: string) {
+    const board = data.boards.find((item) => item.id === boardId)
+    if (!board) return
+    setEditingBoard(board)
+    setBoardDialogOpen(true)
+  }
+
+  function openEditToilet(toiletId: string) {
+    const toilet = data.toilets.find((item) => item.id === toiletId)
+    if (!toilet) return
+    setEditingToilet(toilet)
+    setToiletDialogOpen(true)
+  }
+
+  function openEditBathroom(bathroomId: string) {
+    const bathroom = data.bathrooms.find((item) => item.id === bathroomId)
+    if (!bathroom) return
+    setEditingBathroom(bathroom)
+    setBathroomDialogOpen(true)
+  }
+
+  function openEditWashingArea(washingAreaId: string) {
+    const washingArea = data.washingAreas.find((item) => item.id === washingAreaId)
+    if (!washingArea) return
+    setEditingWashingArea(washingArea)
+    setWashingDialogOpen(true)
+  }
+
+  function openEditCookingArea(cookingAreaId: string) {
+    const cookingArea = data.cookingAreas.find((item) => item.id === cookingAreaId)
+    if (!cookingArea) return
+    setEditingCookingArea(cookingArea)
+    setCookingDialogOpen(true)
+  }
+
+  function openEditDiningArea(diningAreaId: string) {
+    const diningArea = data.diningAreas.find((item) => item.id === diningAreaId)
+    if (!diningArea) return
+    setEditingDiningArea(diningArea)
+    setDiningDialogOpen(true)
+  }
+
+  function openEditFirePoint(firePointId: string) {
+    const firePoint = data.firePoints.find((item) => item.id === firePointId)
+    if (!firePoint) return
+    setEditingFirePoint(firePoint)
+    setFirePointDialogOpen(true)
+  }
+
+  function openEditAssemblyPoint(assemblyPointId: string) {
+    const assemblyPoint = data.assemblyPoints.find((item) => item.id === assemblyPointId)
+    if (!assemblyPoint) return
+    setEditingAssemblyPoint(assemblyPoint)
+    setAssemblyPointDialogOpen(true)
+  }
+
+  function openEditAlertSystem(alertSystemId: string) {
+    const alertSystem = data.alertSystems.find((item) => item.id === alertSystemId)
+    if (!alertSystem) return
+    setEditingAlertSystem(alertSystem)
+    setAlertSystemDialogOpen(true)
+  }
+
+  function openEditFencing(fencingId: string) {
+    const fencing = data.fencings.find((item) => item.id === fencingId)
+    if (!fencing) return
+    setEditingFencing(fencing)
+    setFencingDialogOpen(true)
+  }
+
+  function openEditPestControl(pestControlId: string) {
+    const pestControl = data.pestControls.find((item) => item.id === pestControlId)
+    if (!pestControl) return
+    setEditingPestControl(pestControl)
+    setPestControlDialogOpen(true)
+  }
+
   function renderSanitationContent() {
     if (activeSectionId === TOILETS_SECTION_ID) {
       if (selectedToilet) {
@@ -881,6 +961,7 @@ export function SubmissionDetailsContent({
               setFocusIssues(false)
             }}
             onViewIssue={onViewIssue}
+          {...reviewerFieldHandlers}
           />
         )
       }
@@ -889,8 +970,9 @@ export function SubmissionDetailsContent({
         <SubmissionToiletsPanel
           isFreshDraft={isFresh}
           toilets={data.toilets}
+          onEditToilet={isFresh && !isReviewerMode ? openEditToilet : undefined}
           onViewToilet={openToilet}
-          onViewToiletIssues={isFresh ? undefined : openToiletIssues}
+          onViewToiletIssues={showIssues ? openToiletIssues : undefined}
         />
       )
     }
@@ -908,6 +990,7 @@ export function SubmissionDetailsContent({
               setFocusIssues(false)
             }}
             onViewIssue={onViewIssue}
+          {...reviewerFieldHandlers}
           />
         )
       }
@@ -916,8 +999,9 @@ export function SubmissionDetailsContent({
         <SubmissionBathroomsPanel
           isFreshDraft={isFresh}
           bathrooms={data.bathrooms}
+          onEditBathroom={isFresh && !isReviewerMode ? openEditBathroom : undefined}
           onViewBathroom={openBathroom}
-          onViewBathroomIssues={isFresh ? undefined : openBathroomIssues}
+          onViewBathroomIssues={showIssues ? openBathroomIssues : undefined}
         />
       )
     }
@@ -935,6 +1019,7 @@ export function SubmissionDetailsContent({
               setFocusIssues(false)
             }}
             onViewIssue={onViewIssue}
+          {...reviewerFieldHandlers}
           />
         )
       }
@@ -943,8 +1028,9 @@ export function SubmissionDetailsContent({
         <SubmissionWashingAreasPanel
           isFreshDraft={isFresh}
           washingAreas={data.washingAreas}
+          onEditWashingArea={isFresh && !isReviewerMode ? openEditWashingArea : undefined}
           onViewWashingArea={openWashingArea}
-          onViewWashingAreaIssues={isFresh ? undefined : openWashingAreaIssues}
+          onViewWashingAreaIssues={showIssues ? openWashingAreaIssues : undefined}
         />
       )
     }
@@ -966,6 +1052,7 @@ export function SubmissionDetailsContent({
               setFocusIssues(false)
             }}
             onViewIssue={onViewIssue}
+          {...reviewerFieldHandlers}
           />
         )
       }
@@ -974,8 +1061,9 @@ export function SubmissionDetailsContent({
         <SubmissionCookingPanel
           cookingAreas={data.cookingAreas}
           isFreshDraft={isFresh}
+          onEditCooking={isFresh && !isReviewerMode ? openEditCookingArea : undefined}
           onViewCooking={openCooking}
-          onViewCookingIssues={isFresh ? undefined : openCookingIssues}
+          onViewCookingIssues={showIssues ? openCookingIssues : undefined}
         />
       )
     }
@@ -993,6 +1081,7 @@ export function SubmissionDetailsContent({
               setFocusIssues(false)
             }}
             onViewIssue={onViewIssue}
+          {...reviewerFieldHandlers}
           />
         )
       }
@@ -1001,8 +1090,9 @@ export function SubmissionDetailsContent({
         <SubmissionDiningPanel
           diningAreas={data.diningAreas}
           isFreshDraft={isFresh}
+          onEditDining={isFresh && !isReviewerMode ? openEditDiningArea : undefined}
           onViewDining={openDining}
-          onViewDiningIssues={isFresh ? undefined : openDiningIssues}
+          onViewDiningIssues={showIssues ? openDiningIssues : undefined}
         />
       )
     }
@@ -1024,6 +1114,7 @@ export function SubmissionDetailsContent({
               setFocusIssues(false)
             }}
             onViewIssue={onViewIssue}
+          {...reviewerFieldHandlers}
           />
         )
       }
@@ -1031,8 +1122,9 @@ export function SubmissionDetailsContent({
         <SubmissionFirePointsPanel
           firePoints={data.firePoints}
           isFreshDraft={isFresh}
+          onEditFirePoint={isFresh && !isReviewerMode ? openEditFirePoint : undefined}
           onViewFirePoint={openFirePoint}
-          onViewFirePointIssues={isFresh ? undefined : openFirePointIssues}
+          onViewFirePointIssues={showIssues ? openFirePointIssues : undefined}
         />
       )
     }
@@ -1050,6 +1142,7 @@ export function SubmissionDetailsContent({
               setFocusIssues(false)
             }}
             onViewIssue={onViewIssue}
+          {...reviewerFieldHandlers}
           />
         )
       }
@@ -1057,8 +1150,9 @@ export function SubmissionDetailsContent({
         <SubmissionAssemblyPointsPanel
           assemblyPoints={data.assemblyPoints}
           isFreshDraft={isFresh}
+          onEditAssemblyPoint={isFresh && !isReviewerMode ? openEditAssemblyPoint : undefined}
           onViewAssemblyPoint={openAssemblyPoint}
-          onViewAssemblyPointIssues={isFresh ? undefined : openAssemblyPointIssues}
+          onViewAssemblyPointIssues={showIssues ? openAssemblyPointIssues : undefined}
         />
       )
     }
@@ -1076,6 +1170,7 @@ export function SubmissionDetailsContent({
               setFocusIssues(false)
             }}
             onViewIssue={onViewIssue}
+          {...reviewerFieldHandlers}
           />
         )
       }
@@ -1083,8 +1178,9 @@ export function SubmissionDetailsContent({
         <SubmissionAlertSystemsPanel
           alertSystems={data.alertSystems}
           isFreshDraft={isFresh}
+          onEditAlertSystem={isFresh && !isReviewerMode ? openEditAlertSystem : undefined}
           onViewAlertSystem={openAlertSystem}
-          onViewAlertSystemIssues={isFresh ? undefined : openAlertSystemIssues}
+          onViewAlertSystemIssues={showIssues ? openAlertSystemIssues : undefined}
         />
       )
     }
@@ -1102,6 +1198,7 @@ export function SubmissionDetailsContent({
               setFocusIssues(false)
             }}
             onViewIssue={onViewIssue}
+          {...reviewerFieldHandlers}
           />
         )
       }
@@ -1109,8 +1206,9 @@ export function SubmissionDetailsContent({
         <SubmissionFencingPanel
           fencings={data.fencings}
           isFreshDraft={isFresh}
+          onEditFencing={isFresh && !isReviewerMode ? openEditFencing : undefined}
           onViewFencing={openFencing}
-          onViewFencingIssues={isFresh ? undefined : openFencingIssues}
+          onViewFencingIssues={showIssues ? openFencingIssues : undefined}
         />
       )
     }
@@ -1118,112 +1216,144 @@ export function SubmissionDetailsContent({
     return null
   }
 
+  function renderDraftEditButton(label: string, onClick: () => void) {
+    return isFresh && !isReviewerMode ? (
+      <div className="flex justify-end">
+        <Button type="button" variant="outline" size="sm" onClick={onClick}>
+          Edit {label}
+        </Button>
+      </div>
+    ) : null
+  }
+
   function renderUtilitiesContent() {
-    if (activeSectionId === RO_PLANT_SECTION_ID) {
-      if (selectedROPlant) {
-        return (
-          <SubmissionROPlantDetailPanel
-            roPlant={selectedROPlant}
-            isFreshDraft={isFresh}
-            submissionNo={submissionNo}
-            focusIssues={focusIssues}
-            onBack={() => {
-              setSelectedROPlantId(null)
-              setFocusIssues(false)
-            }}
-            onViewIssue={onViewIssue}
-          />
-        )
-      }
-      return (
-        <SubmissionROPlantsPanel
-          roPlants={data.roPlants}
-          isFreshDraft={isFresh}
-          onViewROPlant={openROPlant}
-          onViewROPlantIssues={isFresh ? undefined : openROPlantIssues}
-        />
-      )
+    if (activeSectionId !== UTILITIES_SECTION_ID) {
+      return null
     }
 
-    if (activeSectionId === STP_SECTION_ID) {
-      if (selectedSTP) {
-        return (
-          <SubmissionSTPDetailPanel
-            stp={selectedSTP}
-            isFreshDraft={isFresh}
-            submissionNo={submissionNo}
-            focusIssues={focusIssues}
-            onBack={() => {
-              setSelectedSTPId(null)
-              setFocusIssues(false)
-            }}
-            onViewIssue={onViewIssue}
-          />
-        )
-      }
-      return (
-        <SubmissionSTPsPanel
-          stps={data.stps}
-          isFreshDraft={isFresh}
-          onViewSTP={openSTP}
-          onViewSTPIssues={isFresh ? undefined : openSTPIssues}
-        />
-      )
-    }
+    const renderUtilityEmptyState = (
+      title: string,
+      description: string,
+      onCreate: () => void,
+    ) => (
+      <div className="rounded-xl border border-dashed bg-muted/10 p-5">
+        <div className="flex flex-wrap items-center justify-between gap-3">
+          <div>
+            <h3 className="text-base font-semibold">{title}</h3>
+            <p className="mt-1 text-sm text-muted-foreground">{description}</p>
+          </div>
+          {isFresh && !isReviewerMode ? (
+            <Button type="button" onClick={onCreate}>
+              <PlusIcon />
+              Create {title}
+            </Button>
+          ) : null}
+        </div>
+      </div>
+    )
 
-    if (activeSectionId === OWC_SECTION_ID) {
-      if (selectedOWC) {
-        return (
-          <SubmissionOWCDetailPanel
-            owc={selectedOWC}
-            isFreshDraft={isFresh}
-            submissionNo={submissionNo}
-            focusIssues={focusIssues}
-            onBack={() => {
-              setSelectedOWCId(null)
-              setFocusIssues(false)
-            }}
-            onViewIssue={onViewIssue}
-          />
-        )
-      }
-      return (
-        <SubmissionOWCsPanel
-          owcs={data.owcs}
-          isFreshDraft={isFresh}
-          onViewOWC={openOWC}
-          onViewOWCIssues={isFresh ? undefined : openOWCIssues}
-        />
-      )
-    }
+    return (
+      <div className="space-y-6">
+        <div>
+          <h2 className="text-lg font-semibold">Utilities</h2>
+          <p className="text-sm text-muted-foreground">
+            Combined view for RO plant, STP, OWC, and generator details.
+          </p>
+        </div>
 
-    if (activeSectionId === GENERATOR_SECTION_ID) {
-      if (selectedGeneratorRoom) {
-        return (
-          <SubmissionGeneratorRoomDetailPanel
-            generatorRoom={selectedGeneratorRoom}
-            isFreshDraft={isFresh}
-            submissionNo={submissionNo}
-            focusIssues={focusIssues}
-            onBack={() => {
-              setSelectedGeneratorRoomId(null)
-              setFocusIssues(false)
-            }}
-            onViewIssue={onViewIssue}
-          />
-        )
-      }
-      return (
-        <SubmissionGeneratorRoomsPanel
-          generatorRooms={data.generatorRooms}
-          isFreshDraft={isFresh}
-          onViewGeneratorRoom={openGeneratorRoom}
-          onViewGeneratorRoomIssues={isFresh ? undefined : openGeneratorRoomIssues}
-        />
-      )
-    }
+        {data.roPlants[0] ? (
+          <div className="space-y-3">
+            {renderDraftEditButton("RO Plant", () => {
+              setEditingROPlant(data.roPlants[0])
+              setRoPlantDialogOpen(true)
+            })}
+            <SubmissionROPlantDetailPanel
+              roPlant={data.roPlants[0]}
+              isFreshDraft={isFresh}
+              submissionNo={submissionNo}
+              focusIssues={focusIssues}
+              onViewIssue={onViewIssue}
+            {...reviewerFieldHandlers}
+            />
+          </div>
+        ) : (
+          renderUtilityEmptyState(
+            "RO Plant",
+            "Add the RO plant details for this submission.",
+            () => setRoPlantDialogOpen(true),
+          )
+        )}
 
-    return null
+        {data.stps[0] ? (
+          <div className="space-y-3">
+            {renderDraftEditButton("STP", () => {
+              setEditingSTP(data.stps[0])
+              setStpDialogOpen(true)
+            })}
+            <SubmissionSTPDetailPanel
+              stp={data.stps[0]}
+              isFreshDraft={isFresh}
+              submissionNo={submissionNo}
+              focusIssues={focusIssues}
+              onViewIssue={onViewIssue}
+            {...reviewerFieldHandlers}
+            />
+          </div>
+        ) : (
+          renderUtilityEmptyState(
+            "STP",
+            "Add the STP details for this submission.",
+            () => setStpDialogOpen(true),
+          )
+        )}
+
+        {data.owcs[0] ? (
+          <div className="space-y-3">
+            {renderDraftEditButton("OWC", () => {
+              setEditingOWC(data.owcs[0])
+              setOwcDialogOpen(true)
+            })}
+            <SubmissionOWCDetailPanel
+              owc={data.owcs[0]}
+              isFreshDraft={isFresh}
+              submissionNo={submissionNo}
+              focusIssues={focusIssues}
+              onViewIssue={onViewIssue}
+            {...reviewerFieldHandlers}
+            />
+          </div>
+        ) : (
+          renderUtilityEmptyState(
+            "OWC",
+            "Add the OWC details for this submission.",
+            () => setOwcDialogOpen(true),
+          )
+        )}
+
+        {data.generatorRooms[0] ? (
+          <div className="space-y-3">
+            {renderDraftEditButton("Generator Room", () => {
+              setEditingGeneratorRoom(data.generatorRooms[0])
+              setGeneratorRoomDialogOpen(true)
+            })}
+            <SubmissionGeneratorRoomDetailPanel
+              generatorRoom={data.generatorRooms[0]}
+              isFreshDraft={isFresh}
+              submissionNo={submissionNo}
+              focusIssues={focusIssues}
+              onViewIssue={onViewIssue}
+            {...reviewerFieldHandlers}
+            />
+          </div>
+        ) : (
+          renderUtilityEmptyState(
+            "Generator Room",
+            "Add the generator room details for this submission.",
+            () => setGeneratorRoomDialogOpen(true),
+          )
+        )}
+      </div>
+    )
   }
 
   function renderBoardsContent() {
@@ -1243,6 +1373,7 @@ export function SubmissionDetailsContent({
             setFocusIssues(false)
           }}
           onViewIssue={onViewIssue}
+        {...reviewerFieldHandlers}
         />
       )
     }
@@ -1251,8 +1382,9 @@ export function SubmissionDetailsContent({
       <SubmissionBoardsPanel
         boards={data.boards}
         isFreshDraft={isFresh}
+        onEditBoard={isFresh && !isReviewerMode ? openEditBoard : undefined}
         onViewBoard={openBoard}
-        onViewBoardIssues={isFresh ? undefined : openBoardIssues}
+        onViewBoardIssues={showIssues ? openBoardIssues : undefined}
       />
     )
   }
@@ -1263,12 +1395,7 @@ export function SubmissionDetailsContent({
     }
 
     return (
-      <SubmissionCampDetailsPanel
-        campDetails={data.campDetails}
-        submissionNo={submissionNo}
-        focusIssues={focusIssues}
-        onViewIssue={onViewIssue}
-      />
+      <SubmissionCampDetailsPanel campDetails={data.campDetails} />
     )
   }
 
@@ -1286,6 +1413,7 @@ export function SubmissionDetailsContent({
               setFocusIssues(false)
             }}
             onViewIssue={onViewIssue}
+          {...reviewerFieldHandlers}
           />
         )
       }
@@ -1294,7 +1422,7 @@ export function SubmissionDetailsContent({
           isFreshDraft={isFresh}
           cctvCameras={data.cctvCameras}
           onViewCctvCamera={openCctvCamera}
-          onViewCctvCameraIssues={isFresh ? undefined : openCctvCameraIssues}
+          onViewCctvCameraIssues={showIssues ? openCctvCameraIssues : undefined}
         />
       )
     }
@@ -1312,6 +1440,7 @@ export function SubmissionDetailsContent({
               setFocusIssues(false)
             }}
             onViewIssue={onViewIssue}
+          {...reviewerFieldHandlers}
           />
         )
       }
@@ -1320,7 +1449,7 @@ export function SubmissionDetailsContent({
           isFreshDraft={isFresh}
           securityRooms={data.securityRooms}
           onViewSecurityRoom={openSecurityRoom}
-          onViewSecurityRoomIssues={isFresh ? undefined : openSecurityRoomIssues}
+          onViewSecurityRoomIssues={showIssues ? openSecurityRoomIssues : undefined}
         />
       )
     }
@@ -1329,59 +1458,97 @@ export function SubmissionDetailsContent({
   }
 
   function renderOtherFacilitiesContent() {
-    if (activeSectionId === CRECHE_SECTION_ID) {
-      if (selectedCreche) {
-        return (
-          <SubmissionCrecheDetailPanel
-            isFreshDraft={isFresh}
-            creche={selectedCreche}
-            submissionNo={submissionNo}
-            focusIssues={focusIssues}
-            onBack={() => {
-              setSelectedCrecheId(null)
-              setFocusIssues(false)
-            }}
-            onViewIssue={onViewIssue}
-          />
-        )
-      }
-      return (
-        <SubmissionCrechesPanel
-          isFreshDraft={isFresh}
-          creches={data.creches}
-          onViewCreche={openCreche}
-          onViewCrecheIssues={isFresh ? undefined : openCrecheIssues}
-        />
-      )
+    if (activeSectionId !== OTHER_FACILITIES_SECTION_ID) {
+      return null
     }
 
-    if (activeSectionId === PEST_CONTROL_SECTION_ID) {
-      if (selectedPestControl) {
-        return (
-          <SubmissionPestControlDetailPanel
-            isFreshDraft={isFresh}
-            pestControl={selectedPestControl}
-            submissionNo={submissionNo}
-            focusIssues={focusIssues}
-            onBack={() => {
-              setSelectedPestControlId(null)
-              setFocusIssues(false)
-            }}
-            onViewIssue={onViewIssue}
-          />
-        )
-      }
-      return (
-        <SubmissionPestControlsPanel
-          isFreshDraft={isFresh}
-          pestControls={data.pestControls}
-          onViewPestControl={openPestControl}
-          onViewPestControlIssues={isFresh ? undefined : openPestControlIssues}
-        />
-      )
-    }
+    const renderOtherFacilitiesEmptyState = (
+      title: string,
+      description: string,
+      onCreate: () => void,
+    ) => (
+      <div className="rounded-xl border border-dashed bg-muted/10 p-5">
+        <div className="flex flex-wrap items-center justify-between gap-3">
+          <div>
+            <h3 className="text-base font-semibold">{title}</h3>
+            <p className="mt-1 text-sm text-muted-foreground">{description}</p>
+          </div>
+          {isFresh && !isReviewerMode ? (
+            <Button type="button" onClick={onCreate}>
+              <PlusIcon />
+              Create {title}
+            </Button>
+          ) : null}
+        </div>
+      </div>
+    )
 
-    return null
+    return (
+      <div className="space-y-6">
+        <div>
+          <h2 className="text-lg font-semibold">Other Facilities</h2>
+          <p className="text-sm text-muted-foreground">
+            Combined view for creche and pest control details.
+          </p>
+        </div>
+
+        {data.creches[0] ? (
+          <div className="space-y-3">
+            {renderDraftEditButton("Creche", () => {
+              setEditingCreche(data.creches[0])
+              setCrecheDialogOpen(true)
+            })}
+            <SubmissionCrecheDetailPanel
+              isFreshDraft={isFresh}
+              creche={data.creches[0]}
+              submissionNo={submissionNo}
+              focusIssues={focusIssues}
+              onViewIssue={onViewIssue}
+            {...reviewerFieldHandlers}
+            />
+          </div>
+        ) : (
+          renderOtherFacilitiesEmptyState(
+            "Creche",
+            "Add the creche details for this submission.",
+            () => setCrecheDialogOpen(true),
+          )
+        )}
+
+        <div className="space-y-3">
+          {isFresh && !isReviewerMode ? (
+            <div className="flex justify-end">
+              <Button type="button" onClick={() => setPestControlDialogOpen(true)}>
+                <PlusIcon />
+                Create Pest Control
+              </Button>
+            </div>
+          ) : null}
+          {selectedPestControl ? (
+            <SubmissionPestControlDetailPanel
+              isFreshDraft={isFresh}
+              pestControl={selectedPestControl}
+              submissionNo={submissionNo}
+              focusIssues={focusIssues}
+              onBack={() => {
+                setSelectedPestControlId(null)
+                setFocusIssues(false)
+              }}
+              onViewIssue={onViewIssue}
+            {...reviewerFieldHandlers}
+            />
+          ) : (
+            <SubmissionPestControlsPanel
+              isFreshDraft={isFresh}
+              pestControls={data.pestControls}
+              onEditPestControl={isFresh && !isReviewerMode ? openEditPestControl : undefined}
+              onViewPestControl={openPestControl}
+              onViewPestControlIssues={showIssues ? openPestControlIssues : undefined}
+            />
+          )}
+        </div>
+      </div>
+    )
   }
 
   function renderWasteContent() {
@@ -1401,6 +1568,7 @@ export function SubmissionDetailsContent({
             setFocusIssues(false)
           }}
           onViewIssue={onViewIssue}
+        {...reviewerFieldHandlers}
         />
       )
     }
@@ -1410,7 +1578,7 @@ export function SubmissionDetailsContent({
         isFreshDraft={isFresh}
         wasteRecords={data.wasteRecords}
         onViewWaste={openWaste}
-        onViewWasteIssues={isFresh ? undefined : openWasteIssues}
+        onViewWasteIssues={showIssues ? openWasteIssues : undefined}
       />
     )
   }
@@ -1432,6 +1600,7 @@ export function SubmissionDetailsContent({
             setFocusIssues(false)
           }}
           onViewIssue={onViewIssue}
+        {...reviewerFieldHandlers}
         />
       )
     }
@@ -1441,141 +1610,162 @@ export function SubmissionDetailsContent({
         isFreshDraft={isFresh}
         musterRolls={data.musterRolls}
         onViewMusterRoll={openMusterRoll}
-        onViewMusterRollIssues={isFresh ? undefined : openMusterRollIssues}
+        onViewMusterRollIssues={showIssues ? openMusterRollIssues : undefined}
       />
     )
   }
 
   function renderMedicalContent() {
-    if (activeSectionId === MEDICAL_ROOM_SECTION_ID) {
-      if (selectedMedicalRoom) {
-        return (
-          <SubmissionMedicalRoomDetailPanel
-            isFreshDraft={isFresh}
-            medicalRoom={selectedMedicalRoom}
-            submissionNo={submissionNo}
-            focusIssues={focusIssues}
-            onBack={() => {
-              setSelectedMedicalRoomId(null)
-              setFocusIssues(false)
-            }}
-            onViewIssue={onViewIssue}
-          />
-        )
-      }
-      return (
-        <SubmissionMedicalRoomsPanel
-          isFreshDraft={isFresh}
-          medicalRooms={data.medicalRooms}
-          onViewMedicalRoom={openMedicalRoom}
-          onViewMedicalRoomIssues={isFresh ? undefined : openMedicalRoomIssues}
-        />
-      )
+    if (activeSectionId !== MEDICAL_SECTION_ID) {
+      return null
     }
 
-    if (activeSectionId === MEDICAL_DOCTOR_SECTION_ID) {
-      if (selectedDoctor) {
-        return (
-          <SubmissionDoctorDetailPanel
-            isFreshDraft={isFresh}
-            doctor={selectedDoctor}
-            submissionNo={submissionNo}
-            focusIssues={focusIssues}
-            onBack={() => {
-              setSelectedDoctorId(null)
-              setFocusIssues(false)
-            }}
-            onViewIssue={onViewIssue}
-          />
-        )
-      }
-      return (
-        <SubmissionDoctorsPanel
-          isFreshDraft={isFresh}
-          doctors={data.doctors}
-          onViewDoctor={openDoctor}
-          onViewDoctorIssues={isFresh ? undefined : openDoctorIssues}
-        />
-      )
-    }
+    const renderMedicalEmptyState = (
+      title: string,
+      description: string,
+      onCreate: () => void,
+    ) => (
+      <div className="rounded-xl border border-dashed bg-muted/10 p-5">
+        <div className="flex flex-wrap items-center justify-between gap-3">
+          <div>
+            <h3 className="text-base font-semibold">{title}</h3>
+            <p className="mt-1 text-sm text-muted-foreground">{description}</p>
+          </div>
+          {isFresh && !isReviewerMode ? (
+            <Button type="button" onClick={onCreate}>
+              <PlusIcon />
+              Create {title}
+            </Button>
+          ) : null}
+        </div>
+      </div>
+    )
 
-    if (activeSectionId === MEDICAL_NURSE_SECTION_ID) {
-      if (selectedNurse) {
-        return (
-          <SubmissionNurseDetailPanel
-            isFreshDraft={isFresh}
-            nurse={selectedNurse}
-            submissionNo={submissionNo}
-            focusIssues={focusIssues}
-            onBack={() => {
-              setSelectedNurseId(null)
-              setFocusIssues(false)
-            }}
-            onViewIssue={onViewIssue}
-          />
-        )
-      }
-      return (
-        <SubmissionNursesPanel
-          isFreshDraft={isFresh}
-          nurses={data.nurses}
-          onViewNurse={openNurse}
-          onViewNurseIssues={isFresh ? undefined : openNurseIssues}
-        />
-      )
-    }
+    return (
+      <div className="space-y-6">
+        <div>
+          <h2 className="text-lg font-semibold">Medical</h2>
+          <p className="text-sm text-muted-foreground">
+            Combined view for medical room, doctor, nurse, first aider, and ambulance details.
+          </p>
+        </div>
 
-    if (activeSectionId === MEDICAL_FIRST_AIDER_SECTION_ID) {
-      if (selectedFirstAider) {
-        return (
-          <SubmissionFirstAiderDetailPanel
-            isFreshDraft={isFresh}
-            firstAider={selectedFirstAider}
-            submissionNo={submissionNo}
-            focusIssues={focusIssues}
-            onBack={() => {
-              setSelectedFirstAiderId(null)
-              setFocusIssues(false)
-            }}
-            onViewIssue={onViewIssue}
-          />
-        )
-      }
-      return (
-        <SubmissionFirstAidersPanel
-          isFreshDraft={isFresh}
-          firstAiders={data.firstAiders}
-          onViewFirstAider={openFirstAider}
-          onViewFirstAiderIssues={isFresh ? undefined : openFirstAiderIssues}
-        />
-      )
-    }
+        {data.medicalRooms[0] ? (
+          <div className="space-y-3">
+            {renderDraftEditButton("Medical Room", () => {
+              setEditingMedicalRoom(data.medicalRooms[0])
+              setMedicalRoomDialogOpen(true)
+            })}
+            <SubmissionMedicalRoomDetailPanel
+              isFreshDraft={isFresh}
+              medicalRoom={data.medicalRooms[0]}
+              submissionNo={submissionNo}
+              focusIssues={focusIssues}
+              onViewIssue={onViewIssue}
+            {...reviewerFieldHandlers}
+            />
+          </div>
+        ) : (
+          renderMedicalEmptyState(
+            "Medical Room",
+            "Add the medical room details for this submission.",
+            () => setMedicalRoomDialogOpen(true),
+          )
+        )}
 
-    if (activeSectionId === MEDICAL_AMBULANCE_SECTION_ID) {
-      if (selectedAmbulance) {
-        return (
-          <SubmissionAmbulanceDetailPanel
-            isFreshDraft={isFresh}
-            ambulance={selectedAmbulance}
-            submissionNo={submissionNo}
-            focusIssues={focusIssues}
-            onBack={() => {
-              setSelectedAmbulanceId(null)
-              setFocusIssues(false)
-            }}
-            onViewIssue={onViewIssue}
-          />
-        )
-      }
-      return (
-        <SubmissionAmbulancesPanel
-          isFreshDraft={isFresh}
-          ambulances={data.ambulances}
-          onViewAmbulance={openAmbulance}
-          onViewAmbulanceIssues={isFresh ? undefined : openAmbulanceIssues}
-        />
-      )
-    }
+        {data.doctors[0] ? (
+          <div className="space-y-3">
+            {renderDraftEditButton("Doctor", () => {
+              setEditingDoctor(data.doctors[0])
+              setDoctorDialogOpen(true)
+            })}
+            <SubmissionDoctorDetailPanel
+              isFreshDraft={isFresh}
+              doctor={data.doctors[0]}
+              submissionNo={submissionNo}
+              focusIssues={focusIssues}
+              onViewIssue={onViewIssue}
+            {...reviewerFieldHandlers}
+            />
+          </div>
+        ) : (
+          renderMedicalEmptyState(
+            "Doctor",
+            "Add the doctor details for this submission.",
+            () => setDoctorDialogOpen(true),
+          )
+        )}
+
+        {data.nurses[0] ? (
+          <div className="space-y-3">
+            {renderDraftEditButton("Nurse", () => {
+              setEditingNurse(data.nurses[0])
+              setNurseDialogOpen(true)
+            })}
+            <SubmissionNurseDetailPanel
+              isFreshDraft={isFresh}
+              nurse={data.nurses[0]}
+              submissionNo={submissionNo}
+              focusIssues={focusIssues}
+              onViewIssue={onViewIssue}
+            {...reviewerFieldHandlers}
+            />
+          </div>
+        ) : (
+          renderMedicalEmptyState(
+            "Nurse",
+            "Add the nurse details for this submission.",
+            () => setNurseDialogOpen(true),
+          )
+        )}
+
+        {data.firstAiders[0] ? (
+          <div className="space-y-3">
+            {renderDraftEditButton("First Aider", () => {
+              setEditingFirstAider(data.firstAiders[0])
+              setFirstAiderDialogOpen(true)
+            })}
+            <SubmissionFirstAiderDetailPanel
+              isFreshDraft={isFresh}
+              firstAider={data.firstAiders[0]}
+              submissionNo={submissionNo}
+              focusIssues={focusIssues}
+              onViewIssue={onViewIssue}
+            {...reviewerFieldHandlers}
+            />
+          </div>
+        ) : (
+          renderMedicalEmptyState(
+            "First Aider",
+            "Add the first aider details for this submission.",
+            () => setFirstAiderDialogOpen(true),
+          )
+        )}
+
+        {data.ambulances[0] ? (
+          <div className="space-y-3">
+            {renderDraftEditButton("Ambulance", () => {
+              setEditingAmbulance(data.ambulances[0])
+              setAmbulanceDialogOpen(true)
+            })}
+            <SubmissionAmbulanceDetailPanel
+              isFreshDraft={isFresh}
+              ambulance={data.ambulances[0]}
+              submissionNo={submissionNo}
+              focusIssues={focusIssues}
+              onViewIssue={onViewIssue}
+            {...reviewerFieldHandlers}
+            />
+          </div>
+        ) : (
+          renderMedicalEmptyState(
+            "Ambulance",
+            "Add the ambulance details for this submission.",
+            () => setAmbulanceDialogOpen(true),
+          )
+        )}
+      </div>
+    )
 
     return null
   }
@@ -1649,6 +1839,7 @@ export function SubmissionDetailsContent({
               setFocusIssues(false)
             }}
             onViewIssue={onViewIssue}
+          {...reviewerFieldHandlers}
           />
         )
       }
@@ -1660,8 +1851,9 @@ export function SubmissionDetailsContent({
           rooms={data.rooms}
           selectedBlockId={roomsBlockId}
           onSelectedBlockIdChange={setRoomsBlockId}
+          onEditRoom={isFresh && !isReviewerMode ? openEditRoom : undefined}
           onViewRoom={openRoom}
-          onViewRoomIssues={isFresh ? undefined : openRoomIssues}
+          onViewRoomIssues={showIssues ? openRoomIssues : undefined}
         />
       )
     }
@@ -1673,14 +1865,15 @@ export function SubmissionDetailsContent({
             block={selectedBlock}
             submissionNo={submissionNo}
             focusIssues={focusIssues}
-            showIssues={!isFresh}
+            showIssues={showIssues}
+            {...reviewerFieldHandlers}
             onBack={() => {
               setSelectedBlockId(null)
               setFocusIssues(false)
             }}
             onViewIssue={onViewIssue}
             onViewRooms={
-              isFresh && !isFreshDraftSectionEnabled(ROOMS_SECTION_ID)
+              isFresh && !isReviewerMode && !isFreshDraftSectionEnabled(ROOMS_SECTION_ID)
                 ? undefined
                 : openRoomsForBlock
             }
@@ -1691,9 +1884,11 @@ export function SubmissionDetailsContent({
       return (
         <SubmissionBlocksPanel
           blocks={data.blocks}
+          isFreshDraft={isFresh && !isReviewerMode}
+          onEditBlock={isFresh && !isReviewerMode ? openEditBlock : undefined}
           onViewBlock={openBlock}
-          onViewBlockIssues={isFresh ? undefined : openBlockIssues}
-          showIssues={!isFresh}
+          onViewBlockIssues={showIssues ? openBlockIssues : undefined}
+          showIssues={showIssues}
         />
       )
     }
@@ -1715,7 +1910,7 @@ export function SubmissionDetailsContent({
         submissionLabel={formatSubmissionLabel(data.submission.submissionNo)}
       />
 
-      <section className="min-w-0 rounded-xl border bg-card p-5 shadow-sm">
+      <section className="min-w-0 rounded-xl border bg-card p-5 shadow-sm" key={issueRevision}>
         {canCreateSection ? (
           <div className="mb-4 flex flex-wrap items-center justify-between gap-3 border-b pb-4">
             <p className="text-sm text-muted-foreground">
@@ -1733,39 +1928,83 @@ export function SubmissionDetailsContent({
 
       <SubmissionBlockFormDialog
         open={blockDialogOpen}
-        onOpenChange={setBlockDialogOpen}
+        onOpenChange={(open) => {
+          setBlockDialogOpen(open)
+          if (!open) setEditingBlock(null)
+        }}
+        initialValues={
+          editingBlock
+            ? {
+                name: editingBlock.name,
+                code: editingBlock.code,
+                rooms: editingBlock.roomCount,
+                capacity: editingBlock.capacity,
+                status: editingBlock.status,
+                area: parseAreaLabel(editingBlock.areaLabel),
+                photos: editingBlock.images.map((image) => image.url),
+                remarks: editingBlock.remarks,
+              }
+            : null
+        }
         onSubmit={(values) => {
-          createFreshSubmissionSectionRecord(
-            data.submission.submissionNo,
-            BLOCKS_SECTION_ID,
-            {
-              name: values.name,
-              code: values.code,
-              roomCount: values.rooms,
-              capacity: values.capacity,
-              occupancy: 0,
-              occupancyPercent: 0,
-              status: values.status,
-              areaLabel: formatAreaLabel(values.area),
-              remarks: values.remarks,
-              images: values.photos.map((url, index) => ({
-                id: `${values.code || "block"}-photo-${index + 1}`,
-                url,
-                caption: values.name,
-              })),
-              issueCount: 0,
-              compliancePercent: 0,
-            },
-          )
+          const nextRecord = {
+            name: values.name,
+            code: values.code,
+            roomCount: values.rooms,
+            capacity: values.capacity,
+            status: values.status,
+            areaLabel: formatAreaLabel(values.area),
+            remarks: values.remarks,
+            images: values.photos.map((url, index) => ({
+              id: `${values.code || "block"}-photo-${index + 1}`,
+              url,
+              caption: values.name,
+            })),
+          }
+          if (editingBlock) {
+            updateFreshSubmissionSectionRecord(
+              data.submission.submissionNo,
+              BLOCKS_SECTION_ID,
+              editingBlock.id,
+              nextRecord,
+            )
+          } else {
+            createFreshSubmissionSectionRecord(
+              data.submission.submissionNo,
+              BLOCKS_SECTION_ID,
+              {
+                ...nextRecord,
+                occupancy: 0,
+                occupancyPercent: 0,
+                issueCount: 0,
+                compliancePercent: 0,
+              },
+            )
+          }
           setBlockDialogOpen(false)
+          setEditingBlock(null)
           setFreshRevision((revision) => revision + 1)
         }}
       />
       <SubmissionBoardFormDialog
         open={boardDialogOpen}
-        onOpenChange={setBoardDialogOpen}
+        onOpenChange={(open) => {
+          setBoardDialogOpen(open)
+          if (!open) setEditingBoard(null)
+        }}
+        initialValues={
+          editingBoard
+            ? {
+                name: editingBoard.name,
+                type: editingBoard.type,
+                status: editingBoard.status,
+                images: editingBoard.images.map((image) => image.url),
+                remark: editingBoard.remark,
+              }
+            : null
+        }
         onSubmit={(values) => {
-          createFreshBoardRecord(data.submission.submissionNo, {
+          const nextRecord = {
             name: values.name,
             type: values.type,
             status: values.status,
@@ -1776,45 +2015,99 @@ export function SubmissionDetailsContent({
               url,
               alt: `${values.name} photo ${index + 1}`,
             })),
-          })
+          }
+          if (editingBoard) {
+            updateFreshSubmissionSectionRecord(
+              data.submission.submissionNo,
+              BOARDS_SECTION_ID,
+              editingBoard.id,
+              nextRecord,
+            )
+          } else {
+            createFreshBoardRecord(data.submission.submissionNo, nextRecord)
+          }
           setBoardDialogOpen(false)
+          setEditingBoard(null)
           setFreshRevision((revision) => revision + 1)
         }}
       />
       <SubmissionRoomFormDialog
         open={roomDialogOpen}
-        onOpenChange={setRoomDialogOpen}
+        onOpenChange={(open) => {
+          setRoomDialogOpen(open)
+          if (!open) setEditingRoom(null)
+        }}
         blocks={data.blocks.map((block) => ({
           id: block.id,
           name: block.name,
         }))}
+        initialValues={
+          editingRoom
+            ? {
+                blockId: editingRoom.blockId,
+                code: editingRoom.code,
+                name: editingRoom.roomNo,
+                wallType: editingRoom.wallType,
+                status: editingRoom.status,
+                area: parseAreaLabel(editingRoom.roomSizeSubmitted),
+              }
+            : null
+        }
         onSubmit={(values) => {
           const block = data.blocks.find((entry) => entry.id === values.blockId)
-          createFreshRoomRecord(data.submission.submissionNo, {
+          const nextRecord = {
             blockId: values.blockId,
             blockName: block?.name ?? "",
             roomNo: values.name?.trim() || values.code,
             code: values.code,
-            capacity: 0,
-            occupancy: 0,
             roomSizeSubmitted: formatAreaLabel(values.area),
             wallType: values.wallType,
-            issueCount: 0,
-            reviewStatus: "under_review",
             status: values.status,
-            images: [],
-            remarks: undefined,
-          })
+          }
+          if (editingRoom) {
+            updateFreshSubmissionSectionRecord(
+              data.submission.submissionNo,
+              ROOMS_SECTION_ID,
+              editingRoom.id,
+              nextRecord,
+            )
+          } else {
+            createFreshRoomRecord(data.submission.submissionNo, {
+              ...nextRecord,
+              capacity: 0,
+              occupancy: 0,
+              issueCount: 0,
+              reviewStatus: "under_review",
+              images: [],
+              remarks: undefined,
+            })
+          }
           setRoomsBlockId(values.blockId)
           setRoomDialogOpen(false)
+          setEditingRoom(null)
           setFreshRevision((revision) => revision + 1)
         }}
       />
       <SubmissionToiletFormDialog
         open={toiletDialogOpen}
-        onOpenChange={setToiletDialogOpen}
+        onOpenChange={(open) => {
+          setToiletDialogOpen(open)
+          if (!open) setEditingToilet(null)
+        }}
+        initialValues={
+          editingToilet
+            ? {
+                code: editingToilet.code,
+                type: editingToilet.type,
+                area: parseAreaLabel(editingToilet.areaLabel),
+                status: editingToilet.status,
+                images: editingToilet.images.map((image) => image.url),
+                remark: editingToilet.remark,
+              }
+            : null
+        }
         onSubmit={(values) => {
-          createFreshToiletRecord(data.submission.submissionNo, {
+          const nextRecord = {
             code: values.code,
             type: values.type,
             areaLabel: formatAreaLabel(values.area),
@@ -1826,16 +2119,42 @@ export function SubmissionDetailsContent({
               url,
               alt: `${values.code} photo ${index + 1}`,
             })),
-          })
+          }
+          if (editingToilet) {
+            updateFreshSubmissionSectionRecord(
+              data.submission.submissionNo,
+              TOILETS_SECTION_ID,
+              editingToilet.id,
+              nextRecord,
+            )
+          } else {
+            createFreshToiletRecord(data.submission.submissionNo, nextRecord)
+          }
           setToiletDialogOpen(false)
+          setEditingToilet(null)
           setFreshRevision((revision) => revision + 1)
         }}
       />
       <SubmissionBathroomFormDialog
         open={bathroomDialogOpen}
-        onOpenChange={setBathroomDialogOpen}
+        onOpenChange={(open) => {
+          setBathroomDialogOpen(open)
+          if (!open) setEditingBathroom(null)
+        }}
+        initialValues={
+          editingBathroom
+            ? {
+                code: editingBathroom.code,
+                type: editingBathroom.type,
+                area: parseAreaLabel(editingBathroom.areaLabel),
+                status: editingBathroom.status,
+                images: editingBathroom.images.map((image) => image.url),
+                remark: editingBathroom.remark,
+              }
+            : null
+        }
         onSubmit={(values) => {
-          createFreshBathroomRecord(data.submission.submissionNo, {
+          const nextRecord = {
             code: values.code,
             type: values.type,
             areaLabel: formatAreaLabel(values.area),
@@ -1847,16 +2166,42 @@ export function SubmissionDetailsContent({
               url,
               alt: `${values.code} photo ${index + 1}`,
             })),
-          })
+          }
+          if (editingBathroom) {
+            updateFreshSubmissionSectionRecord(
+              data.submission.submissionNo,
+              BATHROOMS_SECTION_ID,
+              editingBathroom.id,
+              nextRecord,
+            )
+          } else {
+            createFreshBathroomRecord(data.submission.submissionNo, nextRecord)
+          }
           setBathroomDialogOpen(false)
+          setEditingBathroom(null)
           setFreshRevision((revision) => revision + 1)
         }}
       />
       <SubmissionWashingAreaFormDialog
         open={washingDialogOpen}
-        onOpenChange={setWashingDialogOpen}
+        onOpenChange={(open) => {
+          setWashingDialogOpen(open)
+          if (!open) setEditingWashingArea(null)
+        }}
+        initialValues={
+          editingWashingArea
+            ? {
+                code: editingWashingArea.code,
+                type: editingWashingArea.type,
+                area: parseAreaLabel(editingWashingArea.areaLabel),
+                status: editingWashingArea.status,
+                images: editingWashingArea.images.map((image) => image.url),
+                remark: editingWashingArea.remark,
+              }
+            : null
+        }
         onSubmit={(values) => {
-          createFreshWashingAreaRecord(data.submission.submissionNo, {
+          const nextRecord = {
             code: values.code,
             type: values.type,
             areaLabel: formatAreaLabel(values.area),
@@ -1868,16 +2213,42 @@ export function SubmissionDetailsContent({
               url,
               alt: `${values.code} photo ${index + 1}`,
             })),
-          })
+          }
+          if (editingWashingArea) {
+            updateFreshSubmissionSectionRecord(
+              data.submission.submissionNo,
+              WASHING_SECTION_ID,
+              editingWashingArea.id,
+              nextRecord,
+            )
+          } else {
+            createFreshWashingAreaRecord(data.submission.submissionNo, nextRecord)
+          }
           setWashingDialogOpen(false)
+          setEditingWashingArea(null)
           setFreshRevision((revision) => revision + 1)
         }}
       />
       <SubmissionCookingFormDialog
         open={cookingDialogOpen}
-        onOpenChange={setCookingDialogOpen}
+        onOpenChange={(open) => {
+          setCookingDialogOpen(open)
+          if (!open) setEditingCookingArea(null)
+        }}
+        initialValues={
+          editingCookingArea
+            ? {
+                code: editingCookingArea.code,
+                type: editingCookingArea.type,
+                area: parseAreaLabel(editingCookingArea.areaLabel),
+                status: editingCookingArea.status,
+                images: editingCookingArea.images.map((image) => image.url),
+                remark: editingCookingArea.remark,
+              }
+            : null
+        }
         onSubmit={(values) => {
-          createFreshCookingRecord(data.submission.submissionNo, {
+          const nextRecord = {
             code: values.code,
             type: values.type,
             areaLabel: formatAreaLabel(values.area),
@@ -1889,16 +2260,43 @@ export function SubmissionDetailsContent({
               url,
               alt: `${values.code} photo ${index + 1}`,
             })),
-          })
+          }
+          if (editingCookingArea) {
+            updateFreshSubmissionSectionRecord(
+              data.submission.submissionNo,
+              COOKING_SECTION_ID,
+              editingCookingArea.id,
+              nextRecord,
+            )
+          } else {
+            createFreshCookingRecord(data.submission.submissionNo, nextRecord)
+          }
           setCookingDialogOpen(false)
+          setEditingCookingArea(null)
           setFreshRevision((revision) => revision + 1)
         }}
       />
       <SubmissionDiningFormDialog
         open={diningDialogOpen}
-        onOpenChange={setDiningDialogOpen}
+        onOpenChange={(open) => {
+          setDiningDialogOpen(open)
+          if (!open) setEditingDiningArea(null)
+        }}
+        initialValues={
+          editingDiningArea
+            ? {
+                code: editingDiningArea.code,
+                type: editingDiningArea.type,
+                area: parseAreaLabel(editingDiningArea.areaLabel),
+                capacity: editingDiningArea.capacity,
+                status: editingDiningArea.status,
+                images: editingDiningArea.images.map((image) => image.url),
+                remark: editingDiningArea.remark,
+              }
+            : null
+        }
         onSubmit={(values) => {
-          createFreshDiningAreaRecord(data.submission.submissionNo, {
+          const nextRecord = {
             code: values.code,
             type: values.type,
             areaLabel: formatAreaLabel(values.area),
@@ -1911,16 +2309,40 @@ export function SubmissionDetailsContent({
               url,
               alt: `${values.code} photo ${index + 1}`,
             })),
-          })
+          }
+          if (editingDiningArea) {
+            updateFreshSubmissionSectionRecord(
+              data.submission.submissionNo,
+              DINING_SECTION_ID,
+              editingDiningArea.id,
+              nextRecord,
+            )
+          } else {
+            createFreshDiningAreaRecord(data.submission.submissionNo, nextRecord)
+          }
           setDiningDialogOpen(false)
+          setEditingDiningArea(null)
           setFreshRevision((revision) => revision + 1)
         }}
       />
       <SubmissionFirePointFormDialog
         open={firePointDialogOpen}
-        onOpenChange={setFirePointDialogOpen}
+        onOpenChange={(open) => {
+          setFirePointDialogOpen(open)
+          if (!open) setEditingFirePoint(null)
+        }}
+        initialValues={
+          editingFirePoint
+            ? {
+                code: editingFirePoint.code,
+                status: editingFirePoint.status,
+                images: editingFirePoint.images.map((image) => image.url),
+                remark: editingFirePoint.remark,
+              }
+            : null
+        }
         onSubmit={(values) => {
-          createFreshFirePointRecord(data.submission.submissionNo, {
+          const nextRecord = {
             code: values.code,
             status: values.status,
             issueCount: 0,
@@ -1930,16 +2352,42 @@ export function SubmissionDetailsContent({
               url,
               alt: `${values.code} photo ${index + 1}`,
             })),
-          })
+          }
+          if (editingFirePoint) {
+            updateFreshSubmissionSectionRecord(
+              data.submission.submissionNo,
+              FIRE_POINTS_SECTION_ID,
+              editingFirePoint.id,
+              nextRecord,
+            )
+          } else {
+            createFreshFirePointRecord(data.submission.submissionNo, nextRecord)
+          }
           setFirePointDialogOpen(false)
+          setEditingFirePoint(null)
           setFreshRevision((revision) => revision + 1)
         }}
       />
       <SubmissionAssemblyPointFormDialog
         open={assemblyPointDialogOpen}
-        onOpenChange={setAssemblyPointDialogOpen}
+        onOpenChange={(open) => {
+          setAssemblyPointDialogOpen(open)
+          if (!open) setEditingAssemblyPoint(null)
+        }}
+        initialValues={
+          editingAssemblyPoint
+            ? {
+                code: editingAssemblyPoint.code,
+                capacity: editingAssemblyPoint.capacity,
+                ...parseLocationLabel(editingAssemblyPoint.locationLabel),
+                status: editingAssemblyPoint.status,
+                images: editingAssemblyPoint.images.map((image) => image.url),
+                remark: editingAssemblyPoint.remark,
+              }
+            : null
+        }
         onSubmit={(values) => {
-          createFreshAssemblyPointRecord(data.submission.submissionNo, {
+          const nextRecord = {
             code: values.code,
             locationLabel: `${values.latitude}, ${values.longitude}`,
             capacity: values.capacity,
@@ -1951,16 +2399,41 @@ export function SubmissionDetailsContent({
               url,
               alt: `${values.code} photo ${index + 1}`,
             })),
-          })
+          }
+          if (editingAssemblyPoint) {
+            updateFreshSubmissionSectionRecord(
+              data.submission.submissionNo,
+              ASSEMBLY_POINTS_SECTION_ID,
+              editingAssemblyPoint.id,
+              nextRecord,
+            )
+          } else {
+            createFreshAssemblyPointRecord(data.submission.submissionNo, nextRecord)
+          }
           setAssemblyPointDialogOpen(false)
+          setEditingAssemblyPoint(null)
           setFreshRevision((revision) => revision + 1)
         }}
       />
       <SubmissionAlertSystemFormDialog
         open={alertSystemDialogOpen}
-        onOpenChange={setAlertSystemDialogOpen}
+        onOpenChange={(open) => {
+          setAlertSystemDialogOpen(open)
+          if (!open) setEditingAlertSystem(null)
+        }}
+        initialValues={
+          editingAlertSystem
+            ? {
+                code: editingAlertSystem.code,
+                type: editingAlertSystem.type,
+                status: editingAlertSystem.status,
+                images: editingAlertSystem.images.map((image) => image.url),
+                remark: editingAlertSystem.remark,
+              }
+            : null
+        }
         onSubmit={(values) => {
-          createFreshAlertSystemRecord(data.submission.submissionNo, {
+          const nextRecord = {
             code: values.code,
             type: values.type,
             status: values.status,
@@ -1971,16 +2444,42 @@ export function SubmissionDetailsContent({
               url,
               alt: `${values.code} photo ${index + 1}`,
             })),
-          })
+          }
+          if (editingAlertSystem) {
+            updateFreshSubmissionSectionRecord(
+              data.submission.submissionNo,
+              ALERT_SYSTEM_SECTION_ID,
+              editingAlertSystem.id,
+              nextRecord,
+            )
+          } else {
+            createFreshAlertSystemRecord(data.submission.submissionNo, nextRecord)
+          }
           setAlertSystemDialogOpen(false)
+          setEditingAlertSystem(null)
           setFreshRevision((revision) => revision + 1)
         }}
       />
       <SubmissionFencingFormDialog
         open={fencingDialogOpen}
-        onOpenChange={setFencingDialogOpen}
+        onOpenChange={(open) => {
+          setFencingDialogOpen(open)
+          if (!open) setEditingFencing(null)
+        }}
+        initialValues={
+          editingFencing
+            ? {
+                code: editingFencing.code,
+                type: editingFencing.type,
+                lengthMeters: editingFencing.lengthMeters,
+                status: editingFencing.status,
+                images: editingFencing.images.map((image) => image.url),
+                remark: editingFencing.remark,
+              }
+            : null
+        }
         onSubmit={(values) => {
-          createFreshFencingRecord(data.submission.submissionNo, {
+          const nextRecord = {
             code: values.code,
             type: values.type,
             lengthMeters: values.lengthMeters,
@@ -1992,16 +2491,43 @@ export function SubmissionDetailsContent({
               url,
               alt: `${values.code} photo ${index + 1}`,
             })),
-          })
+          }
+          if (editingFencing) {
+            updateFreshSubmissionSectionRecord(
+              data.submission.submissionNo,
+              FENCING_SECTION_ID,
+              editingFencing.id,
+              nextRecord,
+            )
+          } else {
+            createFreshFencingRecord(data.submission.submissionNo, nextRecord)
+          }
           setFencingDialogOpen(false)
+          setEditingFencing(null)
           setFreshRevision((revision) => revision + 1)
         }}
       />
       <SubmissionROPlantFormDialog
         open={roPlantDialogOpen}
-        onOpenChange={setRoPlantDialogOpen}
+        onOpenChange={(open) => {
+          setRoPlantDialogOpen(open)
+          if (!open) setEditingROPlant(null)
+        }}
+        initialValues={
+          editingROPlant
+            ? {
+                code: editingROPlant.code,
+                area: parseAreaLabel(editingROPlant.areaLabel),
+                capacityKL: editingROPlant.capacityKL,
+                rejectWaterKL: editingROPlant.rejectWaterKL,
+                status: editingROPlant.status,
+                images: editingROPlant.images.map((image) => image.url),
+                remark: editingROPlant.remark,
+              }
+            : null
+        }
         onSubmit={(values) => {
-          createFreshROPlantRecord(data.submission.submissionNo, {
+          const nextRecord = {
             code: values.code,
             areaLabel: formatAreaLabel(values.area),
             capacityKL: values.capacityKL,
@@ -2014,16 +2540,42 @@ export function SubmissionDetailsContent({
               url,
               alt: `${values.code} photo ${index + 1}`,
             })),
-          })
+          }
+          if (editingROPlant) {
+            updateFreshSubmissionSectionRecord(
+              data.submission.submissionNo,
+              RO_PLANT_SECTION_ID,
+              editingROPlant.id,
+              nextRecord,
+            )
+          } else {
+            createFreshROPlantRecord(data.submission.submissionNo, nextRecord)
+          }
           setRoPlantDialogOpen(false)
+          setEditingROPlant(null)
           setFreshRevision((revision) => revision + 1)
         }}
       />
       <SubmissionSTPFormDialog
         open={stpDialogOpen}
-        onOpenChange={setStpDialogOpen}
+        onOpenChange={(open) => {
+          setStpDialogOpen(open)
+          if (!open) setEditingSTP(null)
+        }}
+        initialValues={
+          editingSTP
+            ? {
+                code: editingSTP.code,
+                area: parseAreaLabel(editingSTP.areaLabel),
+                capacityKL: editingSTP.capacityKL,
+                status: editingSTP.status,
+                images: editingSTP.images.map((image) => image.url),
+                remark: editingSTP.remark,
+              }
+            : null
+        }
         onSubmit={(values) => {
-          createFreshSTPRecord(data.submission.submissionNo, {
+          const nextRecord = {
             code: values.code,
             areaLabel: formatAreaLabel(values.area),
             capacityKL: values.capacityKL,
@@ -2035,16 +2587,41 @@ export function SubmissionDetailsContent({
               url,
               alt: `${values.code} photo ${index + 1}`,
             })),
-          })
+          }
+          if (editingSTP) {
+            updateFreshSubmissionSectionRecord(
+              data.submission.submissionNo,
+              STP_SECTION_ID,
+              editingSTP.id,
+              nextRecord,
+            )
+          } else {
+            createFreshSTPRecord(data.submission.submissionNo, nextRecord)
+          }
           setStpDialogOpen(false)
+          setEditingSTP(null)
           setFreshRevision((revision) => revision + 1)
         }}
       />
       <SubmissionOWCFormDialog
         open={owcDialogOpen}
-        onOpenChange={setOwcDialogOpen}
+        onOpenChange={(open) => {
+          setOwcDialogOpen(open)
+          if (!open) setEditingOWC(null)
+        }}
+        initialValues={
+          editingOWC
+            ? {
+                code: editingOWC.code,
+                capacityKG: editingOWC.capacityKG,
+                status: editingOWC.status,
+                images: editingOWC.images.map((image) => image.url),
+                remark: editingOWC.remark,
+              }
+            : null
+        }
         onSubmit={(values) => {
-          createFreshOWCRecord(data.submission.submissionNo, {
+          const nextRecord = {
             code: values.code,
             capacityKG: values.capacityKG,
             status: values.status,
@@ -2055,16 +2632,41 @@ export function SubmissionDetailsContent({
               url,
               alt: `${values.code} photo ${index + 1}`,
             })),
-          })
+          }
+          if (editingOWC) {
+            updateFreshSubmissionSectionRecord(
+              data.submission.submissionNo,
+              OWC_SECTION_ID,
+              editingOWC.id,
+              nextRecord,
+            )
+          } else {
+            createFreshOWCRecord(data.submission.submissionNo, nextRecord)
+          }
           setOwcDialogOpen(false)
+          setEditingOWC(null)
           setFreshRevision((revision) => revision + 1)
         }}
       />
       <SubmissionGeneratorRoomFormDialog
         open={generatorRoomDialogOpen}
-        onOpenChange={setGeneratorRoomDialogOpen}
+        onOpenChange={(open) => {
+          setGeneratorRoomDialogOpen(open)
+          if (!open) setEditingGeneratorRoom(null)
+        }}
+        initialValues={
+          editingGeneratorRoom
+            ? {
+                code: editingGeneratorRoom.code,
+                area: parseAreaLabel(editingGeneratorRoom.areaLabel),
+                status: editingGeneratorRoom.status,
+                images: editingGeneratorRoom.images.map((image) => image.url),
+                remark: editingGeneratorRoom.remark,
+              }
+            : null
+        }
         onSubmit={(values) => {
-          createFreshGeneratorRoomRecord(data.submission.submissionNo, {
+          const nextRecord = {
             code: values.code,
             areaLabel: formatAreaLabel(values.area),
             status: values.status,
@@ -2075,16 +2677,41 @@ export function SubmissionDetailsContent({
               url,
               alt: `${values.code} photo ${index + 1}`,
             })),
-          })
+          }
+          if (editingGeneratorRoom) {
+            updateFreshSubmissionSectionRecord(
+              data.submission.submissionNo,
+              GENERATOR_SECTION_ID,
+              editingGeneratorRoom.id,
+              nextRecord,
+            )
+          } else {
+            createFreshGeneratorRoomRecord(data.submission.submissionNo, nextRecord)
+          }
           setGeneratorRoomDialogOpen(false)
+          setEditingGeneratorRoom(null)
           setFreshRevision((revision) => revision + 1)
         }}
       />
       <SubmissionMedicalRoomFormDialog
         open={medicalRoomDialogOpen}
-        onOpenChange={setMedicalRoomDialogOpen}
+        onOpenChange={(open) => {
+          setMedicalRoomDialogOpen(open)
+          if (!open) setEditingMedicalRoom(null)
+        }}
+        initialValues={
+          editingMedicalRoom
+            ? {
+                code: editingMedicalRoom.code,
+                area: parseAreaLabel(editingMedicalRoom.areaLabel),
+                status: editingMedicalRoom.status,
+                images: editingMedicalRoom.images.map((image) => image.url),
+                remark: editingMedicalRoom.remark,
+              }
+            : null
+        }
         onSubmit={(values) => {
-          createFreshMedicalRoomRecord(data.submission.submissionNo, {
+          const nextRecord = {
             code: values.code,
             areaLabel: formatAreaLabel(values.area),
             status: values.status,
@@ -2095,16 +2722,45 @@ export function SubmissionDetailsContent({
               url,
               alt: `${values.code} photo ${index + 1}`,
             })),
-          })
+          }
+          if (editingMedicalRoom) {
+            updateFreshSubmissionSectionRecord(
+              data.submission.submissionNo,
+              MEDICAL_ROOM_SECTION_ID,
+              editingMedicalRoom.id,
+              nextRecord,
+            )
+          } else {
+            createFreshMedicalRoomRecord(data.submission.submissionNo, nextRecord)
+          }
           setMedicalRoomDialogOpen(false)
+          setEditingMedicalRoom(null)
           setFreshRevision((revision) => revision + 1)
         }}
       />
       <SubmissionDoctorFormDialog
         open={doctorDialogOpen}
-        onOpenChange={setDoctorDialogOpen}
+        onOpenChange={(open) => {
+          setDoctorDialogOpen(open)
+          if (!open) setEditingDoctor(null)
+        }}
+        initialValues={
+          editingDoctor
+            ? {
+                name: editingDoctor.name,
+                mobileNumber: editingDoctor.mobileNumber,
+                qualification: editingDoctor.qualification,
+                specialization: editingDoctor.specialization,
+                registrationNumber: editingDoctor.registrationNumber,
+                visitSchedule: editingDoctor.visitSchedule,
+                status: editingDoctor.status,
+                images: editingDoctor.images.map((image) => image.url),
+                remark: editingDoctor.remark,
+              }
+            : null
+        }
         onSubmit={(values) => {
-          createFreshDoctorRecord(data.submission.submissionNo, {
+          const nextRecord = {
             name: values.name,
             mobileNumber: values.mobileNumber,
             qualification: values.qualification,
@@ -2119,16 +2775,44 @@ export function SubmissionDetailsContent({
               url,
               alt: `${values.name} photo ${index + 1}`,
             })),
-          })
+          }
+          if (editingDoctor) {
+            updateFreshSubmissionSectionRecord(
+              data.submission.submissionNo,
+              MEDICAL_DOCTOR_SECTION_ID,
+              editingDoctor.id,
+              nextRecord,
+            )
+          } else {
+            createFreshDoctorRecord(data.submission.submissionNo, nextRecord)
+          }
           setDoctorDialogOpen(false)
+          setEditingDoctor(null)
           setFreshRevision((revision) => revision + 1)
         }}
       />
       <SubmissionNurseFormDialog
         open={nurseDialogOpen}
-        onOpenChange={setNurseDialogOpen}
+        onOpenChange={(open) => {
+          setNurseDialogOpen(open)
+          if (!open) setEditingNurse(null)
+        }}
+        initialValues={
+          editingNurse
+            ? {
+                name: editingNurse.name,
+                mobileNumber: editingNurse.mobileNumber,
+                qualification: editingNurse.qualification,
+                registrationNumber: editingNurse.registrationNumber,
+                visitSchedule: editingNurse.visitSchedule,
+                status: editingNurse.status,
+                images: editingNurse.images.map((image) => image.url),
+                remark: editingNurse.remark,
+              }
+            : null
+        }
         onSubmit={(values) => {
-          createFreshNurseRecord(data.submission.submissionNo, {
+          const nextRecord = {
             name: values.name,
             mobileNumber: values.mobileNumber,
             qualification: values.qualification,
@@ -2142,16 +2826,44 @@ export function SubmissionDetailsContent({
               url,
               alt: `${values.name} photo ${index + 1}`,
             })),
-          })
+          }
+          if (editingNurse) {
+            updateFreshSubmissionSectionRecord(
+              data.submission.submissionNo,
+              MEDICAL_NURSE_SECTION_ID,
+              editingNurse.id,
+              nextRecord,
+            )
+          } else {
+            createFreshNurseRecord(data.submission.submissionNo, nextRecord)
+          }
           setNurseDialogOpen(false)
+          setEditingNurse(null)
           setFreshRevision((revision) => revision + 1)
         }}
       />
       <SubmissionFirstAiderFormDialog
         open={firstAiderDialogOpen}
-        onOpenChange={setFirstAiderDialogOpen}
+        onOpenChange={(open) => {
+          setFirstAiderDialogOpen(open)
+          if (!open) setEditingFirstAider(null)
+        }}
+        initialValues={
+          editingFirstAider
+            ? {
+                name: editingFirstAider.name,
+                mobileNumber: editingFirstAider.mobileNumber,
+                qualification: editingFirstAider.qualification,
+                certificationNumber: editingFirstAider.certificationNumber,
+                certificationExpiryLabel: editingFirstAider.certificationExpiryLabel,
+                status: editingFirstAider.status,
+                images: editingFirstAider.images.map((image) => image.url),
+                remark: editingFirstAider.remark,
+              }
+            : null
+        }
         onSubmit={(values) => {
-          createFreshFirstAiderRecord(data.submission.submissionNo, {
+          const nextRecord = {
             name: values.name,
             mobileNumber: values.mobileNumber,
             qualification: values.qualification,
@@ -2165,16 +2877,43 @@ export function SubmissionDetailsContent({
               url,
               alt: `${values.name} photo ${index + 1}`,
             })),
-          })
+          }
+          if (editingFirstAider) {
+            updateFreshSubmissionSectionRecord(
+              data.submission.submissionNo,
+              MEDICAL_FIRST_AIDER_SECTION_ID,
+              editingFirstAider.id,
+              nextRecord,
+            )
+          } else {
+            createFreshFirstAiderRecord(data.submission.submissionNo, nextRecord)
+          }
           setFirstAiderDialogOpen(false)
+          setEditingFirstAider(null)
           setFreshRevision((revision) => revision + 1)
         }}
       />
       <SubmissionAmbulanceFormDialog
         open={ambulanceDialogOpen}
-        onOpenChange={setAmbulanceDialogOpen}
+        onOpenChange={(open) => {
+          setAmbulanceDialogOpen(open)
+          if (!open) setEditingAmbulance(null)
+        }}
+        initialValues={
+          editingAmbulance
+            ? {
+                code: editingAmbulance.code,
+                vehicleNumber: editingAmbulance.vehicleNumber,
+                driverName: editingAmbulance.driverName,
+                driverMobile: editingAmbulance.driverMobile,
+                status: editingAmbulance.status,
+                images: editingAmbulance.images.map((image) => image.url),
+                remark: editingAmbulance.remark,
+              }
+            : null
+        }
         onSubmit={(values) => {
-          createFreshAmbulanceRecord(data.submission.submissionNo, {
+          const nextRecord = {
             code: values.code,
             vehicleNumber: values.vehicleNumber,
             driverName: values.driverName,
@@ -2187,8 +2926,19 @@ export function SubmissionDetailsContent({
               url,
               alt: `${values.code} photo ${index + 1}`,
             })),
-          })
+          }
+          if (editingAmbulance) {
+            updateFreshSubmissionSectionRecord(
+              data.submission.submissionNo,
+              MEDICAL_AMBULANCE_SECTION_ID,
+              editingAmbulance.id,
+              nextRecord,
+            )
+          } else {
+            createFreshAmbulanceRecord(data.submission.submissionNo, nextRecord)
+          }
           setAmbulanceDialogOpen(false)
+          setEditingAmbulance(null)
           setFreshRevision((revision) => revision + 1)
         }}
       />
@@ -2235,9 +2985,23 @@ export function SubmissionDetailsContent({
       />
       <SubmissionCrecheFormDialog
         open={crecheDialogOpen}
-        onOpenChange={setCrecheDialogOpen}
+        onOpenChange={(open) => {
+          setCrecheDialogOpen(open)
+          if (!open) setEditingCreche(null)
+        }}
+        initialValues={
+          editingCreche
+            ? {
+                code: editingCreche.code,
+                area: parseAreaLabel(editingCreche.areaLabel),
+                status: editingCreche.status,
+                images: editingCreche.images.map((image) => image.url),
+                remark: editingCreche.remark,
+              }
+            : null
+        }
         onSubmit={(values) => {
-          createFreshCrecheRecord(data.submission.submissionNo, {
+          const nextRecord = {
             code: values.code,
             areaLabel: formatAreaLabel(values.area),
             status: values.status,
@@ -2248,16 +3012,44 @@ export function SubmissionDetailsContent({
               url,
               alt: `${values.code} photo ${index + 1}`,
             })),
-          })
+          }
+          if (editingCreche) {
+            updateFreshSubmissionSectionRecord(
+              data.submission.submissionNo,
+              CRECHE_SECTION_ID,
+              editingCreche.id,
+              nextRecord,
+            )
+          } else {
+            createFreshCrecheRecord(data.submission.submissionNo, nextRecord)
+          }
           setCrecheDialogOpen(false)
+          setEditingCreche(null)
           setFreshRevision((revision) => revision + 1)
         }}
       />
       <SubmissionPestControlFormDialog
         open={pestControlDialogOpen}
-        onOpenChange={setPestControlDialogOpen}
+        onOpenChange={(open) => {
+          setPestControlDialogOpen(open)
+          if (!open) setEditingPestControl(null)
+        }}
+        initialValues={
+          editingPestControl
+            ? {
+                code: editingPestControl.code,
+                type: editingPestControl.type,
+                scheduledDateLabel: editingPestControl.scheduledDateLabel,
+                conductedDateLabel: editingPestControl.conductedDateLabel,
+                conductedBy: editingPestControl.conductedBy,
+                status: editingPestControl.status,
+                images: editingPestControl.images.map((image) => image.url),
+                remark: editingPestControl.remark,
+              }
+            : null
+        }
         onSubmit={(values) => {
-          createFreshPestControlRecord(data.submission.submissionNo, {
+          const nextRecord = {
             code: values.code,
             type: values.type,
             scheduledDateLabel: values.scheduledDateLabel,
@@ -2271,8 +3063,19 @@ export function SubmissionDetailsContent({
               url,
               alt: `${values.code} photo ${index + 1}`,
             })),
-          })
+          }
+          if (editingPestControl) {
+            updateFreshSubmissionSectionRecord(
+              data.submission.submissionNo,
+              PEST_CONTROL_SECTION_ID,
+              editingPestControl.id,
+              nextRecord,
+            )
+          } else {
+            createFreshPestControlRecord(data.submission.submissionNo, nextRecord)
+          }
           setPestControlDialogOpen(false)
+          setEditingPestControl(null)
           setFreshRevision((revision) => revision + 1)
         }}
       />
@@ -2342,6 +3145,33 @@ export function SubmissionDetailsContent({
           setFreshRevision((revision) => revision + 1)
         }}
       />
+
+      {canRaiseFieldIssues(userRole) ? (
+        <SubmissionRaiseIssueFormDialog
+          open={raiseIssueOpen}
+          onOpenChange={(open) => {
+            setRaiseIssueOpen(open)
+            if (!open) {
+              setRaiseIssueContext(null)
+            }
+          }}
+          context={raiseIssueContext}
+          campName={data.campName}
+          submissionNo={submissionNo}
+          submissionVersion={submissionVersion}
+          onSubmit={handleSubmitRaiseIssue}
+        />
+      ) : null}
+      {canViewFieldIssues(userRole) ? (
+        <SubmissionFieldIssuesDialog
+          open={fieldIssuesOpen}
+          onOpenChange={setFieldIssuesOpen}
+          fieldLabel={fieldIssuesLabel}
+          fieldSection={fieldIssuesSection}
+          issues={fieldIssuesList}
+          onViewIssue={onViewIssue}
+        />
+      ) : null}
     </div>
   )
 }

@@ -2,10 +2,14 @@ import { ChevronRightIcon } from "lucide-react"
 import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
 import { SubmissionBlockIssuesSection } from "@/modules/camp-management/components/submissions/page/submission-block-issues-section"
+import { reviewerFieldRowProps } from "@/modules/camp-management/components/submissions/page/submission-reviewer-field-helpers"
+import { SubmissionReviewerFieldRow } from "@/modules/camp-management/components/submissions/page/submission-reviewer-field-row"
 import { SubmissionSanitationComponentsSection } from "@/modules/camp-management/components/submissions/page/submission-sanitation-components-section"
 import { SubmissionSubmittedImages } from "@/modules/camp-management/components/submissions/page/submission-submitted-images"
 import { getSubmissionSTPComponents } from "@/modules/camp-management/data/mock-submission-utilities-data"
 import { getSubmissionSTPIssues } from "@/modules/camp-management/data/mock-submission-utilities-issues-data"
+import type { UserRole } from "@/types/auth"
+import type { FieldIssueContext } from "@/modules/camp-management/data/submission-review-issues-store"
 import type { CampIssue } from "@/modules/camp-management/types/camp-issues"
 import {
   SUBMISSION_STP_COMPONENT_FIELDS,
@@ -14,6 +18,8 @@ import {
 } from "@/modules/camp-management/types/submission-utilities"
 import { cn } from "@/lib/utils"
 
+const UTILITIES_SECTION_GROUP = "Utilities"
+
 export function SubmissionSTPDetailPanel({
   stp,
   isFreshDraft = false,
@@ -21,26 +27,61 @@ export function SubmissionSTPDetailPanel({
   focusIssues,
   onBack,
   onViewIssue,
+  userRole,
+  onRaiseIssue,
+  onViewFieldIssues,
 }: {
   stp: SubmissionSTPRow
   isFreshDraft?: boolean
   submissionNo: string
   focusIssues?: boolean
-  onBack: () => void
+  onBack?: () => void
   onViewIssue?: (issue: CampIssue) => void
+  userRole?: UserRole
+  onRaiseIssue?: (context: FieldIssueContext) => void
+  onViewFieldIssues?: (fieldSection: string, fieldLabel: string, issues: CampIssue[]) => void
 }) {
   const issues = getSubmissionSTPIssues(submissionNo, stp.id)
+  const reviewerHandlers = {
+    userRole,
+    onRaiseIssue,
+    onViewFieldIssues,
+  }
+  const recordName = `STP ${stp.code}`
+
+  const field = (label: string, value: string, options?: { danger?: boolean; className?: string }) =>
+    !isFreshDraft && userRole ? (
+      <SubmissionReviewerFieldRow
+        key={label}
+        label={label}
+        value={value}
+        danger={options?.danger}
+        className={options?.className}
+        {...reviewerFieldRowProps(issues, UTILITIES_SECTION_GROUP, recordName, label, reviewerHandlers)}
+      />
+    ) : (
+      <DetailPill
+        key={label}
+        label={label}
+        value={value}
+        danger={options?.danger}
+        className={options?.className}
+      />
+    )
+
   const components = getSubmissionSTPComponents(submissionNo, stp.id)
 
   return (
     <div className="space-y-4">
-      <nav className="flex flex-wrap items-center gap-1 text-sm text-muted-foreground">
-        <button type="button" className="hover:text-foreground" onClick={onBack}>
-          STP
-        </button>
-        <ChevronRightIcon className="size-3.5" />
-        <span className="font-medium text-foreground">{stp.code}</span>
-      </nav>
+      {onBack ? (
+        <nav className="flex flex-wrap items-center gap-1 text-sm text-muted-foreground">
+          <button type="button" className="hover:text-foreground" onClick={onBack}>
+            STP
+          </button>
+          <ChevronRightIcon className="size-3.5" />
+          <span className="font-medium text-foreground">{stp.code}</span>
+        </nav>
+      ) : null}
 
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div>
@@ -51,12 +92,10 @@ export function SubmissionSTPDetailPanel({
       </div>
 
       <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
-        <DetailPill label="Code" value={stp.code} />
-        <DetailPill label="Area" value={stp.areaLabel} />
-        <DetailPill label="Capacity (KL)" value={stp.capacityKL.toString()} />
-        {!isFreshDraft ? (
-          <DetailPill label="Issues" value={stp.issueCount.toString()} danger={stp.issueCount > 0} />
-        ) : null}
+        {field("Code", stp.code)}
+        {field("Area", stp.areaLabel)}
+        {field("Capacity (KL)", stp.capacityKL.toString())}
+        {!isFreshDraft ? field("Issues", stp.issueCount.toString(), { danger: stp.issueCount > 0 }) : null}
       </div>
 
       <SubmissionSubmittedImages images={stp.images} />
@@ -78,6 +117,10 @@ export function SubmissionSTPDetailPanel({
             pump: components.pump,
             power: components.power,
           }}
+          sectionGroup={UTILITIES_SECTION_GROUP}
+          recordName={recordName}
+          recordIssues={issues}
+          reviewerHandlers={reviewerHandlers}
         />
       ) : null}
 
@@ -115,13 +158,15 @@ function DetailPill({
   label,
   value,
   danger,
+  className,
 }: {
   label: string
   value: string
   danger?: boolean
+  className?: string
 }) {
   return (
-    <div className="rounded-lg border bg-muted/20 px-3 py-2">
+    <div className={cn("rounded-lg border bg-muted/20 px-3 py-2", className)}>
       <p className="text-xs text-muted-foreground">{label}</p>
       <p className={cn("text-sm font-semibold", danger && "text-red-600")}>{value}</p>
     </div>

@@ -2,10 +2,14 @@ import { ChevronRightIcon } from "lucide-react"
 import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
 import { SubmissionBlockIssuesSection } from "@/modules/camp-management/components/submissions/page/submission-block-issues-section"
+import { reviewerFieldRowProps } from "@/modules/camp-management/components/submissions/page/submission-reviewer-field-helpers"
+import { SubmissionReviewerFieldRow } from "@/modules/camp-management/components/submissions/page/submission-reviewer-field-row"
 import { SubmissionSanitationComponentsSection } from "@/modules/camp-management/components/submissions/page/submission-sanitation-components-section"
 import { SubmissionSubmittedImages } from "@/modules/camp-management/components/submissions/page/submission-submitted-images"
 import { getSubmissionFencingComponents } from "@/modules/camp-management/data/mock-submission-safety-data"
 import { getSubmissionFencingIssues } from "@/modules/camp-management/data/mock-submission-safety-issues-data"
+import type { UserRole } from "@/types/auth"
+import type { FieldIssueContext } from "@/modules/camp-management/data/submission-review-issues-store"
 import type { CampIssue } from "@/modules/camp-management/types/camp-issues"
 import {
   FACILITY_STATUS_LABELS,
@@ -15,6 +19,8 @@ import {
 } from "@/modules/camp-management/types/submission-safety"
 import { cn } from "@/lib/utils"
 
+const SAFETY_SECTION_GROUP = "Safety"
+
 export function SubmissionFencingDetailPanel({
   fencing,
   isFreshDraft = false,
@@ -22,6 +28,9 @@ export function SubmissionFencingDetailPanel({
   focusIssues,
   onBack,
   onViewIssue,
+  userRole,
+  onRaiseIssue,
+  onViewFieldIssues,
 }: {
   fencing: SubmissionFencingRow
   isFreshDraft?: boolean
@@ -29,8 +38,38 @@ export function SubmissionFencingDetailPanel({
   focusIssues?: boolean
   onBack: () => void
   onViewIssue?: (issue: CampIssue) => void
+  userRole?: UserRole
+  onRaiseIssue?: (context: FieldIssueContext) => void
+  onViewFieldIssues?: (fieldSection: string, fieldLabel: string, issues: CampIssue[]) => void
 }) {
   const issues = getSubmissionFencingIssues(submissionNo, fencing.id)
+  const reviewerHandlers = {
+    userRole,
+    onRaiseIssue,
+    onViewFieldIssues,
+  }
+  const recordName = `Fencing ${fencing.code}`
+
+  const field = (label: string, value: string, options?: { danger?: boolean; className?: string }) =>
+    !isFreshDraft && userRole ? (
+      <SubmissionReviewerFieldRow
+        key={label}
+        label={label}
+        value={value}
+        danger={options?.danger}
+        className={options?.className}
+        {...reviewerFieldRowProps(issues, SAFETY_SECTION_GROUP, recordName, label, reviewerHandlers)}
+      />
+    ) : (
+      <DetailPill
+        key={label}
+        label={label}
+        value={value}
+        danger={options?.danger}
+        className={options?.className}
+      />
+    )
+
   const components = getSubmissionFencingComponents(submissionNo, fencing.id)
 
   return (
@@ -52,12 +91,10 @@ export function SubmissionFencingDetailPanel({
       </div>
 
       <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
-        <DetailPill label="Code" value={fencing.code} />
-        <DetailPill label="Type" value={FENCING_TYPE_LABELS[fencing.type]} />
-        <DetailPill label="Length (m)" value={fencing.lengthMeters.toString()} />
-        {!isFreshDraft ? (
-          <DetailPill label="Issues" value={fencing.issueCount.toString()} danger={fencing.issueCount > 0} />
-        ) : null}
+        {field("Code", fencing.code)}
+        {field("Type", FENCING_TYPE_LABELS[fencing.type])}
+        {field("Length (m)", fencing.lengthMeters.toString())}
+        {!isFreshDraft ? field("Issues", fencing.issueCount.toString(), { danger: fencing.issueCount > 0 }) : null}
       </div>
 
       <SubmissionSubmittedImages images={fencing.images} />
@@ -77,6 +114,10 @@ export function SubmissionFencingDetailPanel({
             gate: components.gate,
             light: components.light,
           }}
+          sectionGroup={SAFETY_SECTION_GROUP}
+          recordName={recordName}
+          recordIssues={issues}
+          reviewerHandlers={reviewerHandlers}
         />
       ) : null}
 
@@ -114,13 +155,15 @@ function DetailPill({
   label,
   value,
   danger,
+  className,
 }: {
   label: string
   value: string
   danger?: boolean
+  className?: string
 }) {
   return (
-    <div className="rounded-lg border bg-muted/20 px-3 py-2">
+    <div className={cn("rounded-lg border bg-muted/20 px-3 py-2", className)}>
       <p className="text-xs text-muted-foreground">{label}</p>
       <p className={cn("text-sm font-semibold", danger && "text-red-600")}>{value}</p>
     </div>

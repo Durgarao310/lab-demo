@@ -22,31 +22,44 @@ export function SubmissionDiningFormDialog({
   open,
   onOpenChange,
   onSubmit,
+  initialValues,
 }: {
   open: boolean
   onOpenChange: (open: boolean) => void
   onSubmit: (values: SubmissionDiningSchemaValues) => void
+  initialValues?: SubmissionDiningSchemaValues | null
 }) {
   const [photos, setPhotos] = useState<File[] | null>(null)
   const [status, setStatus] = useState<SubmissionFacilityStatus>("active")
   const [type, setType] = useState<SubmissionFoodFacilityType>("open")
   const [submitting, setSubmitting] = useState(false)
+  const isEditing = Boolean(initialValues)
 
   useEffect(() => {
-    if (!open) {
+    if (open) {
       setPhotos(null)
-      setStatus("active")
-      setType("open")
+      setStatus(initialValues?.status ?? "active")
+      setType(initialValues?.type ?? "open")
       setSubmitting(false)
+      return
     }
-  }, [open])
+
+    setPhotos(null)
+    setStatus("active")
+    setType("open")
+    setSubmitting(false)
+  }, [initialValues, open])
 
   return (
     <AppDialog
       open={open}
       onOpenChange={onOpenChange}
-      title="Create dining area"
-      description="Contractor must enter the dining area details before this record is added."
+      title={isEditing ? "Edit dining area" : "Create dining area"}
+      description={
+        isEditing
+          ? "Contractor can update the draft dining area details before submission."
+          : "Contractor must enter the dining area details before this record is added."
+      }
       size="2xl"
       footer={
         <>
@@ -54,7 +67,7 @@ export function SubmissionDiningFormDialog({
             Cancel
           </Button>
           <Button form="submission-dining-form" type="submit" disabled={submitting}>
-            {submitting ? "Saving..." : "Save dining area"}
+            {submitting ? "Saving..." : isEditing ? "Update dining area" : "Save dining area"}
           </Button>
         </>
       }
@@ -72,7 +85,9 @@ export function SubmissionDiningFormDialog({
               capacity: Number(formData.get("capacity") ?? 0),
               type,
               status,
-              images: await Promise.all((photos ?? []).map(readFileAsDataUrl)),
+              images: photos?.length
+                ? await Promise.all(photos.map(readFileAsDataUrl))
+                : (initialValues?.images ?? []),
               remark: String(formData.get("remark") ?? "") || undefined,
               area: {
                 totalAreaSqFt:
@@ -91,7 +106,7 @@ export function SubmissionDiningFormDialog({
       >
         <div className="grid gap-4 lg:grid-cols-2">
           <Field label="Dining code">
-            <Input name="code" placeholder="DIN-001" required />
+            <Input name="code" placeholder="DIN-001" defaultValue={initialValues?.code} required />
           </Field>
           <Field label="Type">
             <select value={type} onChange={(e) => setType(e.target.value as SubmissionFoodFacilityType)} className="h-8 w-full rounded-lg border border-input bg-transparent px-2.5 py-1 text-sm outline-none focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50">
@@ -100,10 +115,10 @@ export function SubmissionDiningFormDialog({
             </select>
           </Field>
           <Field label="Capacity">
-            <Input name="capacity" type="number" min="0" required />
+            <Input name="capacity" type="number" min="0" defaultValue={initialValues?.capacity} required />
           </Field>
           <Field label="Total area (sq ft)">
-            <Input name="totalAreaSqFt" type="number" min="0" required />
+            <Input name="totalAreaSqFt" type="number" min="0" defaultValue={initialValues?.area.totalAreaSqFt} required />
           </Field>
           <Field label="Status">
             <select value={status} onChange={(e) => setStatus(e.target.value as SubmissionFacilityStatus)} className="h-8 w-full rounded-lg border border-input bg-transparent px-2.5 py-1 text-sm outline-none focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50">
@@ -114,16 +129,16 @@ export function SubmissionDiningFormDialog({
           </Field>
         </div>
         <div className="grid gap-4 lg:grid-cols-3">
-          <Field label="Length"><Input name="length" type="number" min="0" required /></Field>
-          <Field label="Width"><Input name="width" type="number" min="0" required /></Field>
+          <Field label="Length"><Input name="length" type="number" min="0" defaultValue={initialValues?.area.length} required /></Field>
+          <Field label="Width"><Input name="width" type="number" min="0" defaultValue={initialValues?.area.width} required /></Field>
           <Field label="Unit">
-            <select name="unit" defaultValue="sqft" className="h-8 w-full rounded-lg border border-input bg-transparent px-2.5 py-1 text-sm outline-none focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50">
+            <select name="unit" defaultValue={initialValues?.area.unit ?? "sqft"} className="h-8 w-full rounded-lg border border-input bg-transparent px-2.5 py-1 text-sm outline-none focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50">
               <option value="sqft">sqft</option><option value="sqm">sqm</option><option value="acre">acre</option><option value="hectare">hectare</option>
             </select>
           </Field>
         </div>
         <Field label="Upload images"><FileUploadPreview photos={photos} setPhotos={setPhotos} /></Field>
-        <Field label="Remark"><Textarea name="remark" placeholder="Add contractor notes" /></Field>
+        <Field label="Remark"><Textarea name="remark" placeholder="Add contractor notes" defaultValue={initialValues?.remark} /></Field>
       </form>
     </AppDialog>
   )

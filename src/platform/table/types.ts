@@ -58,6 +58,8 @@ export type ColumnConfig<TData> = {
   meta?: Record<string, unknown>
   format?: string
   badgeVariant?: (value: unknown) => "default" | "secondary" | "destructive" | "outline"
+  badgeLabel?: (value: unknown) => string
+  badgeClassName?: (value: unknown) => string | undefined
 }
 
 export type DataTableConfig<TData> = {

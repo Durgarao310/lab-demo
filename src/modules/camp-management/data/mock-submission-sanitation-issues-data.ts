@@ -1,3 +1,4 @@
+import { mergeRecordReviewIssues } from "@/modules/camp-management/data/submission-review-issues-store"
 import type { CampIssue } from "@/modules/camp-management/types/camp-issues"
 
 const SUB_0005_TOILET_ISSUES: Record<string, CampIssue[]> = {
@@ -146,9 +147,9 @@ export function getSubmissionToiletIssues(
   toiletId: string,
 ): CampIssue[] {
   if (submissionNo !== "SUB-0005") {
-    return []
+    return mergeRecordReviewIssues([], submissionNo)
   }
-  return SUB_0005_TOILET_ISSUES[toiletId] ?? []
+  return mergeRecordReviewIssues(SUB_0005_TOILET_ISSUES[toiletId] ?? [], submissionNo)
 }
 
 export function getSubmissionBathroomIssues(
@@ -156,9 +157,9 @@ export function getSubmissionBathroomIssues(
   bathroomId: string,
 ): CampIssue[] {
   if (submissionNo !== "SUB-0005") {
-    return []
+    return mergeRecordReviewIssues([], submissionNo)
   }
-  return SUB_0005_BATHROOM_ISSUES[bathroomId] ?? []
+  return mergeRecordReviewIssues(SUB_0005_BATHROOM_ISSUES[bathroomId] ?? [], submissionNo)
 }
 
 export function getSubmissionWashingIssues(
@@ -166,7 +167,7 @@ export function getSubmissionWashingIssues(
   washingId: string,
 ): CampIssue[] {
   if (submissionNo !== "SUB-0005") {
-    return []
+    return mergeRecordReviewIssues([], submissionNo)
   }
-  return SUB_0005_WASHING_ISSUES[washingId] ?? []
+  return mergeRecordReviewIssues(SUB_0005_WASHING_ISSUES[washingId] ?? [], submissionNo)
 }

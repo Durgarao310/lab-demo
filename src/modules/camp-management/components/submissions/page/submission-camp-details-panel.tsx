@@ -1,5 +1,25 @@
+import {
+  ArrowDownIcon,
+  ArrowLeftIcon,
+  ArrowRightIcon,
+  ArrowUpIcon,
+  Building2Icon,
+  ExternalLinkIcon,
+  FileTextIcon,
+  HashIcon,
+  LandmarkIcon,
+  MailIcon,
+  MapPinIcon,
+  PhoneIcon,
+  ShieldCheckIcon,
+  TentIcon,
+  UserIcon,
+  type LucideIcon,
+} from "lucide-react"
 import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
+import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
+import { TableEmptyState } from "@/components/ui/table-empty-state"
 import {
   Table,
   TableBody,
@@ -9,212 +29,328 @@ import {
   TableRow,
 } from "@/components/ui/table"
 import { BORDER_DIRECTION_LABELS } from "@/components/map/constants"
-import { SubmissionBlockIssuesSection } from "@/modules/camp-management/components/submissions/page/submission-block-issues-section"
+import { CampDetailsInfoCard } from "@/modules/camp-management/components/camp-details-info-card"
 import { SubmissionSubmittedImages } from "@/modules/camp-management/components/submissions/page/submission-submitted-images"
-import { getSubmissionCampDetailsIssues } from "@/modules/camp-management/data/mock-submission-camp-details-issues-data"
-import type { CampIssue } from "@/modules/camp-management/types/camp-issues"
 import {
   FACILITY_STATUS_LABELS,
   type SubmissionCampDetails,
 } from "@/modules/camp-management/types/submission-camp-details"
+import type { SubmissionCampBorderSide } from "@/modules/camp-management/types/submission-camp-details"
+import {
+  formatCampStatus,
+  getCampStatusBadgeClassName,
+  getCampStatusBadgeVariant,
+} from "@/modules/camp/utils/format-camp-status"
 import { cn } from "@/lib/utils"
+
+const BORDER_DIRECTION_ICONS: Record<
+  SubmissionCampBorderSide["direction"],
+  { icon: LucideIcon; className: string }
+> = {
+  north: {
+    icon: ArrowUpIcon,
+    className: "bg-blue-500/10 text-blue-600 dark:text-blue-400",
+  },
+  south: {
+    icon: ArrowDownIcon,
+    className: "bg-emerald-500/10 text-emerald-600 dark:text-emerald-400",
+  },
+  east: {
+    icon: ArrowRightIcon,
+    className: "bg-orange-500/10 text-orange-600 dark:text-orange-400",
+  },
+  west: {
+    icon: ArrowLeftIcon,
+    className: "bg-violet-500/10 text-violet-600 dark:text-violet-400",
+  },
+}
 
 export function SubmissionCampDetailsPanel({
   campDetails,
-  submissionNo,
-  focusIssues,
-  onViewIssue,
 }: {
   campDetails: SubmissionCampDetails
-  submissionNo: string
+  submissionNo?: string
   focusIssues?: boolean
-  onViewIssue?: (issue: CampIssue) => void
 }) {
-  const issues = getSubmissionCampDetailsIssues(submissionNo)
+  const status = campDetails.status
 
   return (
     <div className="space-y-4">
-      <div className="flex flex-wrap items-start justify-between gap-3">
-        <div>
-          <h3 className="text-lg font-semibold">{campDetails.name}</h3>
-          <p className="text-sm text-muted-foreground">
-            ICamp submitted details for this submission.
-          </p>
+      <div className="flex flex-wrap items-start justify-between gap-4 rounded-xl border bg-card p-4 shadow-sm">
+        <div className="flex min-w-0 items-start gap-3">
+          <div className="flex size-11 shrink-0 items-center justify-center rounded-xl bg-blue-500/10 text-blue-600 dark:text-blue-400">
+            <Building2Icon className="size-5" />
+          </div>
+          <div className="min-w-0 space-y-1">
+            <h3 className="text-lg font-semibold tracking-tight">{campDetails.name}</h3>
+            <p className="text-sm text-muted-foreground">
+              ICamp submitted details for this submission
+              {campDetails.code ? (
+                <>
+                  {" "}
+                  · <span className="font-medium text-foreground">{campDetails.code}</span>
+                </>
+              ) : null}
+            </p>
+          </div>
         </div>
-        {campDetails.status ? (
-          <Badge variant="outline">
-            {FACILITY_STATUS_LABELS[campDetails.status]}
+        <div className="flex flex-wrap items-center gap-2">
+          {status ? (
+            <Badge
+              variant={getCampStatusBadgeVariant(status)}
+              className={cn(getCampStatusBadgeClassName(status))}
+            >
+              {FACILITY_STATUS_LABELS[status]}
+            </Badge>
+          ) : null}
+          <Badge
+            variant="outline"
+            className={cn(
+              campDetails.isAuthorised
+                ? "border-emerald-200 bg-emerald-50 text-emerald-700 dark:border-emerald-500/30 dark:bg-emerald-500/10 dark:text-emerald-300"
+                : "border-slate-200 bg-slate-50 text-slate-600 dark:border-slate-500/30 dark:bg-slate-500/10 dark:text-slate-400",
+            )}
+          >
+            <ShieldCheckIcon className="size-3" />
+            {campDetails.isAuthorised ? "Authorised" : "Not Authorised"}
           </Badge>
-        ) : null}
-      </div>
-
-      <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-4">
-        <DetailPill label="Camp Name" value={campDetails.name} />
-        <DetailPill label="Code" value={campDetails.code ?? "—"} />
-        <DetailPill label="Location" value={campDetails.locationLabel} />
-        <DetailPill label="Zone" value={campDetails.zone} />
-        <DetailPill label="Village" value={campDetails.village} />
-        <DetailPill label="Contractor" value={campDetails.contractorName} />
-        <DetailPill label="PMC" value={campDetails.pmcNames.join(", ")} />
-        <DetailPill label="PGMC" value={campDetails.pgmcNames.join(", ")} />
-        <DetailPill label="Area" value={campDetails.areaLabel} />
-        <DetailPill
-          label="Authorised"
-          value={campDetails.isAuthorised ? "Yes" : "No"}
-        />
-        <DetailPill
-          label="Issues"
-          value={campDetails.issueCount.toString()}
-          danger={campDetails.issueCount > 0}
-        />
-      </div>
-
-      <section className="space-y-2">
-        <h4 className="text-sm font-semibold">Contact Person</h4>
-        <div className="grid grid-cols-2 gap-3 sm:grid-cols-3">
-          <DetailPill label="Name" value={campDetails.contactPerson.name} />
-          <DetailPill
-            label="Mobile"
-            value={campDetails.contactPerson.mobileNumber}
-          />
-          <DetailPill
-            label="Alternate Mobile"
-            value={campDetails.contactPerson.alternateMobileNumber ?? "—"}
-          />
-          <DetailPill
-            label="Email"
-            value={campDetails.contactPerson.email ?? "—"}
-          />
-          <DetailPill
-            label="Designation"
-            value={campDetails.contactPerson.designation ?? "—"}
-          />
         </div>
-      </section>
+      </div>
+
+      <div className="grid gap-4 xl:grid-cols-3">
+        <CampDetailsInfoCard
+          className="xl:col-span-2"
+          title="Camp Information"
+          columns={2}
+          fields={[
+            { icon: TentIcon, label: "Camp Name", value: campDetails.name },
+            { icon: HashIcon, label: "Code", value: campDetails.code ?? "—" },
+            {
+              icon: MapPinIcon,
+              label: "Location",
+              value: campDetails.locationLabel,
+            },
+            { icon: MapPinIcon, label: "Zone", value: campDetails.zone },
+            { icon: MapPinIcon, label: "Village", value: campDetails.village },
+            {
+              icon: MapPinIcon,
+              label: "Area",
+              value: campDetails.areaLabel,
+            },
+            {
+              icon: ShieldCheckIcon,
+              label: "Status",
+              value: status ? (
+                <Badge
+                  variant={getCampStatusBadgeVariant(status)}
+                  className={cn(getCampStatusBadgeClassName(status))}
+                >
+                  {formatCampStatus(status)}
+                </Badge>
+              ) : (
+                "—"
+              ),
+            },
+          ]}
+        />
+
+        <CampDetailsInfoCard
+          title="Stakeholders"
+          fields={[
+            {
+              icon: Building2Icon,
+              label: "Contractor",
+              value: campDetails.contractorName,
+            },
+            {
+              icon: Building2Icon,
+              label: "PMC",
+              value: campDetails.pmcNames.join(", ") || "—",
+            },
+            {
+              icon: Building2Icon,
+              label: "PGMC",
+              value: campDetails.pgmcNames.join(", ") || "—",
+            },
+          ]}
+        />
+      </div>
+
+      <CampDetailsInfoCard
+        title="Contact Person"
+        columns={2}
+        fields={[
+          {
+            icon: UserIcon,
+            label: "Name",
+            value: campDetails.contactPerson.name,
+          },
+          {
+            icon: PhoneIcon,
+            label: "Mobile",
+            value: campDetails.contactPerson.mobileNumber,
+          },
+          {
+            icon: PhoneIcon,
+            label: "Alternate Mobile",
+            value: campDetails.contactPerson.alternateMobileNumber ?? "—",
+          },
+          {
+            icon: MailIcon,
+            label: "Email",
+            value: campDetails.contactPerson.email ?? "—",
+          },
+          {
+            icon: UserIcon,
+            label: "Designation",
+            value: campDetails.contactPerson.designation ?? "—",
+          },
+        ]}
+      />
 
       {campDetails.documentURL ? (
-        <div className="rounded-lg border bg-muted/20 p-4">
-          <p className="text-xs font-medium text-muted-foreground">
-            Authorisation Document
-          </p>
-          <a
-            href={campDetails.documentURL}
-            target="_blank"
-            rel="noopener noreferrer"
-            className="mt-1 inline-block text-sm text-primary underline-offset-4 hover:underline"
-          >
-            View document
-          </a>
-        </div>
+        <Card className="shadow-sm">
+          <CardHeader className="border-b pb-3">
+            <CardTitle className="flex items-center gap-2 text-base font-semibold">
+              <div className="flex size-8 items-center justify-center rounded-lg bg-blue-500/10 text-blue-600 dark:text-blue-400">
+                <FileTextIcon className="size-4" />
+              </div>
+              Authorisation Document
+            </CardTitle>
+          </CardHeader>
+          <CardContent className="pt-4">
+            <Button variant="outline" size="sm" asChild>
+              <a
+                href={campDetails.documentURL}
+                target="_blank"
+                rel="noopener noreferrer"
+              >
+                <ExternalLinkIcon />
+                View document
+              </a>
+            </Button>
+          </CardContent>
+        </Card>
       ) : null}
 
-      <section className="space-y-2">
-        <h4 className="text-sm font-semibold">Borders</h4>
-        <div className="overflow-hidden rounded-xl border">
-          <Table>
-            <TableHeader>
-              <TableRow>
-                <TableHead>Direction</TableHead>
-                <TableHead>Description</TableHead>
-              </TableRow>
-            </TableHeader>
-            <TableBody>
-              {campDetails.borders.length === 0 ? (
+      <Card className="shadow-sm">
+        <CardHeader className="border-b pb-3">
+          <CardTitle className="flex items-center gap-2 text-base font-semibold">
+            <div className="flex size-8 items-center justify-center rounded-lg bg-slate-500/10 text-slate-600 dark:text-slate-400">
+              <MapPinIcon className="size-4" />
+            </div>
+            Borders
+          </CardTitle>
+        </CardHeader>
+        <CardContent className="p-0 pt-0">
+          <div className="overflow-hidden rounded-b-xl">
+            <Table>
+              <TableHeader>
                 <TableRow>
-                  <TableCell
-                    colSpan={2}
-                    className="h-24 text-center text-muted-foreground"
-                  >
-                    No borders submitted.
-                  </TableCell>
+                  <TableHead className="w-36">Direction</TableHead>
+                  <TableHead>Description</TableHead>
                 </TableRow>
-              ) : (
-                campDetails.borders.map((border) => (
-                  <TableRow key={border.direction}>
-                    <TableCell className="font-medium">
-                      {BORDER_DIRECTION_LABELS[border.direction]}
+              </TableHeader>
+              <TableBody>
+                {campDetails.borders.length === 0 ? (
+                  <TableRow>
+                    <TableCell colSpan={2} className="h-auto p-0">
+                      <TableEmptyState
+                        icon={MapPinIcon}
+                        title="No Borders Submitted"
+                        description="Border descriptions will appear here once submitted."
+                      />
                     </TableCell>
-                    <TableCell>{border.description}</TableCell>
                   </TableRow>
-                ))
-              )}
-            </TableBody>
-          </Table>
-        </div>
-      </section>
+                ) : (
+                  campDetails.borders.map((border) => {
+                    const directionVisual = BORDER_DIRECTION_ICONS[border.direction]
+                    const DirectionIcon = directionVisual.icon
+
+                    return (
+                      <TableRow key={border.direction}>
+                        <TableCell>
+                          <div className="flex items-center gap-2">
+                            <span
+                              className={cn(
+                                "flex size-7 shrink-0 items-center justify-center rounded-md",
+                                directionVisual.className,
+                              )}
+                            >
+                              <DirectionIcon className="size-3.5" />
+                            </span>
+                            <span className="font-medium">
+                              {BORDER_DIRECTION_LABELS[border.direction]}
+                            </span>
+                          </div>
+                        </TableCell>
+                        <TableCell className="text-muted-foreground">
+                          {border.description}
+                        </TableCell>
+                      </TableRow>
+                    )
+                  })
+                )}
+              </TableBody>
+            </Table>
+          </div>
+        </CardContent>
+      </Card>
 
       {campDetails.landmarks && campDetails.landmarks.length > 0 ? (
-        <section className="space-y-2">
-          <h4 className="text-sm font-semibold">Landmarks</h4>
-          <div className="space-y-2">
+        <Card className="shadow-sm">
+          <CardHeader className="border-b pb-3">
+            <CardTitle className="flex items-center gap-2 text-base font-semibold">
+              <div className="flex size-8 items-center justify-center rounded-lg bg-amber-500/10 text-amber-600 dark:text-amber-400">
+                <LandmarkIcon className="size-4" />
+              </div>
+              Landmarks
+            </CardTitle>
+          </CardHeader>
+          <CardContent className="grid gap-3 pt-4 sm:grid-cols-2">
             {campDetails.landmarks.map((landmark) => (
               <article
                 key={landmark.name}
-                className="rounded-lg border bg-muted/20 px-3 py-2"
+                className="rounded-lg border bg-muted/20 p-3"
               >
-                <p className="text-sm font-medium">{landmark.name}</p>
-                {landmark.description ? (
-                  <p className="mt-0.5 text-sm text-muted-foreground">
-                    {landmark.description}
-                  </p>
-                ) : null}
-                {landmark.locationLabel ? (
-                  <p className="mt-1 text-xs text-muted-foreground">
-                    Location: {landmark.locationLabel}
-                  </p>
-                ) : null}
+                <div className="flex items-start gap-2">
+                  <div className="mt-0.5 flex size-7 shrink-0 items-center justify-center rounded-md bg-amber-500/10 text-amber-600 dark:text-amber-400">
+                    <LandmarkIcon className="size-3.5" />
+                  </div>
+                  <div className="min-w-0 space-y-1">
+                    <p className="text-sm font-semibold">{landmark.name}</p>
+                    {landmark.description ? (
+                      <p className="text-sm text-muted-foreground">
+                        {landmark.description}
+                      </p>
+                    ) : null}
+                    {landmark.locationLabel ? (
+                      <p className="flex items-center gap-1 text-xs text-muted-foreground">
+                        <MapPinIcon className="size-3 shrink-0" />
+                        {landmark.locationLabel}
+                      </p>
+                    ) : null}
+                  </div>
+                </div>
               </article>
             ))}
-          </div>
-        </section>
+          </CardContent>
+        </Card>
       ) : null}
 
-      <SubmissionSubmittedImages images={campDetails.images} />
-
-      {campDetails.issueCount > 0 ? (
-        <Button
-          type="button"
-          variant="outline"
-          size="sm"
-          className="w-fit"
-          onClick={() => {
-            document
-              .getElementById("camp-details-issues")
-              ?.scrollIntoView({ behavior: "smooth", block: "start" })
-          }}
-        >
-          View {campDetails.issueCount} issue
-          {campDetails.issueCount === 1 ? "" : "s"}
-        </Button>
+      {campDetails.images.length > 0 ? (
+        <Card className="shadow-sm">
+          <CardHeader className="border-b pb-3">
+            <CardTitle className="text-base font-semibold">Submitted Images</CardTitle>
+          </CardHeader>
+          <CardContent className="pt-4">
+            <SubmissionSubmittedImages
+              title=""
+              images={campDetails.images}
+            />
+          </CardContent>
+        </Card>
       ) : null}
-
-      <div id="camp-details-issues">
-        <SubmissionBlockIssuesSection
-          blockName={campDetails.name}
-          issues={issues}
-          focusOnMount={focusIssues}
-          onViewIssue={onViewIssue}
-        />
-      </div>
-    </div>
-  )
-}
-
-function DetailPill({
-  label,
-  value,
-  danger,
-}: {
-  label: string
-  value: string
-  danger?: boolean
-}) {
-  return (
-    <div className="rounded-lg border bg-muted/20 px-3 py-2">
-      <p className="text-xs text-muted-foreground">{label}</p>
-      <p className={cn("text-sm font-semibold", danger && "text-red-600")}>
-        {value}
-      </p>
     </div>
   )
 }

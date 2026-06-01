@@ -2,6 +2,11 @@ import {
   AlertTriangleIcon,
   CheckIcon,
   ExpandIcon,
+  FileTextIcon,
+  HistoryIcon,
+  InfoIcon,
+  MessageSquareIcon,
+  PaperclipIcon,
   PrinterIcon,
   XCircleIcon,
 } from "lucide-react"
@@ -9,6 +14,7 @@ import { type ReactNode, useMemo, useState } from "react"
 import { AppDialog } from "@/components/app-dialog"
 import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
+import { Textarea } from "@/components/ui/textarea"
 import {
   Tabs,
   TabsContent,
@@ -30,6 +36,12 @@ import { IssueDetailsHistoryTab } from "@/modules/camp-management/components/iss
 import { IssueDetailsResolutionTab } from "@/modules/camp-management/components/issues/issue-details-resolution-tab"
 import { getMockIssueDetails } from "@/modules/camp-management/data/mock-issue-details-data"
 import {
+  addIssueComment,
+  contractorRespond,
+  getIssueWithWorkflow,
+  verifyIssue,
+} from "@/modules/camp-management/data/issue-workflow-store"
+import {
   IssueDetailsInfoGrid,
   IssueDetailsSection,
 } from "@/modules/camp-management/components/issues/issue-details-sections"
@@ -43,10 +55,19 @@ import type { CampIssue } from "@/modules/camp-management/types/camp-issues"
 import {
   formatIssuePriority,
   formatIssueStatus,
-  getIssuePriorityClassName,
+  getIssuePriorityBadgeClassName,
   getIssueStatusBadgeClassName,
 } from "@/modules/camp-management/utils/format-issue-status"
 import { cn } from "@/lib/utils"
+import { useAuth } from "@/hooks/use-auth"
+
+const ISSUE_DETAILS_TAB_ICONS: Record<IssueDetailsTabId, typeof InfoIcon> = {
+  information: InfoIcon,
+  field_information: FileTextIcon,
+  resolution: MessageSquareIcon,
+  attachments: PaperclipIcon,
+  history: HistoryIcon,
+}
 
 export type IssueDetailsDialogProps = {
   issue: CampIssue | null
@@ -64,10 +85,24 @@ export function IssueDetailsDialog({
   const [activeTab, setActiveTab] = useState<IssueDetailsTabId>(
     ISSUE_DETAILS_TAB_IDS.information,
   )
+  const [workflowRevision, setWorkflowRevision] = useState(0)
+  const { user } = useAuth()
+  const actorRole = user?.role
+    ? (user.role === "AUTHORITY"
+        ? "AUTHORITY"
+        : user.role === "SUPER_ADMIN"
+          ? "SUPER_ADMIN"
+          : user.role) // CONTRACTOR | PMC | PGMC
+    : undefined
 
   const details = useMemo(
-    () => (issue ? getMockIssueDetails(issue) : null),
-    [issue],
+    () => {
+      if (!issue) return null
+      // Pull latest workflow patch from session store on every revision bump.
+      const workflowIssue = getIssueWithWorkflow(issue)
+      return getMockIssueDetails(workflowIssue)
+    },
+    [issue, workflowRevision],
   )
 
   if (!details) {
@@ -103,6 +138,11 @@ export function IssueDetailsDialog({
     >
       <div className="space-y-4 px-4 pb-4 pt-2">
         <IssueDetailsMetaBar details={details} />
+        <IssueWorkflowPanel
+          issue={details.issue}
+          actorRole={actorRole}
+          onMutate={() => setWorkflowRevision((v) => v + 1)}
+        />
 
         <Tabs
           value={activeTab}
@@ -113,11 +153,20 @@ export function IssueDetailsDialog({
             variant="line"
             className="h-auto w-full justify-start overflow-x-auto"
           >
-            {ISSUE_DETAILS_TABS.map((tab) => (
-              <TabsTrigger key={tab.id} value={tab.id} className="px-3 py-2">
-                {tab.label}
-              </TabsTrigger>
-            ))}
+            {ISSUE_DETAILS_TABS.map((tab) => {
+              const TabIcon = ISSUE_DETAILS_TAB_ICONS[tab.id]
+
+              return (
+                <TabsTrigger
+                  key={tab.id}
+                  value={tab.id}
+                  className="gap-1.5 px-3 py-2"
+                >
+                  <TabIcon className="size-4 shrink-0" />
+                  {tab.label}
+                </TabsTrigger>
+              )
+            })}
           </TabsList>
 
           <TabsContent value={ISSUE_DETAILS_TAB_IDS.information}>
@@ -145,6 +194,230 @@ export function IssueDetailsDialog({
         </Tabs>
       </div>
     </AppDialog>
+  )
+}
+
+function IssueWorkflowPanel({
+  issue,
+  actorRole,
+  onMutate,
+}: {
+  issue: CampIssue
+  actorRole?: string
+  onMutate: () => void
+}) {
+  const [comment, setComment] = useState("")
+  const [response, setResponse] = useState("")
+
+  const workflowIssue = getIssueWithWorkflow(issue)
+
+  const canContractorRespond =
+    actorRole === "CONTRACTOR" &&
+    (workflowIssue.status === "OPEN" ||
+      workflowIssue.status === "CONTRACTOR_ACTION_REQUIRED")
+
+  const pendingStage =
+    workflowIssue.status === "PMC_VERIFICATION_PENDING"
+      ? "PMC"
+      : workflowIssue.status === "PGMC_VERIFICATION_PENDING"
+        ? "PGMC"
+        : workflowIssue.status === "AUTHORITY_VERIFICATION_PENDING"
+          ? "AUTHORITY"
+          : null
+
+  const canVerify =
+    Boolean(pendingStage) &&
+    (actorRole === pendingStage ||
+      actorRole === "SUPER_ADMIN")
+
+  return (
+    <div className="grid gap-4 xl:grid-cols-[minmax(0,1.1fr)_minmax(0,0.9fr)]">
+      <IssueDetailsSection title="Verification Progress" className="shadow-none">
+        <div className="space-y-2">
+          <VerificationRow
+            label="PMC"
+            state={workflowIssue.verifications?.pmc}
+          />
+          <VerificationRow
+            label="PGMC"
+            state={workflowIssue.verifications?.pgmc}
+          />
+          <VerificationRow
+            label="Authority"
+            state={workflowIssue.verifications?.authority}
+          />
+        </div>
+      </IssueDetailsSection>
+
+      <IssueDetailsSection title="Actions" className="shadow-none">
+        <div className="space-y-3">
+          {canContractorRespond ? (
+            <>
+              <Textarea
+                value={response}
+                onChange={(e) => setResponse(e.target.value)}
+                placeholder="Add contractor response, evidence summary, and next steps…"
+              />
+              <div className="flex flex-wrap gap-2">
+                <Button
+                  type="button"
+                  variant="outline"
+                  disabled={!response.trim()}
+                  onClick={() => {
+                    contractorRespond(workflowIssue, response.trim(), {
+                      markedReady: false,
+                    })
+                    setResponse("")
+                    onMutate()
+                  }}
+                >
+                  Save response
+                </Button>
+                <Button
+                  type="button"
+                  disabled={!response.trim()}
+                  onClick={() => {
+                    contractorRespond(workflowIssue, response.trim(), {
+                      markedReady: true,
+                    })
+                    setResponse("")
+                    onMutate()
+                  }}
+                >
+                  Mark ready for verification
+                </Button>
+              </div>
+            </>
+          ) : null}
+
+          {canVerify && pendingStage ? (
+            <>
+              <Textarea
+                value={comment}
+                onChange={(e) => setComment(e.target.value)}
+                placeholder="Add verification comment…"
+              />
+              <div className="flex flex-wrap gap-2">
+                <Button
+                  type="button"
+                  variant="outline"
+                  onClick={() => {
+                    verifyIssue(
+                      workflowIssue,
+                      pendingStage,
+                      "REJECTED",
+                      (actorRole as any) ?? "PMC",
+                      comment.trim() || undefined,
+                    )
+                    setComment("")
+                    onMutate()
+                  }}
+                >
+                  <XCircleIcon />
+                  Reject
+                </Button>
+                <Button
+                  type="button"
+                  onClick={() => {
+                    verifyIssue(
+                      workflowIssue,
+                      pendingStage,
+                      "APPROVED",
+                      (actorRole as any) ?? "PMC",
+                      comment.trim() || undefined,
+                    )
+                    setComment("")
+                    onMutate()
+                  }}
+                >
+                  <CheckIcon />
+                  Approve
+                </Button>
+              </div>
+            </>
+          ) : null}
+
+          {actorRole ? (
+            <>
+              <div className="h-px bg-border" />
+              <Textarea
+                value={comment}
+                onChange={(e) => setComment(e.target.value)}
+                placeholder="Add comment to discussion thread…"
+              />
+              <Button
+                type="button"
+                variant="outline"
+                disabled={!comment.trim()}
+                onClick={() => {
+                  addIssueComment(
+                    workflowIssue,
+                    actorRole as any,
+                    comment.trim(),
+                  )
+                  setComment("")
+                  onMutate()
+                }}
+              >
+                Add comment
+              </Button>
+            </>
+          ) : (
+            <p className="text-sm text-muted-foreground">
+              Sign in to take actions on this issue.
+            </p>
+          )}
+        </div>
+      </IssueDetailsSection>
+    </div>
+  )
+}
+
+function VerificationRow({
+  label,
+  state,
+}: {
+  label: string
+  state?: { status: "WAITING" | "PENDING" | "APPROVED" | "REJECTED" }
+}) {
+  const status = state?.status ?? "WAITING"
+  const icon =
+    status === "APPROVED"
+      ? CheckIcon
+      : status === "REJECTED"
+        ? XCircleIcon
+        : status === "PENDING"
+          ? AlertTriangleIcon
+          : ExpandIcon
+
+  const iconClass =
+    status === "APPROVED"
+      ? "text-emerald-600"
+      : status === "REJECTED"
+        ? "text-red-600"
+        : status === "PENDING"
+          ? "text-orange-600"
+          : "text-muted-foreground"
+
+  const labelText =
+    status === "APPROVED"
+      ? "Approved"
+      : status === "REJECTED"
+        ? "Rejected"
+        : status === "PENDING"
+          ? "Pending"
+          : "Waiting"
+
+  const Icon = icon
+
+  return (
+    <div className="flex items-center justify-between rounded-lg border bg-muted/10 px-3 py-2 text-sm">
+      <span className="font-medium">{label}</span>
+      <span className="flex items-center gap-2 text-muted-foreground">
+        <Icon className={cn("size-4", iconClass)} />
+        <span className="font-medium text-foreground">{labelText}</span>
+      </span>
+    </div>
   )
 }
 
@@ -190,10 +463,7 @@ function IssueDetailsMetaBar({
         value={
           <Badge
             variant="outline"
-            className={cn(
-              "border-transparent bg-red-50 text-red-700 dark:bg-red-500/10 dark:text-red-300",
-              getIssuePriorityClassName(details.priority),
-            )}
+            className={cn(getIssuePriorityBadgeClassName(details.priority))}
           >
             {formatIssuePriority(details.priority)}
           </Badge>
@@ -243,9 +513,14 @@ function IssueInformationContent({
               {
                 label: "Severity",
                 value: (
-                  <span className={getIssuePriorityClassName(details.severity)}>
+                  <Badge
+                    variant="outline"
+                    className={cn(
+                      getIssuePriorityBadgeClassName(details.severity),
+                    )}
+                  >
                     {formatIssuePriority(details.severity)}
-                  </span>
+                  </Badge>
                 ),
               },
               { label: "Location / Block", value: details.locationBlock },

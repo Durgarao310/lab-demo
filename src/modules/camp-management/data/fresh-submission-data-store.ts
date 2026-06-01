@@ -89,7 +89,7 @@ const FRESH_SUBMISSION_DATA_STORE_KEY = "contractor-fresh-submission-data-store"
 const CREATE_LABELS: Record<string, string> = {
   "accommodation-blocks": "block",
   "accommodation-rooms": "room",
-  "boards-boards": "board",
+  boards: "board",
   "sanitation-toilets": "toilet",
   "sanitation-bathrooms": "bathroom",
   "sanitation-washing": "washing area",
@@ -151,7 +151,7 @@ type FreshSubmissionState = {
 const FRESH_SECTION_KEYS = {
   "accommodation-blocks": "blocks",
   "accommodation-rooms": "rooms",
-  "boards-boards": "boards",
+  boards: "boards",
   "sanitation-toilets": "toilets",
   "sanitation-bathrooms": "bathrooms",
   "sanitation-washing": "washingAreas",
@@ -184,7 +184,7 @@ type FreshSubmissionStateKey = (typeof FRESH_SECTION_KEYS)[FreshSectionId]
 const IMPLEMENTED_FRESH_DRAFT_SECTIONS = new Set<FreshSectionId>([
   "accommodation-blocks",
   "accommodation-rooms",
-  "boards-boards",
+  "boards",
   "sanitation-toilets",
   "sanitation-bathrooms",
   "sanitation-washing",
@@ -415,6 +415,26 @@ export function createFreshSubmissionSectionRecord(
   persistFreshSubmissionDataStore()
 }
 
+export function updateFreshSubmissionSectionRecord(
+  submissionNo: string,
+  sectionId: string,
+  recordId: string,
+  overrides: Record<string, unknown>,
+) {
+  const key = getFreshSubmissionStateKey(sectionId)
+  if (!key || !isFreshDraftSectionEnabled(sectionId)) {
+    return
+  }
+
+  const state = getOrCreateFreshSubmissionState(submissionNo)
+  const items = state[key] as unknown as Array<Record<string, unknown>>
+  const nextItems = items.map((item) =>
+    item.id === recordId ? { ...item, ...overrides } : item,
+  )
+  ;(state as Record<string, unknown>)[key] = nextItems
+  persistFreshSubmissionDataStore()
+}
+
 export function createFreshRoomRecord(
   submissionNo: string,
   roomOverrides: Partial<SubmissionRoomRow>,
@@ -479,7 +499,7 @@ export function createFreshBoardRecord(
   submissionNo: string,
   boardOverrides: Partial<SubmissionBoardRow>,
 ) {
-  if (!isFreshDraftSectionEnabled("boards-boards")) {
+  if (!isFreshDraftSectionEnabled("boards")) {
     return
   }
 

@@ -6,6 +6,13 @@ import {
   XCircleIcon,
 } from "lucide-react"
 import type { LucideIcon } from "lucide-react"
+import {
+  Empty,
+  EmptyDescription,
+  EmptyHeader,
+  EmptyMedia,
+  EmptyTitle,
+} from "@/components/ui/empty"
 import { formatDisplayDateTime } from "@/platform/shared/utils/format-date"
 import type {
   ActivityEventType,
@@ -50,9 +57,17 @@ const EVENT_ICON_MAP: Record<
 export function ActivityTimeline({ events }: ActivityTimelineProps) {
   if (events.length === 0) {
     return (
-      <div className="rounded-xl border border-dashed bg-muted/10 p-10 text-center text-sm text-muted-foreground">
-        No activities found for this category.
-      </div>
+      <Empty className="rounded-xl border border-dashed bg-muted/10 py-10">
+        <EmptyHeader>
+          <EmptyMedia variant="icon">
+            <FileTextIcon />
+          </EmptyMedia>
+          <EmptyTitle>No Activity Recorded</EmptyTitle>
+          <EmptyDescription>
+            Timeline events will appear here as submissions, issues, and approvals occur.
+          </EmptyDescription>
+        </EmptyHeader>
+      </Empty>
     )
   }
 

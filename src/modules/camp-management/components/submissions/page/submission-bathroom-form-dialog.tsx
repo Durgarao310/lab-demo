@@ -23,31 +23,44 @@ export function SubmissionBathroomFormDialog({
   open,
   onOpenChange,
   onSubmit,
+  initialValues,
 }: {
   open: boolean
   onOpenChange: (open: boolean) => void
   onSubmit: (values: SubmissionBathroomSchemaValues) => void
+  initialValues?: SubmissionBathroomSchemaValues | null
 }) {
   const [photos, setPhotos] = useState<File[] | null>(null)
   const [status, setStatus] = useState<SubmissionFacilityStatus>("active")
   const [type, setType] = useState<SubmissionBathroomType>("enclosed")
   const [submitting, setSubmitting] = useState(false)
+  const isEditing = Boolean(initialValues)
 
   useEffect(() => {
-    if (!open) {
+    if (open) {
       setPhotos(null)
-      setStatus("active")
-      setType("enclosed")
+      setStatus(initialValues?.status ?? "active")
+      setType(initialValues?.type ?? "enclosed")
       setSubmitting(false)
+      return
     }
-  }, [open])
+
+    setPhotos(null)
+    setStatus("active")
+    setType("enclosed")
+    setSubmitting(false)
+  }, [initialValues, open])
 
   return (
     <AppDialog
       open={open}
       onOpenChange={onOpenChange}
-      title="Create bathroom"
-      description="Contractor must enter the bathroom details before this record is added."
+      title={isEditing ? "Edit bathroom" : "Create bathroom"}
+      description={
+        isEditing
+          ? "Contractor can update the draft bathroom details before submission."
+          : "Contractor must enter the bathroom details before this record is added."
+      }
       size="xl"
       footer={
         <>
@@ -60,7 +73,7 @@ export function SubmissionBathroomFormDialog({
             Cancel
           </Button>
           <Button form="submission-bathroom-form" type="submit" disabled={submitting}>
-            {submitting ? "Saving..." : "Save bathroom"}
+            {submitting ? "Saving..." : isEditing ? "Update bathroom" : "Save bathroom"}
           </Button>
         </>
       }
@@ -79,7 +92,9 @@ export function SubmissionBathroomFormDialog({
               code: String(formData.get("code") ?? ""),
               type,
               status,
-              images: await Promise.all((photos ?? []).map(readFileAsDataUrl)),
+              images: photos?.length
+                ? await Promise.all(photos.map(readFileAsDataUrl))
+                : (initialValues?.images ?? []),
               remark: String(formData.get("remark") ?? "") || undefined,
               area: {
                 totalAreaSqFt:
@@ -98,7 +113,7 @@ export function SubmissionBathroomFormDialog({
       >
         <div className="grid gap-4 lg:grid-cols-2">
           <Field label="Bathroom code">
-            <Input name="code" placeholder="BTH-001" required />
+            <Input name="code" placeholder="BTH-001" defaultValue={initialValues?.code} required />
           </Field>
           <Field label="Bathroom type">
             <select
@@ -113,7 +128,7 @@ export function SubmissionBathroomFormDialog({
             </select>
           </Field>
           <Field label="Total area (sq ft)">
-            <Input name="totalAreaSqFt" type="number" min="0" required />
+            <Input name="totalAreaSqFt" type="number" min="0" defaultValue={initialValues?.area.totalAreaSqFt} required />
           </Field>
           <Field label="Status">
             <select
@@ -132,15 +147,15 @@ export function SubmissionBathroomFormDialog({
 
         <div className="grid gap-4 lg:grid-cols-3">
           <Field label="Length">
-            <Input name="length" type="number" min="0" required />
+            <Input name="length" type="number" min="0" defaultValue={initialValues?.area.length} required />
           </Field>
           <Field label="Width">
-            <Input name="width" type="number" min="0" required />
+            <Input name="width" type="number" min="0" defaultValue={initialValues?.area.width} required />
           </Field>
           <Field label="Unit">
             <select
               name="unit"
-              defaultValue="sqft"
+              defaultValue={initialValues?.area.unit ?? "sqft"}
               className="h-8 w-full rounded-lg border border-input bg-transparent px-2.5 py-1 text-sm outline-none focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50"
             >
               <option value="sqft">sqft</option>
@@ -156,7 +171,7 @@ export function SubmissionBathroomFormDialog({
         </Field>
 
         <Field label="Remark">
-          <Textarea name="remark" placeholder="Add contractor notes for this bathroom" />
+          <Textarea name="remark" placeholder="Add contractor notes for this bathroom" defaultValue={initialValues?.remark} />
         </Field>
       </form>
     </AppDialog>

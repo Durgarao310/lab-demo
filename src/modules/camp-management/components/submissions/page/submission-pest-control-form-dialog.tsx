@@ -24,31 +24,39 @@ export function SubmissionPestControlFormDialog({
   open,
   onOpenChange,
   onSubmit,
+  initialValues,
 }: {
   open: boolean
   onOpenChange: (open: boolean) => void
   onSubmit: (values: SubmissionPestControlSchemaValues) => void
+  initialValues?: SubmissionPestControlSchemaValues | null
 }) {
   const [photos, setPhotos] = useState<File[] | null>(null)
   const [status, setStatus] = useState<SubmissionPestControlStatus>("scheduled")
   const [type, setType] = useState<SubmissionPestControlType>("fumigation")
   const [submitting, setSubmitting] = useState(false)
+  const isEditing = Boolean(initialValues)
 
   useEffect(() => {
-    if (!open) {
+    if (open) {
       setPhotos(null)
-      setStatus("scheduled")
-      setType("fumigation")
+      setStatus(initialValues?.status ?? "scheduled")
+      setType(initialValues?.type ?? "fumigation")
       setSubmitting(false)
+      return
     }
-  }, [open])
+    setPhotos(null)
+    setStatus("scheduled")
+    setType("fumigation")
+    setSubmitting(false)
+  }, [initialValues, open])
 
   return (
     <AppDialog
       open={open}
       onOpenChange={onOpenChange}
-      title="Create pest control record"
-      description="Contractor must enter the pest control details before this record is added."
+      title={isEditing ? "Edit pest control record" : "Create pest control record"}
+      description={isEditing ? "Contractor can update the draft pest control details before submission." : "Contractor must enter the pest control details before this record is added."}
       size="xl"
       footer={
         <>
@@ -61,7 +69,7 @@ export function SubmissionPestControlFormDialog({
             Cancel
           </Button>
           <Button form="submission-pest-control-form" type="submit" disabled={submitting}>
-            {submitting ? "Saving..." : "Save pest control"}
+            {submitting ? "Saving..." : isEditing ? "Update pest control" : "Save pest control"}
           </Button>
         </>
       }
@@ -82,7 +90,7 @@ export function SubmissionPestControlFormDialog({
                 String(formData.get("conductedDateLabel") ?? "") || undefined,
               conductedBy: String(formData.get("conductedBy") ?? ""),
               status,
-              images: await Promise.all((photos ?? []).map(readFileAsDataUrl)),
+              images: photos?.length ? await Promise.all(photos.map(readFileAsDataUrl)) : (initialValues?.images ?? []),
               remark: String(formData.get("remark") ?? "") || undefined,
             })
           } finally {
@@ -92,7 +100,7 @@ export function SubmissionPestControlFormDialog({
       >
         <div className="grid gap-4 lg:grid-cols-2">
           <Field label="Record code">
-            <Input name="code" placeholder="PC-001" required />
+            <Input name="code" placeholder="PC-001" defaultValue={initialValues?.code} required />
           </Field>
           <Field label="Type">
             <select
@@ -109,13 +117,13 @@ export function SubmissionPestControlFormDialog({
             </select>
           </Field>
           <Field label="Scheduled date">
-            <Input name="scheduledDateLabel" placeholder="15 May 2024" required />
+            <Input name="scheduledDateLabel" placeholder="15 May 2024" defaultValue={initialValues?.scheduledDateLabel} required />
           </Field>
           <Field label="Conducted date">
-            <Input name="conductedDateLabel" placeholder="15 May 2024" />
+            <Input name="conductedDateLabel" placeholder="15 May 2024" defaultValue={initialValues?.conductedDateLabel} />
           </Field>
           <Field label="Conducted by">
-            <Input name="conductedBy" placeholder="SafeGuard Pest Services" required />
+            <Input name="conductedBy" placeholder="SafeGuard Pest Services" defaultValue={initialValues?.conductedBy} required />
           </Field>
           <Field label="Status">
             <select
@@ -135,7 +143,7 @@ export function SubmissionPestControlFormDialog({
           <FileUploadPreview photos={photos} setPhotos={setPhotos} />
         </Field>
         <Field label="Remark">
-          <Textarea name="remark" placeholder="Add contractor notes" />
+          <Textarea name="remark" placeholder="Add contractor notes" defaultValue={initialValues?.remark} />
         </Field>
       </form>
     </AppDialog>

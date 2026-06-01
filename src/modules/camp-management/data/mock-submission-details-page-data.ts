@@ -58,18 +58,41 @@ type BuildOptions = {
 }
 
 const CAMP_DETAILS_SECTION_ID = "camp-details-camp"
+const BOARDS_SECTION_ID = "boards"
+const UTILITIES_SECTION_ID = "utilities"
+const MEDICAL_SECTION_ID = "medical"
+const OTHER_FACILITIES_SECTION_ID = "other-facilities"
 
 function limitFreshDraftSectionNav(items: SubmissionSectionNavItem[]) {
-  return items.map((item) => ({
-    ...item,
-    children: item.children?.map((child) => ({
-      ...child,
-      disabled:
-        child.id === CAMP_DETAILS_SECTION_ID
+  const enabledLeafIds = new Set([
+    CAMP_DETAILS_SECTION_ID,
+    BOARDS_SECTION_ID,
+    UTILITIES_SECTION_ID,
+    MEDICAL_SECTION_ID,
+    OTHER_FACILITIES_SECTION_ID,
+  ])
+
+  return items.map((item) => {
+    if (!item.children?.length) {
+      return {
+        ...item,
+        disabled: enabledLeafIds.has(item.id)
           ? false
-          : !isFreshDraftSectionEnabled(child.id),
-    })),
-  }))
+          : !isFreshDraftSectionEnabled(item.id),
+      }
+    }
+
+    return {
+      ...item,
+      children: item.children.map((child) => ({
+        ...child,
+        disabled:
+          child.id === CAMP_DETAILS_SECTION_ID
+            ? false
+            : !isFreshDraftSectionEnabled(child.id),
+      })),
+    }
+  })
 }
 
 export function getMockSubmissionDetailsPageData(
@@ -102,7 +125,7 @@ export function getMockSubmissionDetailsPageData(
     ),
     boards: mergeFreshSubmissionSectionItems(
       submissionNo,
-      "boards-boards",
+      "boards",
       getSubmissionBoards(submissionNo),
     ),
     toilets: mergeFreshSubmissionSectionItems(

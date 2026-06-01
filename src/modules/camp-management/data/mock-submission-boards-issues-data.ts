@@ -1,3 +1,4 @@
+import { mergeRecordReviewIssues } from "@/modules/camp-management/data/submission-review-issues-store"
 import type { CampIssue } from "@/modules/camp-management/types/camp-issues"
 
 const SUB_0005_BOARD_ISSUES: Record<string, CampIssue[]> = {
@@ -36,7 +37,7 @@ export function getSubmissionBoardIssues(
   boardId: string,
 ): CampIssue[] {
   if (submissionNo !== "SUB-0005") {
-    return []
+    return mergeRecordReviewIssues([], submissionNo)
   }
-  return SUB_0005_BOARD_ISSUES[boardId] ?? []
+  return mergeRecordReviewIssues(SUB_0005_BOARD_ISSUES[boardId] ?? [], submissionNo)
 }

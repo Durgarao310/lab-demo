@@ -21,34 +21,46 @@ export function SubmissionROPlantFormDialog({
   open,
   onOpenChange,
   onSubmit,
+  initialValues,
 }: {
   open: boolean
   onOpenChange: (open: boolean) => void
   onSubmit: (values: SubmissionROPlantSchemaValues) => void
+  initialValues?: SubmissionROPlantSchemaValues | null
 }) {
   const [photos, setPhotos] = useState<File[] | null>(null)
   const [status, setStatus] = useState<SubmissionUtilityStatus>("active")
   const [submitting, setSubmitting] = useState(false)
+  const isEditing = Boolean(initialValues)
 
   useEffect(() => {
-    if (!open) {
+    if (open) {
       setPhotos(null)
-      setStatus("active")
+      setStatus(initialValues?.status ?? "active")
       setSubmitting(false)
+      return
     }
-  }, [open])
+
+    setPhotos(null)
+    setStatus("active")
+    setSubmitting(false)
+  }, [initialValues, open])
 
   return (
     <AppDialog
       open={open}
       onOpenChange={onOpenChange}
-      title="Create RO plant"
-      description="Contractor must enter the RO plant details before this record is added."
+      title={isEditing ? "Edit RO plant" : "Create RO plant"}
+      description={
+        isEditing
+          ? "Contractor can update the draft RO plant details before submission."
+          : "Contractor must enter the RO plant details before this record is added."
+      }
       size="2xl"
       footer={
         <>
           <Button type="button" variant="outline" onClick={() => onOpenChange(false)} disabled={submitting}>Cancel</Button>
-          <Button form="submission-ro-plant-form" type="submit" disabled={submitting}>{submitting ? "Saving..." : "Save RO plant"}</Button>
+          <Button form="submission-ro-plant-form" type="submit" disabled={submitting}>{submitting ? "Saving..." : isEditing ? "Update RO plant" : "Save RO plant"}</Button>
         </>
       }
     >
@@ -65,7 +77,9 @@ export function SubmissionROPlantFormDialog({
               capacityKL: Number(formData.get("capacityKL") ?? 0),
               rejectWaterKL: Number(formData.get("rejectWaterKL") ?? 0),
               status,
-              images: await Promise.all((photos ?? []).map(readFileAsDataUrl)),
+              images: photos?.length
+                ? await Promise.all(photos.map(readFileAsDataUrl))
+                : (initialValues?.images ?? []),
               remark: String(formData.get("remark") ?? "") || undefined,
               area: {
                 totalAreaSqFt: Number(formData.get("totalAreaSqFt") ?? 0) || undefined,
@@ -80,10 +94,10 @@ export function SubmissionROPlantFormDialog({
         }}
       >
         <div className="grid gap-4 lg:grid-cols-2">
-          <Field label="RO plant code"><Input name="code" placeholder="RO-001" required /></Field>
-          <Field label="Capacity (KL)"><Input name="capacityKL" type="number" min="0" step="any" required /></Field>
-          <Field label="Reject water (KL)"><Input name="rejectWaterKL" type="number" min="0" step="any" required /></Field>
-          <Field label="Total area (sq ft)"><Input name="totalAreaSqFt" type="number" min="0" required /></Field>
+          <Field label="RO plant code"><Input name="code" placeholder="RO-001" defaultValue={initialValues?.code} required /></Field>
+          <Field label="Capacity (KL)"><Input name="capacityKL" type="number" min="0" step="any" defaultValue={initialValues?.capacityKL} required /></Field>
+          <Field label="Reject water (KL)"><Input name="rejectWaterKL" type="number" min="0" step="any" defaultValue={initialValues?.rejectWaterKL} required /></Field>
+          <Field label="Total area (sq ft)"><Input name="totalAreaSqFt" type="number" min="0" defaultValue={initialValues?.area.totalAreaSqFt} required /></Field>
           <Field label="Status">
             <select value={status} onChange={(e) => setStatus(e.target.value as SubmissionUtilityStatus)} className="h-8 w-full rounded-lg border border-input bg-transparent px-2.5 py-1 text-sm outline-none focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50">
               <option value="active">Active</option>
@@ -93,16 +107,16 @@ export function SubmissionROPlantFormDialog({
           </Field>
         </div>
         <div className="grid gap-4 lg:grid-cols-3">
-          <Field label="Length"><Input name="length" type="number" min="0" required /></Field>
-          <Field label="Width"><Input name="width" type="number" min="0" required /></Field>
+          <Field label="Length"><Input name="length" type="number" min="0" defaultValue={initialValues?.area.length} required /></Field>
+          <Field label="Width"><Input name="width" type="number" min="0" defaultValue={initialValues?.area.width} required /></Field>
           <Field label="Unit">
-            <select name="unit" defaultValue="sqft" className="h-8 w-full rounded-lg border border-input bg-transparent px-2.5 py-1 text-sm outline-none focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50">
+            <select name="unit" defaultValue={initialValues?.area.unit ?? "sqft"} className="h-8 w-full rounded-lg border border-input bg-transparent px-2.5 py-1 text-sm outline-none focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50">
               <option value="sqft">sqft</option><option value="sqm">sqm</option><option value="acre">acre</option><option value="hectare">hectare</option>
             </select>
           </Field>
         </div>
         <Field label="Upload images"><FileUploadPreview photos={photos} setPhotos={setPhotos} /></Field>
-        <Field label="Remark"><Textarea name="remark" placeholder="Add contractor notes" /></Field>
+        <Field label="Remark"><Textarea name="remark" placeholder="Add contractor notes" defaultValue={initialValues?.remark} /></Field>
       </form>
     </AppDialog>
   )

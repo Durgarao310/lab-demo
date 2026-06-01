@@ -4,9 +4,9 @@ import type { SubmissionSectionNavItem } from "@/modules/camp-management/types/s
 export function buildSubmissionSectionNav(): SubmissionSectionNavItem[] {
   return attachSectionSlugs([
     {
-      id: "camp-details",
+      id: "camp-details-camp",
       title: "Camp Details",
-      children: [{ id: "camp-details-camp", title: "Camp Core" }],
+      slug: "camp-details",
     },
     {
       id: "accommodation",
@@ -19,7 +19,7 @@ export function buildSubmissionSectionNav(): SubmissionSectionNavItem[] {
     {
       id: "boards",
       title: "Boards",
-      children: [{ id: "boards-boards", title: "Boards" }],
+      slug: "boards",
     },
     {
       id: "sanitation",
@@ -51,23 +51,12 @@ export function buildSubmissionSectionNav(): SubmissionSectionNavItem[] {
     {
       id: "utilities",
       title: "Utilities",
-      children: [
-        { id: "utilities-ro-plant", title: "RO Plant" },
-        { id: "utilities-stp", title: "STP" },
-        { id: "utilities-owc", title: "OWC" },
-        { id: "utilities-generator", title: "Generator" },
-      ],
+      slug: "utilities",
     },
     {
       id: "medical",
       title: "Medical",
-      children: [
-        { id: "medical-room", title: "Medical Room" },
-        { id: "medical-doctor", title: "Doctor" },
-        { id: "medical-nurse", title: "Nurse" },
-        { id: "medical-first-aider", title: "First Aider" },
-        { id: "medical-ambulance", title: "Ambulance" },
-      ],
+      slug: "medical",
     },
     {
       id: "security",
@@ -80,10 +69,7 @@ export function buildSubmissionSectionNav(): SubmissionSectionNavItem[] {
     {
       id: "other-facilities",
       title: "Other Facilities",
-      children: [
-        { id: "other-creche", title: "Creche" },
-        { id: "other-pest-control", title: "Pest Control" },
-      ],
+      slug: "other-facilities",
     },
     {
       id: "waste",

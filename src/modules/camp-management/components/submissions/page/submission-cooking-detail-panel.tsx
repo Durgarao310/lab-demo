@@ -2,10 +2,14 @@ import { ChevronRightIcon } from "lucide-react"
 import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
 import { SubmissionBlockIssuesSection } from "@/modules/camp-management/components/submissions/page/submission-block-issues-section"
+import { reviewerFieldRowProps } from "@/modules/camp-management/components/submissions/page/submission-reviewer-field-helpers"
+import { SubmissionReviewerFieldRow } from "@/modules/camp-management/components/submissions/page/submission-reviewer-field-row"
 import { SubmissionSanitationComponentsSection } from "@/modules/camp-management/components/submissions/page/submission-sanitation-components-section"
 import { SubmissionSubmittedImages } from "@/modules/camp-management/components/submissions/page/submission-submitted-images"
 import { getSubmissionCookingComponents } from "@/modules/camp-management/data/mock-submission-food-data"
 import { getSubmissionCookingIssues } from "@/modules/camp-management/data/mock-submission-food-issues-data"
+import type { UserRole } from "@/types/auth"
+import type { FieldIssueContext } from "@/modules/camp-management/data/submission-review-issues-store"
 import type { CampIssue } from "@/modules/camp-management/types/camp-issues"
 import {
   FACILITY_STATUS_LABELS,
@@ -15,6 +19,8 @@ import {
 } from "@/modules/camp-management/types/submission-food"
 import { cn } from "@/lib/utils"
 
+const FOOD_SECTION_GROUP = "Food"
+
 export function SubmissionCookingDetailPanel({
   cookingArea,
   isFreshDraft = false,
@@ -22,6 +28,9 @@ export function SubmissionCookingDetailPanel({
   focusIssues,
   onBack,
   onViewIssue,
+  userRole,
+  onRaiseIssue,
+  onViewFieldIssues,
 }: {
   cookingArea: SubmissionCookingRow
   isFreshDraft?: boolean
@@ -29,8 +38,38 @@ export function SubmissionCookingDetailPanel({
   focusIssues?: boolean
   onBack: () => void
   onViewIssue?: (issue: CampIssue) => void
+  userRole?: UserRole
+  onRaiseIssue?: (context: FieldIssueContext) => void
+  onViewFieldIssues?: (fieldSection: string, fieldLabel: string, issues: CampIssue[]) => void
 }) {
   const issues = getSubmissionCookingIssues(submissionNo, cookingArea.id)
+  const reviewerHandlers = {
+    userRole,
+    onRaiseIssue,
+    onViewFieldIssues,
+  }
+  const recordName = `Cooking ${cookingArea.code}`
+
+  const field = (label: string, value: string, options?: { danger?: boolean; className?: string }) =>
+    !isFreshDraft && userRole ? (
+      <SubmissionReviewerFieldRow
+        key={label}
+        label={label}
+        value={value}
+        danger={options?.danger}
+        className={options?.className}
+        {...reviewerFieldRowProps(issues, FOOD_SECTION_GROUP, recordName, label, reviewerHandlers)}
+      />
+    ) : (
+      <DetailPill
+        key={label}
+        label={label}
+        value={value}
+        danger={options?.danger}
+        className={options?.className}
+      />
+    )
+
   const components = getSubmissionCookingComponents(submissionNo, cookingArea.id)
 
   return (
@@ -52,12 +91,10 @@ export function SubmissionCookingDetailPanel({
       </div>
 
       <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
-        <DetailPill label="Code" value={cookingArea.code} />
-        <DetailPill label="Type" value={FOOD_FACILITY_TYPE_LABELS[cookingArea.type]} />
-        <DetailPill label="Area" value={cookingArea.areaLabel} />
-        {!isFreshDraft ? (
-          <DetailPill label="Issues" value={cookingArea.issueCount.toString()} danger={cookingArea.issueCount > 0} />
-        ) : null}
+        {field("Code", cookingArea.code)}
+        {field("Type", FOOD_FACILITY_TYPE_LABELS[cookingArea.type])}
+        {field("Area", cookingArea.areaLabel)}
+        {!isFreshDraft ? field("Issues", cookingArea.issueCount.toString(), { danger: cookingArea.issueCount > 0 }) : null}
       </div>
 
       <SubmissionSubmittedImages images={cookingArea.images} />
@@ -82,6 +119,10 @@ export function SubmissionCookingDetailPanel({
             roof: components.roof,
             storage: components.storage,
           }}
+          sectionGroup={FOOD_SECTION_GROUP}
+          recordName={recordName}
+          recordIssues={issues}
+          reviewerHandlers={reviewerHandlers}
         />
       ) : null}
 

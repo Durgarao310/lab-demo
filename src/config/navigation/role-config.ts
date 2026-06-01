@@ -23,7 +23,7 @@ export const ROLE_LAYOUT_CONFIG: Record<UserRole, RoleLayoutConfig> = {
     routes: SUPER_ADMIN_SIDEBAR_ROUTES,
   },
   AUTHORITY: {
-    homePath: "/dashboard",
+    homePath: "/camp-management",
     portalLabel: "Authority Portal",
     icon: LayoutDashboard,
     routes: AUTHORITY_SIDEBAR_ROUTES,
@@ -35,13 +35,13 @@ export const ROLE_LAYOUT_CONFIG: Record<UserRole, RoleLayoutConfig> = {
     routes: CONTRACTOR_SIDEBAR_ROUTES,
   },
   PMC: {
-    homePath: "/dashboard",
+    homePath: "/camp-management",
     portalLabel: "PMC Portal",
     icon: LayoutDashboard,
     routes: PMC_SIDEBAR_ROUTES,
   },
   PGMC: {
-    homePath: "/dashboard",
+    homePath: "/camp-management",
     portalLabel: "PGMC Portal",
     icon: LayoutDashboard,
     routes: PGMC_SIDEBAR_ROUTES,

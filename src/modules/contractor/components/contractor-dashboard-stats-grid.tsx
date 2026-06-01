@@ -6,10 +6,6 @@ import {
 import type { DashboardStatItem } from "@/modules/dashboard/dashboard-overview-stats"
 import { DashboardStatCard } from "@/modules/dashboard/dashboard-overview-section"
 
-function getAccentClassName(item: DashboardStatItem) {
-  return item.id === "critical-issues" ? "text-destructive" : undefined
-}
-
 export function ContractorDashboardStatsGrid() {
   const [primaryRow, secondaryRow] = useMemo(() => {
     const stats = buildContractorDashboardOverviewStats()
@@ -40,11 +36,7 @@ function StatRow({
   return (
     <div className={className}>
       {items.map((item) => (
-        <DashboardStatCard
-          key={item.id}
-          item={item}
-          accentClassName={getAccentClassName(item)}
-        />
+        <DashboardStatCard key={item.id} item={item} />
       ))}
     </div>
   )

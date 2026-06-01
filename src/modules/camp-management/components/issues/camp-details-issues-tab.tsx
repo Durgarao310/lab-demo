@@ -88,10 +88,18 @@ export function CampDetailsIssuesTab({
             value={filters.status}
             options={[
               { value: "all", label: "All" },
-              { value: "open", label: "Open" },
-              { value: "in_progress", label: "In Progress" },
-              { value: "resolved", label: "Resolved" },
-              { value: "closed", label: "Closed" },
+              { value: "OPEN", label: "Open" },
+              {
+                value: "CONTRACTOR_ACTION_REQUIRED",
+                label: "Contractor action required",
+              },
+              { value: "PMC_VERIFICATION_PENDING", label: "PMC pending" },
+              { value: "PGMC_VERIFICATION_PENDING", label: "PGMC pending" },
+              {
+                value: "AUTHORITY_VERIFICATION_PENDING",
+                label: "Authority pending",
+              },
+              { value: "CLOSED", label: "Closed" },
             ]}
             onChange={(value) =>
               updateFilters({

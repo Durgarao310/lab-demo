@@ -1,3 +1,4 @@
+import { mergeRecordReviewIssues } from "@/modules/camp-management/data/submission-review-issues-store"
 import type { CampIssue } from "@/modules/camp-management/types/camp-issues"
 
 const SUB_0005_RO_ISSUES: Record<string, CampIssue[]> = {
@@ -84,30 +85,30 @@ export function getSubmissionROPlantIssues(
   submissionNo: string,
   roPlantId: string,
 ): CampIssue[] {
-  if (submissionNo !== "SUB-0005") return []
-  return SUB_0005_RO_ISSUES[roPlantId] ?? []
+  if (submissionNo !== "SUB-0005") return mergeRecordReviewIssues([], submissionNo)
+  return mergeRecordReviewIssues(SUB_0005_RO_ISSUES[roPlantId] ?? [], submissionNo)
 }
 
 export function getSubmissionSTPIssues(
   submissionNo: string,
   stpId: string,
 ): CampIssue[] {
-  if (submissionNo !== "SUB-0005") return []
-  return SUB_0005_STP_ISSUES[stpId] ?? []
+  if (submissionNo !== "SUB-0005") return mergeRecordReviewIssues([], submissionNo)
+  return mergeRecordReviewIssues(SUB_0005_STP_ISSUES[stpId] ?? [], submissionNo)
 }
 
 export function getSubmissionOWCIssues(
   submissionNo: string,
   owcId: string,
 ): CampIssue[] {
-  if (submissionNo !== "SUB-0005") return []
-  return SUB_0005_OWC_ISSUES[owcId] ?? []
+  if (submissionNo !== "SUB-0005") return mergeRecordReviewIssues([], submissionNo)
+  return mergeRecordReviewIssues(SUB_0005_OWC_ISSUES[owcId] ?? [], submissionNo)
 }
 
 export function getSubmissionGeneratorRoomIssues(
   submissionNo: string,
   generatorRoomId: string,
 ): CampIssue[] {
-  if (submissionNo !== "SUB-0005") return []
-  return SUB_0005_GENERATOR_ISSUES[generatorRoomId] ?? []
+  if (submissionNo !== "SUB-0005") return mergeRecordReviewIssues([], submissionNo)
+  return mergeRecordReviewIssues(SUB_0005_GENERATOR_ISSUES[generatorRoomId] ?? [], submissionNo)
 }

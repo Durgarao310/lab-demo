@@ -19,29 +19,36 @@ export function SubmissionCrecheFormDialog({
   open,
   onOpenChange,
   onSubmit,
+  initialValues,
 }: {
   open: boolean
   onOpenChange: (open: boolean) => void
   onSubmit: (values: SubmissionCrecheSchemaValues) => void
+  initialValues?: SubmissionCrecheSchemaValues | null
 }) {
   const [photos, setPhotos] = useState<File[] | null>(null)
   const [status, setStatus] = useState<SubmissionFacilityStatus>("active")
   const [submitting, setSubmitting] = useState(false)
+  const isEditing = Boolean(initialValues)
 
   useEffect(() => {
-    if (!open) {
+    if (open) {
       setPhotos(null)
-      setStatus("active")
+      setStatus(initialValues?.status ?? "active")
       setSubmitting(false)
+      return
     }
-  }, [open])
+    setPhotos(null)
+    setStatus("active")
+    setSubmitting(false)
+  }, [initialValues, open])
 
   return (
     <AppDialog
       open={open}
       onOpenChange={onOpenChange}
-      title="Create creche"
-      description="Contractor must enter the creche details before this record is added."
+      title={isEditing ? "Edit creche" : "Create creche"}
+      description={isEditing ? "Contractor can update the draft creche details before submission." : "Contractor must enter the creche details before this record is added."}
       size="2xl"
       footer={
         <>
@@ -54,7 +61,7 @@ export function SubmissionCrecheFormDialog({
             Cancel
           </Button>
           <Button form="submission-creche-form" type="submit" disabled={submitting}>
-            {submitting ? "Saving..." : "Save creche"}
+            {submitting ? "Saving..." : isEditing ? "Update creche" : "Save creche"}
           </Button>
         </>
       }
@@ -70,7 +77,7 @@ export function SubmissionCrecheFormDialog({
             onSubmit({
               code: String(formData.get("code") ?? ""),
               status,
-              images: await Promise.all((photos ?? []).map(readFileAsDataUrl)),
+              images: photos?.length ? await Promise.all(photos.map(readFileAsDataUrl)) : (initialValues?.images ?? []),
               remark: String(formData.get("remark") ?? "") || undefined,
               area: {
                 totalAreaSqFt: Number(formData.get("totalAreaSqFt") ?? 0) || undefined,
@@ -88,10 +95,10 @@ export function SubmissionCrecheFormDialog({
       >
         <div className="grid gap-4 lg:grid-cols-2">
           <Field label="Creche code">
-            <Input name="code" placeholder="CR-001" required />
+            <Input name="code" placeholder="CR-001" defaultValue={initialValues?.code} required />
           </Field>
           <Field label="Total area (sq ft)">
-            <Input name="totalAreaSqFt" type="number" min="0" required />
+            <Input name="totalAreaSqFt" type="number" min="0" defaultValue={initialValues?.area.totalAreaSqFt} required />
           </Field>
           <Field label="Status">
             <select
@@ -109,15 +116,15 @@ export function SubmissionCrecheFormDialog({
         </div>
         <div className="grid gap-4 lg:grid-cols-3">
           <Field label="Length">
-            <Input name="length" type="number" min="0" required />
+            <Input name="length" type="number" min="0" defaultValue={initialValues?.area.length} required />
           </Field>
           <Field label="Width">
-            <Input name="width" type="number" min="0" required />
+            <Input name="width" type="number" min="0" defaultValue={initialValues?.area.width} required />
           </Field>
           <Field label="Unit">
             <select
               name="unit"
-              defaultValue="sqft"
+              defaultValue={initialValues?.area.unit ?? "sqft"}
               className="h-8 w-full rounded-lg border border-input bg-transparent px-2.5 py-1 text-sm outline-none focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50"
             >
               <option value="sqft">sqft</option>
@@ -131,7 +138,7 @@ export function SubmissionCrecheFormDialog({
           <FileUploadPreview photos={photos} setPhotos={setPhotos} />
         </Field>
         <Field label="Remark">
-          <Textarea name="remark" placeholder="Add contractor notes" />
+          <Textarea name="remark" placeholder="Add contractor notes" defaultValue={initialValues?.remark} />
         </Field>
       </form>
     </AppDialog>

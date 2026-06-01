@@ -41,6 +41,8 @@ export function filterContractorIssues(
 
 export function getContractorOpenIssueCount(contractorId?: string) {
   return getContractorIssues(contractorId).filter(
-    (issue) => issue.status === "open" || issue.status === "in_progress",
+    (issue) =>
+      issue.status !== "CLOSED" &&
+      issue.status !== "closed",
   ).length
 }

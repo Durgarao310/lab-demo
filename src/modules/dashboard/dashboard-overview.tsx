@@ -27,9 +27,6 @@ export const DashboardOverview = memo(function DashboardOverview({
       <DashboardOverviewSection
         title="Issue Overview"
         items={toIssueOverviewItems(stats.issueOverview)}
-        getAccentClassName={(item) =>
-          item.id === "critical-issues" ? "text-destructive" : undefined
-        }
       />
 
       <DashboardOverviewSection

@@ -18,8 +18,14 @@ export const BadgeCell = memo(function BadgeCell<TData>({
   column,
 }: CellRendererProps<TData>) {
   const variant = column.badgeVariant?.(value) ?? "secondary"
+  const label = column.badgeLabel?.(value) ?? String(value ?? "—")
+  const className = column.badgeClassName?.(value)
 
-  return <Badge variant={variant}>{String(value ?? "—")}</Badge>
+  return (
+    <Badge variant={variant} className={cn(className)}>
+      {label}
+    </Badge>
+  )
 }) as <TData>(props: CellRendererProps<TData>) => React.ReactElement
 
 export const ActionsCell = memo(function ActionsCell<TData>({

@@ -23,31 +23,44 @@ export function SubmissionCookingFormDialog({
   open,
   onOpenChange,
   onSubmit,
+  initialValues,
 }: {
   open: boolean
   onOpenChange: (open: boolean) => void
   onSubmit: (values: SubmissionCookingSchemaValues) => void
+  initialValues?: SubmissionCookingSchemaValues | null
 }) {
   const [photos, setPhotos] = useState<File[] | null>(null)
   const [status, setStatus] = useState<SubmissionFacilityStatus>("active")
   const [type, setType] = useState<SubmissionFoodFacilityType>("open")
   const [submitting, setSubmitting] = useState(false)
+  const isEditing = Boolean(initialValues)
 
   useEffect(() => {
-    if (!open) {
+    if (open) {
       setPhotos(null)
-      setStatus("active")
-      setType("open")
+      setStatus(initialValues?.status ?? "active")
+      setType(initialValues?.type ?? "open")
       setSubmitting(false)
+      return
     }
-  }, [open])
+
+    setPhotos(null)
+    setStatus("active")
+    setType("open")
+    setSubmitting(false)
+  }, [initialValues, open])
 
   return (
     <AppDialog
       open={open}
       onOpenChange={onOpenChange}
-      title="Create cooking area"
-      description="Contractor must enter the cooking area details before this record is added."
+      title={isEditing ? "Edit cooking area" : "Create cooking area"}
+      description={
+        isEditing
+          ? "Contractor can update the draft cooking area details before submission."
+          : "Contractor must enter the cooking area details before this record is added."
+      }
       size="xl"
       footer={
         <>
@@ -55,7 +68,7 @@ export function SubmissionCookingFormDialog({
             Cancel
           </Button>
           <Button form="submission-cooking-form" type="submit" disabled={submitting}>
-            {submitting ? "Saving..." : "Save cooking area"}
+            {submitting ? "Saving..." : isEditing ? "Update cooking area" : "Save cooking area"}
           </Button>
         </>
       }
@@ -72,7 +85,9 @@ export function SubmissionCookingFormDialog({
               code: String(formData.get("code") ?? ""),
               type,
               status,
-              images: await Promise.all((photos ?? []).map(readFileAsDataUrl)),
+              images: photos?.length
+                ? await Promise.all(photos.map(readFileAsDataUrl))
+                : (initialValues?.images ?? []),
               remark: String(formData.get("remark") ?? "") || undefined,
               area: {
                 totalAreaSqFt:
@@ -91,7 +106,7 @@ export function SubmissionCookingFormDialog({
       >
         <div className="grid gap-4 lg:grid-cols-2">
           <Field label="Cooking code">
-            <Input name="code" placeholder="CK-001" required />
+            <Input name="code" placeholder="CK-001" defaultValue={initialValues?.code} required />
           </Field>
           <Field label="Type">
             <select
@@ -106,7 +121,7 @@ export function SubmissionCookingFormDialog({
             </select>
           </Field>
           <Field label="Total area (sq ft)">
-            <Input name="totalAreaSqFt" type="number" min="0" required />
+            <Input name="totalAreaSqFt" type="number" min="0" defaultValue={initialValues?.area.totalAreaSqFt} required />
           </Field>
           <Field label="Status">
             <select
@@ -124,15 +139,15 @@ export function SubmissionCookingFormDialog({
         </div>
         <div className="grid gap-4 lg:grid-cols-3">
           <Field label="Length">
-            <Input name="length" type="number" min="0" required />
+            <Input name="length" type="number" min="0" defaultValue={initialValues?.area.length} required />
           </Field>
           <Field label="Width">
-            <Input name="width" type="number" min="0" required />
+            <Input name="width" type="number" min="0" defaultValue={initialValues?.area.width} required />
           </Field>
           <Field label="Unit">
             <select
               name="unit"
-              defaultValue="sqft"
+              defaultValue={initialValues?.area.unit ?? "sqft"}
               className="h-8 w-full rounded-lg border border-input bg-transparent px-2.5 py-1 text-sm outline-none focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50"
             >
               <option value="sqft">sqft</option>
@@ -146,7 +161,7 @@ export function SubmissionCookingFormDialog({
           <FileUploadPreview photos={photos} setPhotos={setPhotos} />
         </Field>
         <Field label="Remark">
-          <Textarea name="remark" placeholder="Add contractor notes" />
+          <Textarea name="remark" placeholder="Add contractor notes" defaultValue={initialValues?.remark} />
         </Field>
       </form>
     </AppDialog>

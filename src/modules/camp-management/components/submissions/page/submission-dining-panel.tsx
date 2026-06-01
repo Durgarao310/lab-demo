@@ -1,6 +1,4 @@
-import { EyeIcon } from "lucide-react"
 import { Badge } from "@/components/ui/badge"
-import { Button } from "@/components/ui/button"
 import {
   Table,
   TableBody,
@@ -10,6 +8,7 @@ import {
   TableRow,
 } from "@/components/ui/table"
 import { SubmissionImageThumbnails } from "@/modules/camp-management/components/submissions/page/submission-submitted-images"
+import { SubmissionTableRowActions } from "@/modules/camp-management/components/submissions/page/submission-table-row-actions"
 import {
   FACILITY_STATUS_LABELS,
   FOOD_FACILITY_TYPE_LABELS,
@@ -20,11 +19,13 @@ import { cn } from "@/lib/utils"
 export function SubmissionDiningPanel({
   diningAreas,
   isFreshDraft = false,
+  onEditDining,
   onViewDining,
   onViewDiningIssues,
 }: {
   diningAreas: SubmissionDiningAreaRow[]
   isFreshDraft?: boolean
+  onEditDining?: (id: string) => void
   onViewDining?: (diningAreaId: string) => void
   onViewDiningIssues?: (diningAreaId: string) => void
 }) {
@@ -65,7 +66,7 @@ export function SubmissionDiningPanel({
               <TableHead>Status</TableHead>
               <TableHead>Images</TableHead>
               {!isFreshDraft ? <TableHead>Issues</TableHead> : null}
-              <TableHead className="w-12" />
+              <TableHead className="w-20" />
             </TableRow>
           </TableHeader>
           <TableBody>
@@ -107,17 +108,11 @@ export function SubmissionDiningPanel({
                     </TableCell>
                   ) : null}
                   <TableCell>
-                    <Button
-                      type="button"
-                      variant="ghost"
-                      size="icon-sm"
-                      onClick={(event) => {
-                        event.stopPropagation()
-                        onViewDining?.(area.id)
-                      }}
-                    >
-                      <EyeIcon />
-                    </Button>
+                    <SubmissionTableRowActions
+                      showEdit={isFreshDraft}
+                      onEdit={onEditDining ? () => onEditDining(area.id) : undefined}
+                      onView={onViewDining ? () => onViewDining(area.id) : undefined}
+                    />
                   </TableCell>
                 </TableRow>
               ))

@@ -1,7 +1,8 @@
 import { type ReactNode } from "react"
-import { EyeIcon, FileTextIcon } from "lucide-react"
+import { AlertTriangleIcon, EyeIcon, FileTextIcon } from "lucide-react"
 import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
+import { TableEmptyState } from "@/components/ui/table-empty-state"
 import {
   Table,
   TableBody,
@@ -51,7 +52,18 @@ export function SubmissionsTable({
             </TableRow>
           </TableHeader>
           <TableBody>
-            {submissions.map((submission) => (
+            {submissions.length === 0 ? (
+              <TableRow>
+                <TableCell colSpan={7} className="h-auto p-0">
+                  <TableEmptyState
+                    icon={FileTextIcon}
+                    title="No Submissions Available"
+                    description="Submissions will appear here once they are created and submitted."
+                  />
+                </TableCell>
+              </TableRow>
+            ) : (
+              submissions.map((submission) => (
               <TableRow key={submission.id}>
                 <TableCell className="font-medium">
                   {submission.submissionNo}
@@ -78,8 +90,18 @@ export function SubmissionsTable({
                     {formatSubmissionStatus(submission.status)}
                   </Badge>
                 </TableCell>
-                <TableCell className="tabular-nums">
-                  {submission.issueCount}
+                <TableCell>
+                  {submission.issueCount > 0 ? (
+                    <Badge
+                      variant="outline"
+                      className="border-red-200 bg-red-50 font-normal text-red-700 tabular-nums dark:border-red-500/30 dark:bg-red-500/10 dark:text-red-300"
+                    >
+                      <AlertTriangleIcon className="size-3" />
+                      {submission.issueCount}
+                    </Badge>
+                  ) : (
+                    <span className="text-sm text-muted-foreground tabular-nums">0</span>
+                  )}
                 </TableCell>
                 <TableCell>
                   <div className="flex items-center justify-end gap-0.5">
@@ -89,18 +111,11 @@ export function SubmissionsTable({
                     >
                       <EyeIcon />
                     </RowActionButton>
-                    <RowActionButton
-                      label="Open documents"
-                      onClick={() =>
-                        console.info("Open submission documents", submission.id)
-                      }
-                    >
-                      <FileTextIcon />
-                    </RowActionButton>
                   </div>
                 </TableCell>
               </TableRow>
-            ))}
+            ))
+            )}
           </TableBody>
         </Table>
       </div>

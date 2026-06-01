@@ -19,11 +19,14 @@ import {
 } from "@/modules/camp-management/components/camps-view-toolbar"
 import { campDetailsPath } from "@/modules/camp-management/routes"
 import { filterCampRows } from "@/modules/camp-management/utils/filter-camp-rows"
+import { useAuth } from "@/hooks/use-auth"
 import { toCampListRow } from "@/types/camp"
 
 export function CampsManagementView() {
   const navigate = useNavigate()
+  const { user } = useAuth()
   const { camps, addCamp } = useCampContext()
+  const canAddCamp = user?.role !== "PMC" && user?.role !== "PGMC"
   const {
     contractors,
     pmcs,
@@ -96,10 +99,12 @@ export function CampsManagementView() {
           </p>
         </div>
 
-        <Button type="button" onClick={() => setAddCampOpen(true)}>
-          <PlusIcon />
-          Add camp
-        </Button>
+        {canAddCamp ? (
+          <Button type="button" onClick={() => setAddCampOpen(true)}>
+            <PlusIcon />
+            Add camp
+          </Button>
+        ) : null}
       </div>
 
       <CampsViewToolbar

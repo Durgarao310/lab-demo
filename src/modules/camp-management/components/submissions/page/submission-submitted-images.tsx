@@ -22,9 +22,11 @@ export function SubmissionSubmittedImages({
 
   return (
     <div>
-      <p className="mb-3 text-xs font-medium uppercase tracking-wide text-muted-foreground">
-        {title}
-      </p>
+      {title ? (
+        <p className="mb-3 text-xs font-medium uppercase tracking-wide text-muted-foreground">
+          {title}
+        </p>
+      ) : null}
       <div className={`grid gap-2 ${gridClass}`}>
         {images.map((image) => (
           <img

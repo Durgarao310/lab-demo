@@ -20,23 +20,33 @@ export function SubmissionAssemblyPointFormDialog({
   open,
   onOpenChange,
   onSubmit,
+  initialValues,
 }: {
   open: boolean
   onOpenChange: (open: boolean) => void
   onSubmit: (values: SubmissionAssemblyPointSchemaValues) => void
+  initialValues?: SubmissionAssemblyPointSchemaValues | null
 }) {
   const [photos, setPhotos] = useState<File[] | null>(null)
   const [status, setStatus] = useState<SubmissionActiveStatus>("active")
   const [submitting, setSubmitting] = useState(false)
+  const isEditing = Boolean(initialValues)
+
   useEffect(() => {
-    if (!open) {
+    if (open) {
       setPhotos(null)
-      setStatus("active")
+      setStatus(initialValues?.status ?? "active")
       setSubmitting(false)
+      return
     }
-  }, [open])
+
+    setPhotos(null)
+    setStatus("active")
+    setSubmitting(false)
+  }, [initialValues, open])
+
   return (
-    <AppDialog open={open} onOpenChange={onOpenChange} title="Create assembly point" description="Contractor must enter the assembly point details before this record is added." size="2xl" footer={<><Button type="button" variant="outline" onClick={() => onOpenChange(false)} disabled={submitting}>Cancel</Button><Button form="submission-assembly-point-form" type="submit" disabled={submitting}>{submitting ? "Saving..." : "Save assembly point"}</Button></>}>
+    <AppDialog open={open} onOpenChange={onOpenChange} title={isEditing ? "Edit assembly point" : "Create assembly point"} description={isEditing ? "Contractor can update the draft assembly point details before submission." : "Contractor must enter the assembly point details before this record is added."} size="2xl" footer={<><Button type="button" variant="outline" onClick={() => onOpenChange(false)} disabled={submitting}>Cancel</Button><Button form="submission-assembly-point-form" type="submit" disabled={submitting}>{submitting ? "Saving..." : isEditing ? "Update assembly point" : "Save assembly point"}</Button></>}>
       <form id="submission-assembly-point-form" className="space-y-4" onSubmit={async (event) => {
         event.preventDefault()
         setSubmitting(true)
@@ -48,7 +58,9 @@ export function SubmissionAssemblyPointFormDialog({
             latitude: Number(formData.get("latitude") ?? 0),
             longitude: Number(formData.get("longitude") ?? 0),
             status,
-            images: await Promise.all((photos ?? []).map(readFileAsDataUrl)),
+            images: photos?.length
+              ? await Promise.all(photos.map(readFileAsDataUrl))
+              : (initialValues?.images ?? []),
             remark: String(formData.get("remark") ?? "") || undefined,
           })
         } finally {
@@ -56,10 +68,10 @@ export function SubmissionAssemblyPointFormDialog({
         }
       }}>
         <div className="grid gap-4 lg:grid-cols-2">
-          <Field label="Assembly point code"><Input name="code" placeholder="AP-001" required /></Field>
-          <Field label="Capacity"><Input name="capacity" type="number" min="0" required /></Field>
-          <Field label="Latitude"><Input name="latitude" type="number" step="any" required /></Field>
-          <Field label="Longitude"><Input name="longitude" type="number" step="any" required /></Field>
+          <Field label="Assembly point code"><Input name="code" placeholder="AP-001" defaultValue={initialValues?.code} required /></Field>
+          <Field label="Capacity"><Input name="capacity" type="number" min="0" defaultValue={initialValues?.capacity} required /></Field>
+          <Field label="Latitude"><Input name="latitude" type="number" step="any" defaultValue={initialValues?.latitude} required /></Field>
+          <Field label="Longitude"><Input name="longitude" type="number" step="any" defaultValue={initialValues?.longitude} required /></Field>
           <Field label="Status">
             <select value={status} onChange={(e) => setStatus(e.target.value as SubmissionActiveStatus)} className="h-8 w-full rounded-lg border border-input bg-transparent px-2.5 py-1 text-sm outline-none focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50">
               <option value="active">Active</option>
@@ -68,7 +80,7 @@ export function SubmissionAssemblyPointFormDialog({
           </Field>
         </div>
         <Field label="Upload images"><FileUploadPreview photos={photos} setPhotos={setPhotos} /></Field>
-        <Field label="Remark"><Textarea name="remark" placeholder="Add contractor notes" /></Field>
+        <Field label="Remark"><Textarea name="remark" placeholder="Add contractor notes" defaultValue={initialValues?.remark} /></Field>
       </form>
     </AppDialog>
   )

@@ -193,7 +193,10 @@ function buildDefaultFieldDetails(
         label: issue.fieldSection,
         submittedValue: "As submitted",
         requiredValue: "As per guidelines",
-        isCompliant: issue.status === "resolved" || issue.status === "closed",
+        isCompliant:
+          issue.status === "resolved" ||
+          issue.status === "closed" ||
+          issue.status === "CLOSED",
       },
     ],
     relatedFields: [
@@ -209,7 +212,7 @@ function buildDefaultResolution(issue: CampIssue): IssueResolutionDetails {
     resolutionStatus:
       issue.status === "resolved"
         ? "Resolved"
-        : issue.status === "closed"
+        : issue.status === "closed" || issue.status === "CLOSED"
           ? "Closed"
           : "Under Review",
     proposedAction: "Contractor to review and respond with corrective measures.",
@@ -386,8 +389,14 @@ function buildDefaultDetails(issue: CampIssue): Omit<IssueDetailsViewModel, "iss
       field: issue.fieldSection,
       submittedValue: "Not available",
       requiredStandard: "As per guidelines",
-      complianceLabel: issue.status === "resolved" ? "Compliant" : "Non Compliant",
-      isCompliant: issue.status === "resolved" || issue.status === "closed",
+      complianceLabel:
+        issue.status === "resolved" || issue.status === "CLOSED"
+          ? "Compliant"
+          : "Non Compliant",
+      isCompliant:
+        issue.status === "resolved" ||
+        issue.status === "closed" ||
+        issue.status === "CLOSED",
     },
     fieldInformationDetails: buildDefaultFieldDetails(issue),
     resolutionDetails: buildDefaultResolution(issue),
@@ -403,7 +412,107 @@ function buildDefaultDetails(issue: CampIssue): Omit<IssueDetailsViewModel, "iss
 }
 
 export function getMockIssueDetails(issue: CampIssue): IssueDetailsViewModel {
-  const preset = PRESET_BY_ISSUE_ID[issue.issueId] ?? buildDefaultDetails(issue)
+  const base = PRESET_BY_ISSUE_ID[issue.issueId] ?? buildDefaultDetails(issue)
+
+  const preset: Omit<IssueDetailsViewModel, "issue"> = (() => {
+    // If the issue already carries workflow artifacts (session-backed), prefer them
+    // for the tabs so the UI becomes functional.
+    const hasWorkflow =
+      Boolean(issue.comments?.length) ||
+      Boolean(issue.attachments?.length) ||
+      Boolean(issue.history?.length) ||
+      Boolean(issue.contractorResponses?.length) ||
+      Boolean(issue.verifications)
+
+    if (!hasWorkflow) {
+      return base
+    }
+
+    const attachments =
+      issue.attachments?.map((att) => ({
+        id: att.id,
+        name: att.name,
+        category: (att.type === "image" ? "photo" : "document") as
+          | "photo"
+          | "document"
+          | "report",
+        fileType: att.type === "image" ? "Image" : "Document",
+        sizeLabel: "—",
+        uploadedBy: String(att.uploadedByRole),
+        uploadedAt: att.uploadedAt,
+      })) ?? base.attachments
+
+    const comments = [
+      ...(issue.contractorResponses ?? []).map((r) => ({
+        id: r.id,
+        authorName: "Contractor",
+        authorRole: "Contractor",
+        timestamp: r.createdAt,
+        message: r.message,
+        type: "contractor" as const,
+      })),
+      ...(issue.comments ?? []).map((c) => ({
+        id: c.id,
+        authorName: c.createdByRole,
+        authorRole: c.createdByRole,
+        timestamp: c.createdAt,
+        message: c.message,
+        type:
+          c.createdByRole === "CONTRACTOR"
+            ? ("contractor" as const)
+            : c.createdByRole === "PMC"
+              ? ("pmc" as const)
+              : c.createdByRole === "PGMC"
+                ? ("pgmc" as const)
+                : c.createdByRole === "AUTHORITY"
+                  ? ("authority" as const)
+                  : ("system" as const),
+      })),
+    ]
+
+    const latestResponse = issue.contractorResponses?.at(-1)
+    const resolutionDetails = {
+      ...base.resolutionDetails,
+      contractorResponse: latestResponse?.message ?? base.resolutionDetails.contractorResponse,
+      pmcReviewComment: issue.verifications?.pmc.comment ?? base.resolutionDetails.pmcReviewComment,
+      pgmcComment: issue.verifications?.pgmc.comment ?? base.resolutionDetails.pgmcComment,
+      comments,
+    }
+
+    const history =
+      issue.history?.map((h) => ({
+        id: h.id,
+        action:
+          h.type === "ISSUE_RAISED"
+            ? "Issue Raised"
+            : h.type === "CONTRACTOR_RESPONDED"
+              ? "Contractor Responded"
+              : h.type === "MARKED_READY_FOR_VERIFICATION"
+                ? "Marked ready for verification"
+                : h.type === "VERIFICATION_APPROVED"
+                  ? `${h.stage} Approved`
+                  : h.type === "VERIFICATION_REJECTED"
+                    ? `${h.stage} Rejected`
+                    : h.type === "ATTACHMENT_ADDED"
+                      ? "Attachment Added"
+                      : h.type === "COMMENT_ADDED"
+                        ? "Comment Added"
+                        : "Status Updated",
+        actor: h.createdByRole,
+        actorRole: h.createdByRole,
+        timestamp: h.createdAt,
+        details:
+          h.comment ??
+          (h.toStatus ? `Status → ${h.toStatus}` : `Updated by ${h.createdByRole}`),
+      })) ?? base.history
+
+    return {
+      ...base,
+      attachments,
+      resolutionDetails,
+      history,
+    }
+  })()
 
   return {
     issue,

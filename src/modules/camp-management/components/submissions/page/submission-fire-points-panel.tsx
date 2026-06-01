@@ -1,6 +1,4 @@
-import { EyeIcon } from "lucide-react"
 import { Badge } from "@/components/ui/badge"
-import { Button } from "@/components/ui/button"
 import {
   Table,
   TableBody,
@@ -10,6 +8,7 @@ import {
   TableRow,
 } from "@/components/ui/table"
 import { SubmissionImageThumbnails } from "@/modules/camp-management/components/submissions/page/submission-submitted-images"
+import { SubmissionTableRowActions } from "@/modules/camp-management/components/submissions/page/submission-table-row-actions"
 import {
   ACTIVE_STATUS_LABELS,
   type SubmissionFirePointRow,
@@ -19,11 +18,13 @@ import { cn } from "@/lib/utils"
 export function SubmissionFirePointsPanel({
   firePoints,
   isFreshDraft = false,
+  onEditFirePoint,
   onViewFirePoint,
   onViewFirePointIssues,
 }: {
   firePoints: SubmissionFirePointRow[]
   isFreshDraft?: boolean
+  onEditFirePoint?: (id: string) => void
   onViewFirePoint?: (firePointId: string) => void
   onViewFirePointIssues?: (firePointId: string) => void
 }) {
@@ -57,7 +58,7 @@ export function SubmissionFirePointsPanel({
               <TableHead>Status</TableHead>
               <TableHead>Images</TableHead>
               {!isFreshDraft ? <TableHead>Issues</TableHead> : null}
-              <TableHead className="w-12" />
+              <TableHead className="w-20" />
             </TableRow>
           </TableHeader>
           <TableBody>
@@ -98,17 +99,11 @@ export function SubmissionFirePointsPanel({
                     </TableCell>
                   ) : null}
                   <TableCell>
-                    <Button
-                      type="button"
-                      variant="ghost"
-                      size="icon-sm"
-                      onClick={(event) => {
-                        event.stopPropagation()
-                        onViewFirePoint?.(item.id)
-                      }}
-                    >
-                      <EyeIcon />
-                    </Button>
+                    <SubmissionTableRowActions
+                      showEdit={isFreshDraft}
+                      onEdit={onEditFirePoint ? () => onEditFirePoint(item.id) : undefined}
+                      onView={onViewFirePoint ? () => onViewFirePoint(item.id) : undefined}
+                    />
                   </TableCell>
                 </TableRow>
               ))

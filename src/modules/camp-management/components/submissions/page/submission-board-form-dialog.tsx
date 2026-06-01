@@ -21,33 +21,46 @@ export type SubmissionBoardFormDialogProps = {
   onOpenChange: (open: boolean) => void
   onSubmit: (values: SubmissionBoardSchemaValues) => void
   open: boolean
+  initialValues?: SubmissionBoardSchemaValues | null
 }
 
 export function SubmissionBoardFormDialog({
   onOpenChange,
   onSubmit,
   open,
+  initialValues,
 }: SubmissionBoardFormDialogProps) {
   const [photos, setPhotos] = useState<File[] | null>(null)
   const [status, setStatus] = useState<SubmissionActiveStatus>("active")
   const [type, setType] = useState<SubmissionBoardType>("sign")
   const [submitting, setSubmitting] = useState(false)
+  const isEditing = Boolean(initialValues)
 
   useEffect(() => {
-    if (!open) {
+    if (open) {
       setPhotos(null)
-      setStatus("active")
-      setType("sign")
+      setStatus(initialValues?.status ?? "active")
+      setType(initialValues?.type ?? "sign")
       setSubmitting(false)
+      return
     }
-  }, [open])
+
+    setPhotos(null)
+    setStatus("active")
+    setType("sign")
+    setSubmitting(false)
+  }, [initialValues, open])
 
   return (
     <AppDialog
       open={open}
       onOpenChange={onOpenChange}
-      title="Create board"
-      description="Contractor must enter the board details before this record is added."
+      title={isEditing ? "Edit board" : "Create board"}
+      description={
+        isEditing
+          ? "Contractor can update the draft board details before submission."
+          : "Contractor must enter the board details before this record is added."
+      }
       size="xl"
       footer={
         <>
@@ -60,7 +73,7 @@ export function SubmissionBoardFormDialog({
             Cancel
           </Button>
           <Button form="submission-board-form" type="submit" disabled={submitting}>
-            {submitting ? "Saving..." : "Save board"}
+            {submitting ? "Saving..." : isEditing ? "Update board" : "Save board"}
           </Button>
         </>
       }
@@ -79,7 +92,9 @@ export function SubmissionBoardFormDialog({
               name: String(formData.get("name") ?? ""),
               type,
               status,
-              images: await Promise.all((photos ?? []).map(readFileAsDataUrl)),
+              images: photos?.length
+                ? await Promise.all(photos.map(readFileAsDataUrl))
+                : (initialValues?.images ?? []),
               remark: String(formData.get("remark") ?? "") || undefined,
             })
           } finally {
@@ -89,7 +104,7 @@ export function SubmissionBoardFormDialog({
       >
         <div className="grid gap-4 lg:grid-cols-2">
           <Field label="Board name">
-            <Input name="name" placeholder="Camp Entry Sign Board" required />
+            <Input name="name" placeholder="Camp Entry Sign Board" defaultValue={initialValues?.name} required />
           </Field>
           <Field label="Board type">
             <select
@@ -149,6 +164,7 @@ export function SubmissionBoardFormDialog({
           <Textarea
             name="remark"
             placeholder="Add contractor notes for this board"
+            defaultValue={initialValues?.remark}
           />
         </Field>
       </form>

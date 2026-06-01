@@ -1,6 +1,4 @@
-import { EyeIcon } from "lucide-react"
 import { Badge } from "@/components/ui/badge"
-import { Button } from "@/components/ui/button"
 import {
   Table,
   TableBody,
@@ -11,10 +9,13 @@ import {
 } from "@/components/ui/table"
 import type { SubmissionBlockRow } from "@/modules/camp-management/types/submission-blocks"
 import { SubmissionImageThumbnails } from "@/modules/camp-management/components/submissions/page/submission-submitted-images"
+import { SubmissionTableRowActions } from "@/modules/camp-management/components/submissions/page/submission-table-row-actions"
 import { cn } from "@/lib/utils"
 
 export type SubmissionBlocksPanelProps = {
   blocks: SubmissionBlockRow[]
+  isFreshDraft?: boolean
+  onEditBlock?: (blockId: string) => void
   onViewBlock?: (blockId: string) => void
   onViewBlockIssues?: (blockId: string) => void
   showIssues?: boolean
@@ -22,6 +23,8 @@ export type SubmissionBlocksPanelProps = {
 
 export function SubmissionBlocksPanel({
   blocks,
+  isFreshDraft = false,
+  onEditBlock,
   onViewBlock,
   onViewBlockIssues,
   showIssues = true,
@@ -73,7 +76,7 @@ export function SubmissionBlocksPanel({
               <TableHead>Occupancy %</TableHead>
               <TableHead>Images</TableHead>
               {showIssues ? <TableHead>Issues</TableHead> : null}
-              <TableHead className="w-12" />
+              <TableHead className="w-20" />
             </TableRow>
           </TableHeader>
           <TableBody>
@@ -126,17 +129,11 @@ export function SubmissionBlocksPanel({
                     </TableCell>
                   ) : null}
                   <TableCell>
-                    <Button
-                      type="button"
-                      variant="ghost"
-                      size="icon-sm"
-                      onClick={(event) => {
-                        event.stopPropagation()
-                        onViewBlock?.(block.id)
-                      }}
-                    >
-                      <EyeIcon />
-                    </Button>
+                    <SubmissionTableRowActions
+                      showEdit={isFreshDraft}
+                      onEdit={onEditBlock ? () => onEditBlock(block.id) : undefined}
+                      onView={onViewBlock ? () => onViewBlock(block.id) : undefined}
+                    />
                   </TableCell>
                 </TableRow>
               ))

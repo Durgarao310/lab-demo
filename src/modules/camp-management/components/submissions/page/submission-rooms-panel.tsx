@@ -1,7 +1,5 @@
-import { EyeIcon } from "lucide-react"
 import { useMemo, useState } from "react"
 import { Badge } from "@/components/ui/badge"
-import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
 import {
   Select,
@@ -21,6 +19,7 @@ import {
 import type { SubmissionBlockRow } from "@/modules/camp-management/types/submission-blocks"
 import type { SubmissionRoomRow } from "@/modules/camp-management/types/submission-rooms"
 import { SubmissionImageThumbnails } from "@/modules/camp-management/components/submissions/page/submission-submitted-images"
+import { SubmissionTableRowActions } from "@/modules/camp-management/components/submissions/page/submission-table-row-actions"
 import { cn } from "@/lib/utils"
 
 export type SubmissionRoomsPanelProps = {
@@ -29,6 +28,7 @@ export type SubmissionRoomsPanelProps = {
   rooms: SubmissionRoomRow[]
   selectedBlockId: string
   onSelectedBlockIdChange: (blockId: string) => void
+  onEditRoom?: (roomId: string) => void
   onViewRoom?: (roomId: string) => void
   onViewRoomIssues?: (roomId: string) => void
 }
@@ -39,6 +39,7 @@ export function SubmissionRoomsPanel({
   rooms,
   selectedBlockId,
   onSelectedBlockIdChange,
+  onEditRoom,
   onViewRoom,
   onViewRoomIssues,
 }: SubmissionRoomsPanelProps) {
@@ -121,7 +122,7 @@ export function SubmissionRoomsPanel({
               <TableHead>Images</TableHead>
               {!isFreshDraft ? <TableHead>Issues</TableHead> : null}
               <TableHead>Status</TableHead>
-              <TableHead className="w-12" />
+              <TableHead className="w-20" />
             </TableRow>
           </TableHeader>
           <TableBody>
@@ -185,17 +186,11 @@ export function SubmissionRoomsPanel({
                     )}
                   </TableCell>
                   <TableCell>
-                    <Button
-                      type="button"
-                      variant="ghost"
-                      size="icon-sm"
-                      onClick={(event) => {
-                        event.stopPropagation()
-                        onViewRoom?.(room.id)
-                      }}
-                    >
-                      <EyeIcon />
-                    </Button>
+                    <SubmissionTableRowActions
+                      showEdit={isFreshDraft}
+                      onEdit={onEditRoom ? () => onEditRoom(room.id) : undefined}
+                      onView={onViewRoom ? () => onViewRoom(room.id) : undefined}
+                    />
                   </TableCell>
                 </TableRow>
               ))

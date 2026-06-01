@@ -2,10 +2,14 @@ import { ChevronRightIcon } from "lucide-react"
 import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
 import { SubmissionBlockIssuesSection } from "@/modules/camp-management/components/submissions/page/submission-block-issues-section"
+import { reviewerFieldRowProps } from "@/modules/camp-management/components/submissions/page/submission-reviewer-field-helpers"
+import { SubmissionReviewerFieldRow } from "@/modules/camp-management/components/submissions/page/submission-reviewer-field-row"
 import { SubmissionSanitationComponentsSection } from "@/modules/camp-management/components/submissions/page/submission-sanitation-components-section"
 import { SubmissionSubmittedImages } from "@/modules/camp-management/components/submissions/page/submission-submitted-images"
 import { getSubmissionCctvCameraComponents } from "@/modules/camp-management/data/mock-submission-security-data"
 import { getSubmissionCctvCameraIssues } from "@/modules/camp-management/data/mock-submission-security-issues-data"
+import type { UserRole } from "@/types/auth"
+import type { FieldIssueContext } from "@/modules/camp-management/data/submission-review-issues-store"
 import type { CampIssue } from "@/modules/camp-management/types/camp-issues"
 import {
   ACTIVE_STATUS_LABELS,
@@ -15,6 +19,8 @@ import {
 } from "@/modules/camp-management/types/submission-security"
 import { cn } from "@/lib/utils"
 
+const SECURITY_SECTION_GROUP = "Security"
+
 export function SubmissionCctvCameraDetailPanel({
   isFreshDraft = false,
   cctvCamera,
@@ -22,6 +28,9 @@ export function SubmissionCctvCameraDetailPanel({
   focusIssues,
   onBack,
   onViewIssue,
+  userRole,
+  onRaiseIssue,
+  onViewFieldIssues,
 }: {
   isFreshDraft?: boolean
   cctvCamera: SubmissionCctvCameraRow
@@ -29,8 +38,38 @@ export function SubmissionCctvCameraDetailPanel({
   focusIssues?: boolean
   onBack: () => void
   onViewIssue?: (issue: CampIssue) => void
+  userRole?: UserRole
+  onRaiseIssue?: (context: FieldIssueContext) => void
+  onViewFieldIssues?: (fieldSection: string, fieldLabel: string, issues: CampIssue[]) => void
 }) {
   const issues = getSubmissionCctvCameraIssues(submissionNo, cctvCamera.id)
+  const reviewerHandlers = {
+    userRole,
+    onRaiseIssue,
+    onViewFieldIssues,
+  }
+  const recordName = `CCTV ${cctvCamera.code}`
+
+  const field = (label: string, value: string, options?: { danger?: boolean; className?: string }) =>
+    !isFreshDraft && userRole ? (
+      <SubmissionReviewerFieldRow
+        key={label}
+        label={label}
+        value={value}
+        danger={options?.danger}
+        className={options?.className}
+        {...reviewerFieldRowProps(issues, SECURITY_SECTION_GROUP, recordName, label, reviewerHandlers)}
+      />
+    ) : (
+      <DetailPill
+        key={label}
+        label={label}
+        value={value}
+        danger={options?.danger}
+        className={options?.className}
+      />
+    )
+
   const components = getSubmissionCctvCameraComponents(
     submissionNo,
     cctvCamera.id,
@@ -59,16 +98,10 @@ export function SubmissionCctvCameraDetailPanel({
       </div>
 
       <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
-        <DetailPill label="Code" value={cctvCamera.code} />
-        <DetailPill label="Location" value={cctvCamera.location} />
-        <DetailPill label="Type" value={CCTV_TYPE_LABELS[cctvCamera.type]} />
-        {isFreshDraft ? null : (
-          <DetailPill
-            label="Issues"
-            value={cctvCamera.issueCount.toString()}
-            danger={cctvCamera.issueCount > 0}
-          />
-        )}
+        {field("Code", cctvCamera.code)}
+        {field("Location", cctvCamera.location)}
+        {field("Type", CCTV_TYPE_LABELS[cctvCamera.type])}
+        {isFreshDraft ? null : field("Issues", cctvCamera.issueCount.toString(), { danger: cctvCamera.issueCount > 0 })}
       </div>
 
       <SubmissionSubmittedImages images={cctvCamera.images} />
@@ -90,6 +123,10 @@ export function SubmissionCctvCameraDetailPanel({
             dvr: components.dvr,
             power: components.power,
           }}
+          sectionGroup={SECURITY_SECTION_GROUP}
+          recordName={recordName}
+          recordIssues={issues}
+          reviewerHandlers={reviewerHandlers}
         />
       ) : null}
 
@@ -128,13 +165,15 @@ function DetailPill({
   label,
   value,
   danger,
+  className,
 }: {
   label: string
   value: string
   danger?: boolean
+  className?: string
 }) {
   return (
-    <div className="rounded-lg border bg-muted/20 px-3 py-2">
+    <div className={cn("rounded-lg border bg-muted/20 px-3 py-2", className)}>
       <p className="text-xs text-muted-foreground">{label}</p>
       <p className={cn("text-sm font-semibold", danger && "text-red-600")}>
         {value}

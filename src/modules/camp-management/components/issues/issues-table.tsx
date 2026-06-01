@@ -1,7 +1,8 @@
 import { type ReactNode } from "react"
-import { EyeIcon, PencilIcon } from "lucide-react"
+import { AlertTriangleIcon, EyeIcon } from "lucide-react"
 import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
+import { TableEmptyState } from "@/components/ui/table-empty-state"
 import {
   Pagination,
   PaginationContent,
@@ -27,7 +28,7 @@ import { formatDisplayDateTime } from "@/platform/shared/utils/format-date"
 import {
   formatIssuePriority,
   formatIssueStatus,
-  getIssuePriorityClassName,
+  getIssuePriorityBadgeClassName,
   getIssueStatusBadgeClassName,
 } from "@/modules/camp-management/utils/format-issue-status"
 import type { CampIssue } from "@/modules/camp-management/types/camp-issues"
@@ -63,6 +64,7 @@ export function IssuesTable({
   const rangeStart = totalCount === 0 ? 0 : pageIndex * pageSize + 1
   const rangeEnd = Math.min(totalCount, (pageIndex + 1) * pageSize)
   const columnCount = showCampColumn ? 10 : 9
+  const showEmptyState = issues.length === 0
 
   return (
     <div className="space-y-4">
@@ -85,13 +87,14 @@ export function IssuesTable({
             </TableRow>
           </TableHeader>
           <TableBody>
-            {issues.length === 0 ? (
+            {showEmptyState ? (
               <TableRow>
-                <TableCell
-                  colSpan={columnCount}
-                  className="h-24 text-center text-muted-foreground"
-                >
-                  {emptyMessage}
+                <TableCell colSpan={columnCount} className="h-auto p-0">
+                  <TableEmptyState
+                    icon={AlertTriangleIcon}
+                    title="No Issues Found"
+                    description={emptyMessage}
+                  />
                 </TableCell>
               </TableRow>
             ) : (
@@ -122,13 +125,13 @@ export function IssuesTable({
                       {formatIssueStatus(issue.status)}
                     </Badge>
                   </TableCell>
-                  <TableCell
-                    className={cn(
-                      "text-center font-medium",
-                      getIssuePriorityClassName(issue.priority),
-                    )}
-                  >
-                    {formatIssuePriority(issue.priority)}
+                  <TableCell className="text-center">
+                    <Badge
+                      variant="outline"
+                      className={cn(getIssuePriorityBadgeClassName(issue.priority))}
+                    >
+                      {formatIssuePriority(issue.priority)}
+                    </Badge>
                   </TableCell>
                   <TableCell className="text-right">
                     <div className="flex items-center justify-end gap-0.5">
@@ -137,12 +140,6 @@ export function IssuesTable({
                         onClick={() => onViewIssue?.(issue)}
                       >
                         <EyeIcon />
-                      </RowActionButton>
-                      <RowActionButton
-                        label="Edit issue"
-                        onClick={() => console.info("Edit issue", issue.id)}
-                      >
-                        <PencilIcon />
                       </RowActionButton>
                     </div>
                   </TableCell>

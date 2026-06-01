@@ -1,7 +1,7 @@
 import { useMemo, useState } from "react"
 import { useNavigate } from "react-router"
 import { CONTRACTOR_NAME_BY_ID } from "@/modules/camp/data/organizations"
-import { getMockCampSubmissionsData } from "@/modules/camp-management/data/mock-camp-submissions-data"
+import { getMockCampSubmissionsData, CONTRACTOR_CAMP_SUBMISSIONS_OPTIONS } from "@/modules/camp-management/data/mock-camp-submissions-data"
 import { Button } from "@/components/ui/button"
 import {
   Dialog,
@@ -57,7 +57,11 @@ export function ContractorDashboardOverview() {
       const campContractorName =
         CONTRACTOR_NAME_BY_ID[camp.contractor] ?? camp.contractor
 
-      return getMockCampSubmissionsData(camp.id, campContractorName).submissions
+      return getMockCampSubmissionsData(
+        camp.id,
+        campContractorName,
+        CONTRACTOR_CAMP_SUBMISSIONS_OPTIONS,
+      ).submissions
     })
 
     const submission = createFreshContractorSubmission({

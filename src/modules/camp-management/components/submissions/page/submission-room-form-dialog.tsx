@@ -27,6 +27,7 @@ export type SubmissionRoomFormDialogProps = {
   onOpenChange: (open: boolean) => void
   onSubmit: (values: SubmissionRoomSchemaValues) => void
   open: boolean
+  initialValues?: SubmissionRoomSchemaValues | null
 }
 
 export function SubmissionRoomFormDialog({
@@ -34,27 +35,36 @@ export function SubmissionRoomFormDialog({
   onOpenChange,
   onSubmit,
   open,
+  initialValues,
 }: SubmissionRoomFormDialogProps) {
   const [blockId, setBlockId] = useState("")
   const [status, setStatus] = useState<SubmissionRoomStatus>("active")
   const [submitting, setSubmitting] = useState(false)
+  const isEditing = Boolean(initialValues)
 
   useEffect(() => {
-    if (!open) {
-      setBlockId("")
-      setStatus("active")
+    if (open) {
+      setBlockId(initialValues?.blockId ?? blocks[0]?.id ?? "")
+      setStatus(initialValues?.status ?? "active")
       setSubmitting(false)
-    } else if (blocks.length > 0 && !blockId) {
-      setBlockId(blocks[0].id)
+      return
     }
-  }, [blockId, blocks, open])
+
+    setBlockId("")
+    setStatus("active")
+    setSubmitting(false)
+  }, [blocks, initialValues, open])
 
   return (
     <AppDialog
       open={open}
       onOpenChange={onOpenChange}
-      title="Create room"
-      description="Contractor must enter the room details before this record is added."
+      title={isEditing ? "Edit room" : "Create room"}
+      description={
+        isEditing
+          ? "Contractor can update the draft room details before submission."
+          : "Contractor must enter the room details before this record is added."
+      }
       size="2xl"
       footer={
         <>
@@ -71,7 +81,7 @@ export function SubmissionRoomFormDialog({
             type="submit"
             disabled={submitting || blocks.length === 0 || !blockId}
           >
-            {submitting ? "Saving..." : "Save room"}
+            {submitting ? "Saving..." : isEditing ? "Update room" : "Save room"}
           </Button>
         </>
       }
@@ -123,16 +133,16 @@ export function SubmissionRoomFormDialog({
             </Select>
           </Field>
           <Field label="Room code">
-            <Input name="code" placeholder="A-001" required />
+            <Input name="code" placeholder="A-001" defaultValue={initialValues?.code} required />
           </Field>
           <Field label="Room name">
-            <Input name="name" placeholder="Room A-001 (optional)" />
+            <Input name="name" placeholder="Room A-001 (optional)" defaultValue={initialValues?.name} />
           </Field>
           <Field label="Wall type">
-            <Input name="wallType" placeholder="Pre-fabricated Panel" required />
+            <Input name="wallType" placeholder="Pre-fabricated Panel" defaultValue={initialValues?.wallType} required />
           </Field>
           <Field label="Total area (sq ft)">
-            <Input name="totalAreaSqFt" type="number" min="0" required />
+            <Input name="totalAreaSqFt" type="number" min="0" defaultValue={initialValues?.area.totalAreaSqFt} required />
           </Field>
           <Field label="Status">
             <select
@@ -151,15 +161,15 @@ export function SubmissionRoomFormDialog({
 
         <div className="grid gap-4 lg:grid-cols-3">
           <Field label="Length">
-            <Input name="length" type="number" min="0" required />
+            <Input name="length" type="number" min="0" defaultValue={initialValues?.area.length} required />
           </Field>
           <Field label="Width">
-            <Input name="width" type="number" min="0" required />
+            <Input name="width" type="number" min="0" defaultValue={initialValues?.area.width} required />
           </Field>
           <Field label="Unit">
             <select
               name="unit"
-              defaultValue="sqft"
+              defaultValue={initialValues?.area.unit ?? "sqft"}
               className="h-8 w-full rounded-lg border border-input bg-transparent px-2.5 py-1 text-sm outline-none focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50"
             >
               <option value="sqft">sqft</option>

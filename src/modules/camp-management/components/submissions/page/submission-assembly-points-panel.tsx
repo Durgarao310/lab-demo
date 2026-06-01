@@ -1,6 +1,4 @@
-import { EyeIcon } from "lucide-react"
 import { Badge } from "@/components/ui/badge"
-import { Button } from "@/components/ui/button"
 import {
   Table,
   TableBody,
@@ -10,6 +8,7 @@ import {
   TableRow,
 } from "@/components/ui/table"
 import { SubmissionImageThumbnails } from "@/modules/camp-management/components/submissions/page/submission-submitted-images"
+import { SubmissionTableRowActions } from "@/modules/camp-management/components/submissions/page/submission-table-row-actions"
 import {
   ACTIVE_STATUS_LABELS,
   type SubmissionAssemblyPointRow,
@@ -19,11 +18,13 @@ import { cn } from "@/lib/utils"
 export function SubmissionAssemblyPointsPanel({
   assemblyPoints,
   isFreshDraft = false,
+  onEditAssemblyPoint,
   onViewAssemblyPoint,
   onViewAssemblyPointIssues,
 }: {
   assemblyPoints: SubmissionAssemblyPointRow[]
   isFreshDraft?: boolean
+  onEditAssemblyPoint?: (id: string) => void
   onViewAssemblyPoint?: (id: string) => void
   onViewAssemblyPointIssues?: (id: string) => void
 }) {
@@ -57,7 +58,7 @@ export function SubmissionAssemblyPointsPanel({
               <TableHead>Status</TableHead>
               <TableHead>Images</TableHead>
               {!isFreshDraft ? <TableHead>Issues</TableHead> : null}
-              <TableHead className="w-12" />
+              <TableHead className="w-20" />
             </TableRow>
           </TableHeader>
           <TableBody>
@@ -95,17 +96,11 @@ export function SubmissionAssemblyPointsPanel({
                     </TableCell>
                   ) : null}
                   <TableCell>
-                    <Button
-                      type="button"
-                      variant="ghost"
-                      size="icon-sm"
-                      onClick={(e) => {
-                        e.stopPropagation()
-                        onViewAssemblyPoint?.(item.id)
-                      }}
-                    >
-                      <EyeIcon />
-                    </Button>
+                    <SubmissionTableRowActions
+                      showEdit={isFreshDraft}
+                      onEdit={onEditAssemblyPoint ? () => onEditAssemblyPoint(item.id) : undefined}
+                      onView={onViewAssemblyPoint ? () => onViewAssemblyPoint(item.id) : undefined}
+                    />
                   </TableCell>
                 </TableRow>
               ))

@@ -22,25 +22,36 @@ export function SubmissionFencingFormDialog({
   open,
   onOpenChange,
   onSubmit,
+  initialValues,
 }: {
   open: boolean
   onOpenChange: (open: boolean) => void
   onSubmit: (values: SubmissionFencingSchemaValues) => void
+  initialValues?: SubmissionFencingSchemaValues | null
 }) {
   const [photos, setPhotos] = useState<File[] | null>(null)
   const [status, setStatus] = useState<SubmissionFacilityStatus>("active")
   const [type, setType] = useState<SubmissionFencingType>("chain-link")
   const [submitting, setSubmitting] = useState(false)
+  const isEditing = Boolean(initialValues)
+
   useEffect(() => {
-    if (!open) {
+    if (open) {
       setPhotos(null)
-      setStatus("active")
-      setType("chain-link")
+      setStatus(initialValues?.status ?? "active")
+      setType(initialValues?.type ?? "chain-link")
       setSubmitting(false)
+      return
     }
-  }, [open])
+
+    setPhotos(null)
+    setStatus("active")
+    setType("chain-link")
+    setSubmitting(false)
+  }, [initialValues, open])
+
   return (
-    <AppDialog open={open} onOpenChange={onOpenChange} title="Create fencing" description="Contractor must enter the fencing details before this record is added." size="2xl" footer={<><Button type="button" variant="outline" onClick={() => onOpenChange(false)} disabled={submitting}>Cancel</Button><Button form="submission-fencing-form" type="submit" disabled={submitting}>{submitting ? "Saving..." : "Save fencing"}</Button></>}>
+    <AppDialog open={open} onOpenChange={onOpenChange} title={isEditing ? "Edit fencing" : "Create fencing"} description={isEditing ? "Contractor can update the draft fencing details before submission." : "Contractor must enter the fencing details before this record is added."} size="2xl" footer={<><Button type="button" variant="outline" onClick={() => onOpenChange(false)} disabled={submitting}>Cancel</Button><Button form="submission-fencing-form" type="submit" disabled={submitting}>{submitting ? "Saving..." : isEditing ? "Update fencing" : "Save fencing"}</Button></>}>
       <form id="submission-fencing-form" className="space-y-4" onSubmit={async (event) => {
         event.preventDefault()
         setSubmitting(true)
@@ -51,7 +62,9 @@ export function SubmissionFencingFormDialog({
             lengthMeters: Number(formData.get("lengthMeters") ?? 0),
             type,
             status,
-            images: await Promise.all((photos ?? []).map(readFileAsDataUrl)),
+            images: photos?.length
+              ? await Promise.all(photos.map(readFileAsDataUrl))
+              : (initialValues?.images ?? []),
             remark: String(formData.get("remark") ?? "") || undefined,
           })
         } finally {
@@ -59,7 +72,7 @@ export function SubmissionFencingFormDialog({
         }
       }}>
         <div className="grid gap-4 lg:grid-cols-2">
-          <Field label="Fencing code"><Input name="code" placeholder="FNC-001" required /></Field>
+          <Field label="Fencing code"><Input name="code" placeholder="FNC-001" defaultValue={initialValues?.code} required /></Field>
           <Field label="Type">
             <select value={type} onChange={(e) => setType(e.target.value as SubmissionFencingType)} className="h-8 w-full rounded-lg border border-input bg-transparent px-2.5 py-1 text-sm outline-none focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50">
               <option value="barbed-wire">Barbed Wire</option>
@@ -69,7 +82,7 @@ export function SubmissionFencingFormDialog({
               <option value="other">Other</option>
             </select>
           </Field>
-          <Field label="Length (m)"><Input name="lengthMeters" type="number" min="0" required /></Field>
+          <Field label="Length (m)"><Input name="lengthMeters" type="number" min="0" defaultValue={initialValues?.lengthMeters} required /></Field>
           <Field label="Status">
             <select value={status} onChange={(e) => setStatus(e.target.value as SubmissionFacilityStatus)} className="h-8 w-full rounded-lg border border-input bg-transparent px-2.5 py-1 text-sm outline-none focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50">
               <option value="active">Active</option>
@@ -79,7 +92,7 @@ export function SubmissionFencingFormDialog({
           </Field>
         </div>
         <Field label="Upload images"><FileUploadPreview photos={photos} setPhotos={setPhotos} /></Field>
-        <Field label="Remark"><Textarea name="remark" placeholder="Add contractor notes" /></Field>
+        <Field label="Remark"><Textarea name="remark" placeholder="Add contractor notes" defaultValue={initialValues?.remark} /></Field>
       </form>
     </AppDialog>
   )

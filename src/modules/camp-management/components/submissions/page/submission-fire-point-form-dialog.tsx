@@ -17,25 +17,33 @@ export function SubmissionFirePointFormDialog({
   open,
   onOpenChange,
   onSubmit,
+  initialValues,
 }: {
   open: boolean
   onOpenChange: (open: boolean) => void
   onSubmit: (values: SubmissionFirePointSchemaValues) => void
+  initialValues?: SubmissionFirePointSchemaValues | null
 }) {
   const [photos, setPhotos] = useState<File[] | null>(null)
   const [status, setStatus] = useState<SubmissionActiveStatus>("active")
   const [submitting, setSubmitting] = useState(false)
+  const isEditing = Boolean(initialValues)
 
   useEffect(() => {
-    if (!open) {
+    if (open) {
       setPhotos(null)
-      setStatus("active")
+      setStatus(initialValues?.status ?? "active")
       setSubmitting(false)
+      return
     }
-  }, [open])
+
+    setPhotos(null)
+    setStatus("active")
+    setSubmitting(false)
+  }, [initialValues, open])
 
   return (
-    <AppDialog open={open} onOpenChange={onOpenChange} title="Create fire point" description="Contractor must enter the fire point details before this record is added." size="xl" footer={<><Button type="button" variant="outline" onClick={() => onOpenChange(false)} disabled={submitting}>Cancel</Button><Button form="submission-fire-point-form" type="submit" disabled={submitting}>{submitting ? "Saving..." : "Save fire point"}</Button></>}>
+    <AppDialog open={open} onOpenChange={onOpenChange} title={isEditing ? "Edit fire point" : "Create fire point"} description={isEditing ? "Contractor can update the draft fire point details before submission." : "Contractor must enter the fire point details before this record is added."} size="xl" footer={<><Button type="button" variant="outline" onClick={() => onOpenChange(false)} disabled={submitting}>Cancel</Button><Button form="submission-fire-point-form" type="submit" disabled={submitting}>{submitting ? "Saving..." : isEditing ? "Update fire point" : "Save fire point"}</Button></>}>
       <form
         id="submission-fire-point-form"
         className="space-y-4"
@@ -47,7 +55,9 @@ export function SubmissionFirePointFormDialog({
             onSubmit({
               code: String(formData.get("code") ?? ""),
               status,
-              images: await Promise.all((photos ?? []).map(readFileAsDataUrl)),
+              images: photos?.length
+                ? await Promise.all(photos.map(readFileAsDataUrl))
+                : (initialValues?.images ?? []),
               remark: String(formData.get("remark") ?? "") || undefined,
             })
           } finally {
@@ -56,7 +66,7 @@ export function SubmissionFirePointFormDialog({
         }}
       >
         <div className="grid gap-4 lg:grid-cols-2">
-          <Field label="Fire point code"><Input name="code" placeholder="FP-001" required /></Field>
+          <Field label="Fire point code"><Input name="code" placeholder="FP-001" defaultValue={initialValues?.code} required /></Field>
           <Field label="Status">
             <select value={status} onChange={(e) => setStatus(e.target.value as SubmissionActiveStatus)} className="h-8 w-full rounded-lg border border-input bg-transparent px-2.5 py-1 text-sm outline-none focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50">
               <option value="active">Active</option>
@@ -65,7 +75,7 @@ export function SubmissionFirePointFormDialog({
           </Field>
         </div>
         <Field label="Upload images"><FileUploadPreview photos={photos} setPhotos={setPhotos} /></Field>
-        <Field label="Remark"><Textarea name="remark" placeholder="Add contractor notes" /></Field>
+        <Field label="Remark"><Textarea name="remark" placeholder="Add contractor notes" defaultValue={initialValues?.remark} /></Field>
       </form>
     </AppDialog>
   )

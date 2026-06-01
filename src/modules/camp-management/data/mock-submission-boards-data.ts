@@ -60,7 +60,7 @@ export function createEmptySubmissionBoard(sequence: number): SubmissionBoardRow
 
 export function getSubmissionBoards(submissionNo: string): SubmissionBoardRow[] {
   const fallbackItems = submissionNo === "SUB-0005" ? SUB_0005_BOARDS : []
-  return mergeFreshSubmissionSectionItems(submissionNo, "boards-boards", fallbackItems)
+  return mergeFreshSubmissionSectionItems(submissionNo, "boards", fallbackItems)
 }
 
 export function getSubmissionBoardById(

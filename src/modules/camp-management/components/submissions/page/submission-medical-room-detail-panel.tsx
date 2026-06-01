@@ -2,10 +2,14 @@ import { ChevronRightIcon } from "lucide-react"
 import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
 import { SubmissionBlockIssuesSection } from "@/modules/camp-management/components/submissions/page/submission-block-issues-section"
+import { reviewerFieldRowProps } from "@/modules/camp-management/components/submissions/page/submission-reviewer-field-helpers"
+import { SubmissionReviewerFieldRow } from "@/modules/camp-management/components/submissions/page/submission-reviewer-field-row"
 import { SubmissionSanitationComponentsSection } from "@/modules/camp-management/components/submissions/page/submission-sanitation-components-section"
 import { SubmissionSubmittedImages } from "@/modules/camp-management/components/submissions/page/submission-submitted-images"
 import { getSubmissionMedicalRoomComponents } from "@/modules/camp-management/data/mock-submission-medical-data"
 import { getSubmissionMedicalRoomIssues } from "@/modules/camp-management/data/mock-submission-medical-issues-data"
+import type { UserRole } from "@/types/auth"
+import type { FieldIssueContext } from "@/modules/camp-management/data/submission-review-issues-store"
 import type { CampIssue } from "@/modules/camp-management/types/camp-issues"
 import {
   FACILITY_STATUS_LABELS,
@@ -14,6 +18,8 @@ import {
 } from "@/modules/camp-management/types/submission-medical"
 import { cn } from "@/lib/utils"
 
+const MEDICAL_SECTION_GROUP = "Medical"
+
 export function SubmissionMedicalRoomDetailPanel({
   isFreshDraft = false,
   medicalRoom,
@@ -21,15 +27,48 @@ export function SubmissionMedicalRoomDetailPanel({
   focusIssues,
   onBack,
   onViewIssue,
+  userRole,
+  onRaiseIssue,
+  onViewFieldIssues,
 }: {
   isFreshDraft?: boolean
   medicalRoom: SubmissionMedicalRoomRow
   submissionNo: string
   focusIssues?: boolean
-  onBack: () => void
+  onBack?: () => void
   onViewIssue?: (issue: CampIssue) => void
+  userRole?: UserRole
+  onRaiseIssue?: (context: FieldIssueContext) => void
+  onViewFieldIssues?: (fieldSection: string, fieldLabel: string, issues: CampIssue[]) => void
 }) {
   const issues = getSubmissionMedicalRoomIssues(submissionNo, medicalRoom.id)
+  const reviewerHandlers = {
+    userRole,
+    onRaiseIssue,
+    onViewFieldIssues,
+  }
+  const recordName = `Medical Room ${medicalRoom.code}`
+
+  const field = (label: string, value: string, options?: { danger?: boolean; className?: string }) =>
+    !isFreshDraft && userRole ? (
+      <SubmissionReviewerFieldRow
+        key={label}
+        label={label}
+        value={value}
+        danger={options?.danger}
+        className={options?.className}
+        {...reviewerFieldRowProps(issues, MEDICAL_SECTION_GROUP, recordName, label, reviewerHandlers)}
+      />
+    ) : (
+      <DetailPill
+        key={label}
+        label={label}
+        value={value}
+        danger={options?.danger}
+        className={options?.className}
+      />
+    )
+
   const components = getSubmissionMedicalRoomComponents(
     submissionNo,
     medicalRoom.id,
@@ -37,13 +76,15 @@ export function SubmissionMedicalRoomDetailPanel({
 
   return (
     <div className="space-y-4">
-      <nav className="flex flex-wrap items-center gap-1 text-sm text-muted-foreground">
-        <button type="button" className="hover:text-foreground" onClick={onBack}>
-          Medical Room
-        </button>
-        <ChevronRightIcon className="size-3.5" />
-        <span className="font-medium text-foreground">{medicalRoom.code}</span>
-      </nav>
+      {onBack ? (
+        <nav className="flex flex-wrap items-center gap-1 text-sm text-muted-foreground">
+          <button type="button" className="hover:text-foreground" onClick={onBack}>
+            Medical Room
+          </button>
+          <ChevronRightIcon className="size-3.5" />
+          <span className="font-medium text-foreground">{medicalRoom.code}</span>
+        </nav>
+      ) : null}
 
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div>
@@ -58,15 +99,9 @@ export function SubmissionMedicalRoomDetailPanel({
       </div>
 
       <div className="grid grid-cols-2 gap-3 sm:grid-cols-3">
-        <DetailPill label="Code" value={medicalRoom.code} />
-        <DetailPill label="Area" value={medicalRoom.areaLabel} />
-        {isFreshDraft ? null : (
-          <DetailPill
-            label="Issues"
-            value={medicalRoom.issueCount.toString()}
-            danger={medicalRoom.issueCount > 0}
-          />
-        )}
+        {field("Code", medicalRoom.code)}
+        {field("Area", medicalRoom.areaLabel)}
+        {isFreshDraft ? null : field("Issues", medicalRoom.issueCount.toString(), { danger: medicalRoom.issueCount > 0 })}
       </div>
 
       <SubmissionSubmittedImages images={medicalRoom.images} />
@@ -90,6 +125,10 @@ export function SubmissionMedicalRoomDetailPanel({
             cot: components.cot,
             toilet: components.toilet,
           }}
+          sectionGroup={MEDICAL_SECTION_GROUP}
+          recordName={recordName}
+          recordIssues={issues}
+          reviewerHandlers={reviewerHandlers}
         />
       ) : null}
 
@@ -128,13 +167,15 @@ function DetailPill({
   label,
   value,
   danger,
+  className,
 }: {
   label: string
   value: string
   danger?: boolean
+  className?: string
 }) {
   return (
-    <div className="rounded-lg border bg-muted/20 px-3 py-2">
+    <div className={cn("rounded-lg border bg-muted/20 px-3 py-2", className)}>
       <p className="text-xs text-muted-foreground">{label}</p>
       <p className={cn("text-sm font-semibold", danger && "text-red-600")}>{value}</p>
     </div>

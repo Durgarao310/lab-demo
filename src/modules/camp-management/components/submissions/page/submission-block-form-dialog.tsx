@@ -22,31 +22,43 @@ export type SubmissionBlockFormDialogProps = {
   open: boolean
   onOpenChange: (open: boolean) => void
   onSubmit: (values: SubmissionBlockSchemaValues) => void
+  initialValues?: SubmissionBlockSchemaValues | null
 }
 
 export function SubmissionBlockFormDialog({
   open,
   onOpenChange,
   onSubmit,
+  initialValues,
 }: SubmissionBlockFormDialogProps) {
   const [status, setStatus] = useState<SubmissionBlockStatus>("active")
   const [photos, setPhotos] = useState<File[] | null>(null)
   const [submitting, setSubmitting] = useState(false)
+  const isEditing = Boolean(initialValues)
 
   useEffect(() => {
-    if (!open) {
-      setStatus("active")
+    if (open) {
       setPhotos(null)
+      setStatus(initialValues?.status ?? "active")
       setSubmitting(false)
+      return
     }
-  }, [open])
+
+    setStatus("active")
+    setPhotos(null)
+    setSubmitting(false)
+  }, [initialValues, open])
 
   return (
     <AppDialog
       open={open}
       onOpenChange={onOpenChange}
-      title="Create block"
-      description="Contractor must enter the block details before this record is added."
+      title={isEditing ? "Edit block" : "Create block"}
+      description={
+        isEditing
+          ? "Contractor can update the draft block details before submission."
+          : "Contractor must enter the block details before this record is added."
+      }
       size="2xl"
       footer={
         <>
@@ -59,7 +71,7 @@ export function SubmissionBlockFormDialog({
             Cancel
           </Button>
           <Button form="submission-block-form" type="submit" disabled={submitting}>
-            {submitting ? "Saving..." : "Save block"}
+            {submitting ? "Saving..." : isEditing ? "Update block" : "Save block"}
           </Button>
         </>
       }
@@ -91,7 +103,9 @@ export function SubmissionBlockFormDialog({
                   (String(formData.get("unit") ?? "sqft") as AreaDimensions["unit"]) ||
                   "sqft",
               },
-              photos: await Promise.all((photos ?? []).map(readFileAsDataUrl)),
+              photos: photos?.length
+                ? await Promise.all(photos.map(readFileAsDataUrl))
+                : (initialValues?.photos ?? []),
               remarks: String(formData.get("remarks") ?? ""),
             })
           } finally {
@@ -101,19 +115,19 @@ export function SubmissionBlockFormDialog({
       >
         <div className="grid gap-4 lg:grid-cols-2">
           <Field label="Block name">
-            <Input name="name" placeholder="Block A" required />
+            <Input name="name" placeholder="Block A" defaultValue={initialValues?.name} required />
           </Field>
           <Field label="Block code">
-            <Input name="code" placeholder="BLK-A" required />
+            <Input name="code" placeholder="BLK-A" defaultValue={initialValues?.code} required />
           </Field>
           <Field label="Rooms">
-            <Input name="rooms" type="number" min="0" required />
+            <Input name="rooms" type="number" min="0" defaultValue={initialValues?.rooms} required />
           </Field>
           <Field label="Capacity">
-            <Input name="capacity" type="number" min="0" required />
+            <Input name="capacity" type="number" min="0" defaultValue={initialValues?.capacity} required />
           </Field>
           <Field label="Total area (sq ft)">
-            <Input name="totalAreaSqFt" type="number" min="0" required />
+            <Input name="totalAreaSqFt" type="number" min="0" defaultValue={initialValues?.area.totalAreaSqFt} required />
           </Field>
           <Field label="Status">
             <select
@@ -132,15 +146,15 @@ export function SubmissionBlockFormDialog({
 
         <div className="grid gap-4 lg:grid-cols-3">
           <Field label="Length">
-            <Input name="length" type="number" min="0" required />
+            <Input name="length" type="number" min="0" defaultValue={initialValues?.area.length} required />
           </Field>
           <Field label="Width">
-            <Input name="width" type="number" min="0" required />
+            <Input name="width" type="number" min="0" defaultValue={initialValues?.area.width} required />
           </Field>
           <Field label="Unit">
             <select
               name="unit"
-              defaultValue="sqft"
+              defaultValue={initialValues?.area.unit ?? "sqft"}
               className="h-8 w-full rounded-lg border border-input bg-transparent px-2.5 py-1 text-sm outline-none focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50"
             >
               <option value="sqft">sqft</option>
@@ -183,6 +197,7 @@ export function SubmissionBlockFormDialog({
           <Textarea
             name="remarks"
             placeholder="Add contractor remarks for this block"
+            defaultValue={initialValues?.remarks}
           />
         </Field>
       </form>

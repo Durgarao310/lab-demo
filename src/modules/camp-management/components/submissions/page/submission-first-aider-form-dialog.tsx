@@ -21,29 +21,36 @@ export function SubmissionFirstAiderFormDialog({
   open,
   onOpenChange,
   onSubmit,
+  initialValues,
 }: {
   open: boolean
   onOpenChange: (open: boolean) => void
   onSubmit: (values: SubmissionFirstAiderSchemaValues) => void
+  initialValues?: SubmissionFirstAiderSchemaValues | null
 }) {
   const [photos, setPhotos] = useState<File[] | null>(null)
   const [status, setStatus] = useState<SubmissionActiveStatus>("active")
   const [submitting, setSubmitting] = useState(false)
+  const isEditing = Boolean(initialValues)
 
   useEffect(() => {
-    if (!open) {
+    if (open) {
       setPhotos(null)
-      setStatus("active")
+      setStatus(initialValues?.status ?? "active")
       setSubmitting(false)
+      return
     }
-  }, [open])
+    setPhotos(null)
+    setStatus("active")
+    setSubmitting(false)
+  }, [initialValues, open])
 
   return (
     <AppDialog
       open={open}
       onOpenChange={onOpenChange}
-      title="Create first aider"
-      description="Contractor must enter the first aider details before this record is added."
+      title={isEditing ? "Edit first aider" : "Create first aider"}
+      description={isEditing ? "Contractor can update the draft first aider details before submission." : "Contractor must enter the first aider details before this record is added."}
       size="xl"
       footer={
         <>
@@ -60,7 +67,7 @@ export function SubmissionFirstAiderFormDialog({
             type="submit"
             disabled={submitting}
           >
-            {submitting ? "Saving..." : "Save first aider"}
+            {submitting ? "Saving..." : isEditing ? "Update first aider" : "Save first aider"}
           </Button>
         </>
       }
@@ -82,7 +89,7 @@ export function SubmissionFirstAiderFormDialog({
               certificationExpiryLabel:
                 String(formData.get("certificationExpiryLabel") ?? "") || undefined,
               status,
-              images: await Promise.all((photos ?? []).map(readFileAsDataUrl)),
+              images: photos?.length ? await Promise.all(photos.map(readFileAsDataUrl)) : (initialValues?.images ?? []),
               remark: String(formData.get("remark") ?? "") || undefined,
             })
           } finally {
@@ -92,19 +99,19 @@ export function SubmissionFirstAiderFormDialog({
       >
         <div className="grid gap-4 lg:grid-cols-2">
           <Field label="First aider name">
-            <Input name="name" placeholder="Mohammed Ali" required />
+            <Input name="name" placeholder="Mohammed Ali" defaultValue={initialValues?.name} required />
           </Field>
           <Field label="Mobile number">
-            <Input name="mobileNumber" placeholder="+91 77665 54433" required />
+            <Input name="mobileNumber" placeholder="+91 77665 54433" defaultValue={initialValues?.mobileNumber} required />
           </Field>
           <Field label="Qualification">
-            <Input name="qualification" placeholder="Certified First Aider" required />
+            <Input name="qualification" placeholder="Certified First Aider" defaultValue={initialValues?.qualification} required />
           </Field>
           <Field label="Certification number">
-            <Input name="certificationNumber" placeholder="FA-2024-001" />
+            <Input name="certificationNumber" placeholder="FA-2024-001" defaultValue={initialValues?.certificationNumber} />
           </Field>
           <Field label="Certification expiry">
-            <Input name="certificationExpiryLabel" placeholder="Dec 2026" />
+            <Input name="certificationExpiryLabel" placeholder="Dec 2026" defaultValue={initialValues?.certificationExpiryLabel} />
           </Field>
           <Field label="Status">
             <select
@@ -123,7 +130,7 @@ export function SubmissionFirstAiderFormDialog({
           <FileUploadPreview photos={photos} setPhotos={setPhotos} />
         </Field>
         <Field label="Remark">
-          <Textarea name="remark" placeholder="Add contractor notes" />
+          <Textarea name="remark" placeholder="Add contractor notes" defaultValue={initialValues?.remark} />
         </Field>
       </form>
     </AppDialog>

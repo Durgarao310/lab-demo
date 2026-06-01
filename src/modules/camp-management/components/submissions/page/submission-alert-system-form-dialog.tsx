@@ -21,25 +21,36 @@ export function SubmissionAlertSystemFormDialog({
   open,
   onOpenChange,
   onSubmit,
+  initialValues,
 }: {
   open: boolean
   onOpenChange: (open: boolean) => void
   onSubmit: (values: SubmissionAlertSystemSchemaValues) => void
+  initialValues?: SubmissionAlertSystemSchemaValues | null
 }) {
   const [photos, setPhotos] = useState<File[] | null>(null)
   const [status, setStatus] = useState<SubmissionActiveStatus>("active")
   const [type, setType] = useState<SubmissionAlertSystemType>("siren")
   const [submitting, setSubmitting] = useState(false)
+  const isEditing = Boolean(initialValues)
+
   useEffect(() => {
-    if (!open) {
+    if (open) {
       setPhotos(null)
-      setStatus("active")
-      setType("siren")
+      setStatus(initialValues?.status ?? "active")
+      setType(initialValues?.type ?? "siren")
       setSubmitting(false)
+      return
     }
-  }, [open])
+
+    setPhotos(null)
+    setStatus("active")
+    setType("siren")
+    setSubmitting(false)
+  }, [initialValues, open])
+
   return (
-    <AppDialog open={open} onOpenChange={onOpenChange} title="Create alert system" description="Contractor must enter the alert system details before this record is added." size="xl" footer={<><Button type="button" variant="outline" onClick={() => onOpenChange(false)} disabled={submitting}>Cancel</Button><Button form="submission-alert-system-form" type="submit" disabled={submitting}>{submitting ? "Saving..." : "Save alert system"}</Button></>}>
+    <AppDialog open={open} onOpenChange={onOpenChange} title={isEditing ? "Edit alert system" : "Create alert system"} description={isEditing ? "Contractor can update the draft alert system details before submission." : "Contractor must enter the alert system details before this record is added."} size="xl" footer={<><Button type="button" variant="outline" onClick={() => onOpenChange(false)} disabled={submitting}>Cancel</Button><Button form="submission-alert-system-form" type="submit" disabled={submitting}>{submitting ? "Saving..." : isEditing ? "Update alert system" : "Save alert system"}</Button></>}>
       <form id="submission-alert-system-form" className="space-y-4" onSubmit={async (event) => {
         event.preventDefault()
         setSubmitting(true)
@@ -49,7 +60,9 @@ export function SubmissionAlertSystemFormDialog({
             code: String(formData.get("code") ?? ""),
             type,
             status,
-            images: await Promise.all((photos ?? []).map(readFileAsDataUrl)),
+            images: photos?.length
+              ? await Promise.all(photos.map(readFileAsDataUrl))
+              : (initialValues?.images ?? []),
             remark: String(formData.get("remark") ?? "") || undefined,
           })
         } finally {
@@ -57,7 +70,7 @@ export function SubmissionAlertSystemFormDialog({
         }
       }}>
         <div className="grid gap-4 lg:grid-cols-2">
-          <Field label="Alert system code"><Input name="code" placeholder="ALR-001" required /></Field>
+          <Field label="Alert system code"><Input name="code" placeholder="ALR-001" defaultValue={initialValues?.code} required /></Field>
           <Field label="Type">
             <select value={type} onChange={(e) => setType(e.target.value as SubmissionAlertSystemType)} className="h-8 w-full rounded-lg border border-input bg-transparent px-2.5 py-1 text-sm outline-none focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50">
               <option value="siren">Siren</option>
@@ -74,7 +87,7 @@ export function SubmissionAlertSystemFormDialog({
           </Field>
         </div>
         <Field label="Upload images"><FileUploadPreview photos={photos} setPhotos={setPhotos} /></Field>
-        <Field label="Remark"><Textarea name="remark" placeholder="Add contractor notes" /></Field>
+        <Field label="Remark"><Textarea name="remark" placeholder="Add contractor notes" defaultValue={initialValues?.remark} /></Field>
       </form>
     </AppDialog>
   )

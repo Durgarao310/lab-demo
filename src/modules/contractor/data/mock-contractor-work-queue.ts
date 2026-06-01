@@ -1,4 +1,7 @@
-import { getMockCampSubmissionsData } from "@/modules/camp-management/data/mock-camp-submissions-data"
+import {
+  CONTRACTOR_CAMP_SUBMISSIONS_OPTIONS,
+  getMockCampSubmissionsData,
+} from "@/modules/camp-management/data/mock-camp-submissions-data"
 import { formatSubmissionStatus } from "@/modules/camp-management/utils/format-submission-status"
 import type { CampSubmission } from "@/modules/camp-management/types/camp-submissions"
 import { mockCamps } from "@/modules/camp/data/mock-camps"
@@ -85,6 +88,7 @@ export function getContractorWorkQueue(
     const submissions = getMockCampSubmissionsData(
       camp.id,
       "L&T Construction",
+      CONTRACTOR_CAMP_SUBMISSIONS_OPTIONS,
     ).submissions
 
     return submissions

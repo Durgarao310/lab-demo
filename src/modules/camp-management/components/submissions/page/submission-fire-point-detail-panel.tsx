@@ -2,10 +2,14 @@ import { ChevronRightIcon } from "lucide-react"
 import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
 import { SubmissionBlockIssuesSection } from "@/modules/camp-management/components/submissions/page/submission-block-issues-section"
+import { reviewerFieldRowProps } from "@/modules/camp-management/components/submissions/page/submission-reviewer-field-helpers"
+import { SubmissionReviewerFieldRow } from "@/modules/camp-management/components/submissions/page/submission-reviewer-field-row"
 import { SubmissionSanitationComponentsSection } from "@/modules/camp-management/components/submissions/page/submission-sanitation-components-section"
 import { SubmissionSubmittedImages } from "@/modules/camp-management/components/submissions/page/submission-submitted-images"
 import { getSubmissionFirePointComponents } from "@/modules/camp-management/data/mock-submission-safety-data"
 import { getSubmissionFirePointIssues } from "@/modules/camp-management/data/mock-submission-safety-issues-data"
+import type { UserRole } from "@/types/auth"
+import type { FieldIssueContext } from "@/modules/camp-management/data/submission-review-issues-store"
 import type { CampIssue } from "@/modules/camp-management/types/camp-issues"
 import {
   ACTIVE_STATUS_LABELS,
@@ -14,6 +18,8 @@ import {
 } from "@/modules/camp-management/types/submission-safety"
 import { cn } from "@/lib/utils"
 
+const SAFETY_SECTION_GROUP = "Safety"
+
 export function SubmissionFirePointDetailPanel({
   firePoint,
   isFreshDraft = false,
@@ -21,6 +27,9 @@ export function SubmissionFirePointDetailPanel({
   focusIssues,
   onBack,
   onViewIssue,
+  userRole,
+  onRaiseIssue,
+  onViewFieldIssues,
 }: {
   firePoint: SubmissionFirePointRow
   isFreshDraft?: boolean
@@ -28,8 +37,38 @@ export function SubmissionFirePointDetailPanel({
   focusIssues?: boolean
   onBack: () => void
   onViewIssue?: (issue: CampIssue) => void
+  userRole?: UserRole
+  onRaiseIssue?: (context: FieldIssueContext) => void
+  onViewFieldIssues?: (fieldSection: string, fieldLabel: string, issues: CampIssue[]) => void
 }) {
   const issues = getSubmissionFirePointIssues(submissionNo, firePoint.id)
+  const reviewerHandlers = {
+    userRole,
+    onRaiseIssue,
+    onViewFieldIssues,
+  }
+  const recordName = `Fire Point ${firePoint.code}`
+
+  const field = (label: string, value: string, options?: { danger?: boolean; className?: string }) =>
+    !isFreshDraft && userRole ? (
+      <SubmissionReviewerFieldRow
+        key={label}
+        label={label}
+        value={value}
+        danger={options?.danger}
+        className={options?.className}
+        {...reviewerFieldRowProps(issues, SAFETY_SECTION_GROUP, recordName, label, reviewerHandlers)}
+      />
+    ) : (
+      <DetailPill
+        key={label}
+        label={label}
+        value={value}
+        danger={options?.danger}
+        className={options?.className}
+      />
+    )
+
   const components = getSubmissionFirePointComponents(submissionNo, firePoint.id)
 
   return (
@@ -51,10 +90,8 @@ export function SubmissionFirePointDetailPanel({
       </div>
 
       <div className="grid grid-cols-2 gap-3 sm:grid-cols-3">
-        <DetailPill label="Code" value={firePoint.code} />
-        {!isFreshDraft ? (
-          <DetailPill label="Issues" value={firePoint.issueCount.toString()} danger={firePoint.issueCount > 0} />
-        ) : null}
+        {field("Code", firePoint.code)}
+        {!isFreshDraft ? field("Issues", firePoint.issueCount.toString(), { danger: firePoint.issueCount > 0 }) : null}
       </div>
 
       <SubmissionSubmittedImages images={firePoint.images} />
@@ -76,6 +113,10 @@ export function SubmissionFirePointDetailPanel({
             sandBucket: components.sandBucket,
             fireHose: components.fireHose,
           }}
+          sectionGroup={SAFETY_SECTION_GROUP}
+          recordName={recordName}
+          recordIssues={issues}
+          reviewerHandlers={reviewerHandlers}
         />
       ) : null}
 
@@ -113,13 +154,15 @@ function DetailPill({
   label,
   value,
   danger,
+  className,
 }: {
   label: string
   value: string
   danger?: boolean
+  className?: string
 }) {
   return (
-    <div className="rounded-lg border bg-muted/20 px-3 py-2">
+    <div className={cn("rounded-lg border bg-muted/20 px-3 py-2", className)}>
       <p className="text-xs text-muted-foreground">{label}</p>
       <p className={cn("text-sm font-semibold", danger && "text-red-600")}>
         {value}

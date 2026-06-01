@@ -8,6 +8,7 @@ import {
   AccordionTrigger,
 } from "@/components/ui/accordion"
 import { findParentSectionIdFromSlug } from "@/modules/camp-management/config/submission-section-routes.config"
+import { getSubmissionSectionIcon } from "@/modules/camp-management/config/submission-section-icons.config"
 import type { SubmissionSectionNavItem } from "@/modules/camp-management/types/submission-details-page"
 import { useCampRoutes } from "@/providers/camp-routes-provider"
 import { cn } from "@/lib/utils"
@@ -78,9 +79,47 @@ export function SubmissionSectionNav({
           className="space-y-0.5"
         >
           {items.map((item) => {
+            if (!item.children?.length && item.slug) {
+              const isActive = item.slug === activeSectionSlug
+              const href = submissionDetailsSectionPath(campId, submissionId, item.slug)
+              const SectionIcon = getSubmissionSectionIcon(item.id)
+
+              return (
+                <Link
+                  key={item.id}
+                  ref={isActive ? activeItemRef : undefined}
+                  to={href}
+                  state={location.state}
+                  aria-current={isActive ? "page" : undefined}
+                  aria-disabled={item.disabled}
+                  className={cn(
+                    "flex w-full items-center gap-2 rounded-lg px-2 py-2 text-sm font-medium no-underline transition-colors",
+                    item.disabled && "pointer-events-none cursor-not-allowed opacity-50",
+                    isActive
+                      ? "border border-primary/20 bg-primary/10 text-primary shadow-sm"
+                      : "text-muted-foreground hover:bg-muted/60 hover:text-foreground",
+                  )}
+                  onClick={(event) => {
+                    if (item.disabled) {
+                      event.preventDefault()
+                    }
+                  }}
+                >
+                  <SectionIcon className="size-4 shrink-0" />
+                  <span className="truncate">{item.title}</span>
+                  {item.disabled ? (
+                    <span className="ml-auto shrink-0 text-[10px] text-muted-foreground">
+                      Soon
+                    </span>
+                  ) : null}
+                </Link>
+              )
+            }
+
             const hasActiveChild = item.children?.some(
               (child) => child.slug === activeSectionSlug,
             )
+            const ParentIcon = getSubmissionSectionIcon(item.id)
 
             return (
               <AccordionItem
@@ -101,6 +140,7 @@ export function SubmissionSectionNav({
                         expandedParentId === item.id && "rotate-90",
                       )}
                     />
+                    <ParentIcon className="size-4 shrink-0 text-muted-foreground" />
                     <span className="truncate">{item.title}</span>
                   </span>
                 </AccordionTrigger>
@@ -118,6 +158,7 @@ export function SubmissionSectionNav({
                         submissionId,
                         child.slug,
                       )
+                      const ChildIcon = getSubmissionSectionIcon(child.id)
 
                       return (
                         <li key={child.id}>
@@ -128,11 +169,11 @@ export function SubmissionSectionNav({
                             aria-current={isActive ? "page" : undefined}
                             aria-disabled={child.disabled}
                             className={cn(
-                              "flex w-full items-center rounded-md py-1.5 pl-3 pr-2 text-left text-sm no-underline transition-colors",
+                              "flex w-full items-center gap-2 rounded-md py-1.5 pl-3 pr-2 text-left text-sm no-underline transition-colors",
                               child.disabled &&
                                 "pointer-events-none cursor-not-allowed opacity-50",
                               isActive
-                                ? "bg-primary/10 font-medium text-primary"
+                                ? "border border-primary/20 bg-primary/10 font-medium text-primary shadow-sm"
                                 : "text-muted-foreground hover:bg-muted/60 hover:text-foreground",
                             )}
                             onClick={(event) => {
@@ -141,6 +182,7 @@ export function SubmissionSectionNav({
                               }
                             }}
                           >
+                            <ChildIcon className="size-3.5 shrink-0" />
                             <span className="truncate">{child.title}</span>
                             {child.disabled ? (
                               <span className="ml-auto shrink-0 text-[10px] text-muted-foreground">

@@ -1,6 +1,7 @@
-import { EyeIcon } from "lucide-react"
+import { AlertTriangleIcon, EyeIcon } from "lucide-react"
 import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
+import { TableEmptyState } from "@/components/ui/table-empty-state"
 import {
   Table,
   TableBody,
@@ -20,7 +21,7 @@ import type { SubmissionDetailsViewModel } from "@/modules/camp-management/types
 import {
   formatIssuePriority,
   formatIssueStatus,
-  getIssuePriorityClassName,
+  getIssuePriorityBadgeClassName,
   getIssueStatusBadgeClassName,
 } from "@/modules/camp-management/utils/format-issue-status"
 import { cn } from "@/lib/utils"
@@ -36,9 +37,13 @@ export function SubmissionDetailsIssuesTab({
 }: SubmissionDetailsIssuesTabProps) {
   if (details.relatedIssues.length === 0) {
     return (
-      <div className="rounded-xl border border-dashed bg-muted/10 p-10 text-center text-sm text-muted-foreground">
-        No issues linked to this submission.
-      </div>
+      <IssueDetailsSection title="Related Issues">
+        <TableEmptyState
+          icon={AlertTriangleIcon}
+          title="No Issues Found"
+          description="No issues are linked to this submission yet."
+        />
+      </IssueDetailsSection>
     )
   }
 
@@ -76,13 +81,13 @@ export function SubmissionDetailsIssuesTab({
                     {formatIssueStatus(issue.status)}
                   </Badge>
                 </TableCell>
-                <TableCell
-                  className={cn(
-                    "font-medium",
-                    getIssuePriorityClassName(issue.priority),
-                  )}
-                >
-                  {formatIssuePriority(issue.priority)}
+                <TableCell>
+                  <Badge
+                    variant="outline"
+                    className={cn(getIssuePriorityBadgeClassName(issue.priority))}
+                  >
+                    {formatIssuePriority(issue.priority)}
+                  </Badge>
                 </TableCell>
                 <TableCell>
                   <div className="flex justify-end">

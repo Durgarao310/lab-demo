@@ -32,13 +32,16 @@ export function getSubmissionStatusBadgeVariant(
 export function getSubmissionStatusBadgeClassName(
   status: SubmissionStatus,
 ): string | undefined {
-  if (status === "under_review") {
-    return "border-orange-200 bg-orange-50 text-orange-700 dark:border-orange-500/30 dark:bg-orange-500/10 dark:text-orange-300"
+  switch (status) {
+    case "under_review":
+      return "border-amber-200 bg-amber-50 text-amber-800 dark:border-amber-500/30 dark:bg-amber-500/10 dark:text-amber-300"
+    case "approved":
+      return "border-emerald-200 bg-emerald-50 text-emerald-700 dark:border-emerald-500/30 dark:bg-emerald-500/10 dark:text-emerald-300"
+    case "rejected":
+      return "border-red-200 bg-red-50 text-red-700 dark:border-red-500/30 dark:bg-red-500/10 dark:text-red-300"
+    case "draft":
+      return "border-slate-200 bg-slate-50 text-slate-600 dark:border-slate-500/30 dark:bg-slate-500/10 dark:text-slate-400"
+    default:
+      return undefined
   }
-
-  if (status === "approved") {
-    return "border-emerald-200 bg-emerald-50 text-emerald-700 dark:border-emerald-500/30 dark:bg-emerald-500/10 dark:text-emerald-300"
-  }
-
-  return undefined
 }

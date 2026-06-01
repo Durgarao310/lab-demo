@@ -2,8 +2,12 @@ import { ChevronRightIcon } from "lucide-react"
 import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
 import { SubmissionBlockIssuesSection } from "@/modules/camp-management/components/submissions/page/submission-block-issues-section"
+import { reviewerFieldRowProps } from "@/modules/camp-management/components/submissions/page/submission-reviewer-field-helpers"
+import { SubmissionReviewerFieldRow } from "@/modules/camp-management/components/submissions/page/submission-reviewer-field-row"
 import { SubmissionSubmittedImages } from "@/modules/camp-management/components/submissions/page/submission-submitted-images"
 import { getSubmissionBoardIssues } from "@/modules/camp-management/data/mock-submission-boards-issues-data"
+import type { UserRole } from "@/types/auth"
+import type { FieldIssueContext } from "@/modules/camp-management/data/submission-review-issues-store"
 import type { CampIssue } from "@/modules/camp-management/types/camp-issues"
 import {
   ACTIVE_STATUS_LABELS,
@@ -12,6 +16,8 @@ import {
 } from "@/modules/camp-management/types/submission-boards"
 import { cn } from "@/lib/utils"
 
+const BOARDS_SECTION_GROUP = "Boards"
+
 export function SubmissionBoardDetailPanel({
   board,
   isFreshDraft = false,
@@ -19,25 +25,60 @@ export function SubmissionBoardDetailPanel({
   focusIssues,
   onBack,
   onViewIssue,
+  userRole,
+  onRaiseIssue,
+  onViewFieldIssues,
 }: {
   board: SubmissionBoardRow
   isFreshDraft?: boolean
   submissionNo: string
   focusIssues?: boolean
-  onBack: () => void
+  onBack?: () => void
   onViewIssue?: (issue: CampIssue) => void
+  userRole?: UserRole
+  onRaiseIssue?: (context: FieldIssueContext) => void
+  onViewFieldIssues?: (fieldSection: string, fieldLabel: string, issues: CampIssue[]) => void
 }) {
   const issues = getSubmissionBoardIssues(submissionNo, board.id)
+  const reviewerHandlers = {
+    userRole,
+    onRaiseIssue,
+    onViewFieldIssues,
+  }
+  const recordName = board.name
+
+  const field = (label: string, value: string, options?: { danger?: boolean; className?: string }) =>
+    !isFreshDraft && userRole ? (
+      <SubmissionReviewerFieldRow
+        key={label}
+        label={label}
+        value={value}
+        danger={options?.danger}
+        className={options?.className}
+        {...reviewerFieldRowProps(issues, BOARDS_SECTION_GROUP, recordName, label, reviewerHandlers)}
+      />
+    ) : (
+      <DetailPill
+        key={label}
+        label={label}
+        value={value}
+        danger={options?.danger}
+        className={options?.className}
+      />
+    )
+
 
   return (
     <div className="space-y-4">
-      <nav className="flex flex-wrap items-center gap-1 text-sm text-muted-foreground">
-        <button type="button" className="hover:text-foreground" onClick={onBack}>
-          Boards
-        </button>
-        <ChevronRightIcon className="size-3.5" />
-        <span className="font-medium text-foreground">{board.name}</span>
-      </nav>
+      {onBack ? (
+        <nav className="flex flex-wrap items-center gap-1 text-sm text-muted-foreground">
+          <button type="button" className="hover:text-foreground" onClick={onBack}>
+            Boards
+          </button>
+          <ChevronRightIcon className="size-3.5" />
+          <span className="font-medium text-foreground">{board.name}</span>
+        </nav>
+      ) : null}
 
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div>
@@ -48,15 +89,9 @@ export function SubmissionBoardDetailPanel({
       </div>
 
       <div className="grid grid-cols-2 gap-3 sm:grid-cols-3">
-        <DetailPill label="Name" value={board.name} />
-        <DetailPill label="Type" value={BOARD_TYPE_LABELS[board.type]} />
-        {!isFreshDraft ? (
-          <DetailPill
-            label="Issues"
-            value={board.issueCount.toString()}
-            danger={board.issueCount > 0}
-          />
-        ) : null}
+        {field("Name", board.name)}
+        {field("Type", BOARD_TYPE_LABELS[board.type])}
+        {!isFreshDraft ? field("Issues", board.issueCount.toString(), { danger: board.issueCount > 0 }) : null}
       </div>
 
       <SubmissionSubmittedImages images={board.images} />
@@ -102,13 +137,15 @@ function DetailPill({
   label,
   value,
   danger,
+  className,
 }: {
   label: string
   value: string
   danger?: boolean
+  className?: string
 }) {
   return (
-    <div className="rounded-lg border bg-muted/20 px-3 py-2">
+    <div className={cn("rounded-lg border bg-muted/20 px-3 py-2", className)}>
       <p className="text-xs text-muted-foreground">{label}</p>
       <p className={cn("text-sm font-semibold", danger && "text-red-600")}>{value}</p>
     </div>

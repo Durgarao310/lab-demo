@@ -1,3 +1,4 @@
+import { mergeRecordReviewIssues } from "@/modules/camp-management/data/submission-review-issues-store"
 import type { CampIssue } from "@/modules/camp-management/types/camp-issues"
 
 const SUB_0005_CRECHE_ISSUES: Record<string, CampIssue[]> = {
@@ -39,9 +40,9 @@ export function getSubmissionCrecheIssues(
   crecheId: string,
 ): CampIssue[] {
   if (submissionNo !== "SUB-0005") {
-    return []
+    return mergeRecordReviewIssues([], submissionNo)
   }
-  return SUB_0005_CRECHE_ISSUES[crecheId] ?? []
+  return mergeRecordReviewIssues(SUB_0005_CRECHE_ISSUES[crecheId] ?? [], submissionNo)
 }
 
 export function getSubmissionPestControlIssues(
@@ -49,7 +50,7 @@ export function getSubmissionPestControlIssues(
   pestControlId: string,
 ): CampIssue[] {
   if (submissionNo !== "SUB-0005") {
-    return []
+    return mergeRecordReviewIssues([], submissionNo)
   }
-  return SUB_0005_PEST_CONTROL_ISSUES[pestControlId] ?? []
+  return mergeRecordReviewIssues(SUB_0005_PEST_CONTROL_ISSUES[pestControlId] ?? [], submissionNo)
 }

@@ -2,10 +2,14 @@ import { ChevronRightIcon } from "lucide-react"
 import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
 import { SubmissionBlockIssuesSection } from "@/modules/camp-management/components/submissions/page/submission-block-issues-section"
+import { reviewerFieldRowProps } from "@/modules/camp-management/components/submissions/page/submission-reviewer-field-helpers"
+import { SubmissionReviewerFieldRow } from "@/modules/camp-management/components/submissions/page/submission-reviewer-field-row"
 import { SubmissionSanitationComponentsSection } from "@/modules/camp-management/components/submissions/page/submission-sanitation-components-section"
 import { SubmissionSubmittedImages } from "@/modules/camp-management/components/submissions/page/submission-submitted-images"
 import { getSubmissionBathroomComponents } from "@/modules/camp-management/data/mock-submission-sanitation-data"
 import { getSubmissionBathroomIssues } from "@/modules/camp-management/data/mock-submission-sanitation-issues-data"
+import type { UserRole } from "@/types/auth"
+import type { FieldIssueContext } from "@/modules/camp-management/data/submission-review-issues-store"
 import type { CampIssue } from "@/modules/camp-management/types/camp-issues"
 import {
   BATHROOM_TYPE_LABELS,
@@ -15,6 +19,8 @@ import {
 } from "@/modules/camp-management/types/submission-sanitation"
 import { cn } from "@/lib/utils"
 
+const SANITATION_SECTION_GROUP = "Sanitation"
+
 export function SubmissionBathroomDetailPanel({
   bathroom,
   isFreshDraft = false,
@@ -22,6 +28,9 @@ export function SubmissionBathroomDetailPanel({
   focusIssues,
   onBack,
   onViewIssue,
+  userRole,
+  onRaiseIssue,
+  onViewFieldIssues,
 }: {
   bathroom: SubmissionBathroomRow
   isFreshDraft?: boolean
@@ -29,8 +38,38 @@ export function SubmissionBathroomDetailPanel({
   focusIssues?: boolean
   onBack: () => void
   onViewIssue?: (issue: CampIssue) => void
+  userRole?: UserRole
+  onRaiseIssue?: (context: FieldIssueContext) => void
+  onViewFieldIssues?: (fieldSection: string, fieldLabel: string, issues: CampIssue[]) => void
 }) {
   const issues = getSubmissionBathroomIssues(submissionNo, bathroom.id)
+  const reviewerHandlers = {
+    userRole,
+    onRaiseIssue,
+    onViewFieldIssues,
+  }
+  const recordName = `Bathroom ${bathroom.code}`
+
+  const field = (label: string, value: string, options?: { danger?: boolean; className?: string }) =>
+    !isFreshDraft && userRole ? (
+      <SubmissionReviewerFieldRow
+        key={label}
+        label={label}
+        value={value}
+        danger={options?.danger}
+        className={options?.className}
+        {...reviewerFieldRowProps(issues, SANITATION_SECTION_GROUP, recordName, label, reviewerHandlers)}
+      />
+    ) : (
+      <DetailPill
+        key={label}
+        label={label}
+        value={value}
+        danger={options?.danger}
+        className={options?.className}
+      />
+    )
+
   const components = getSubmissionBathroomComponents(submissionNo, bathroom.id)
 
   return (
@@ -52,16 +91,10 @@ export function SubmissionBathroomDetailPanel({
       </div>
 
       <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
-        <DetailPill label="Code" value={bathroom.code} />
-        <DetailPill label="Type" value={BATHROOM_TYPE_LABELS[bathroom.type]} />
-        <DetailPill label="Area" value={bathroom.areaLabel} />
-        {!isFreshDraft ? (
-          <DetailPill
-            label="Issues"
-            value={bathroom.issueCount.toString()}
-            danger={bathroom.issueCount > 0}
-          />
-        ) : null}
+        {field("Code", bathroom.code)}
+        {field("Type", BATHROOM_TYPE_LABELS[bathroom.type])}
+        {field("Area", bathroom.areaLabel)}
+        {!isFreshDraft ? field("Issues", bathroom.issueCount.toString(), { danger: bathroom.issueCount > 0 }) : null}
       </div>
 
       <SubmissionSubmittedImages images={bathroom.images} />
@@ -86,6 +119,10 @@ export function SubmissionBathroomDetailPanel({
             ventilation: components.ventilation,
             drain: components.drain,
           }}
+          sectionGroup={SANITATION_SECTION_GROUP}
+          recordName={recordName}
+          recordIssues={issues}
+          reviewerHandlers={reviewerHandlers}
         />
       ) : null}
 

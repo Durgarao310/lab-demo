@@ -10,15 +10,21 @@ import {
   TableRow,
 } from "@/components/ui/table"
 import { SubmissionBlockIssuesSection } from "@/modules/camp-management/components/submissions/page/submission-block-issues-section"
+import { reviewerFieldRowProps } from "@/modules/camp-management/components/submissions/page/submission-reviewer-field-helpers"
+import { SubmissionReviewerFieldRow } from "@/modules/camp-management/components/submissions/page/submission-reviewer-field-row"
 import { SubmissionSubmittedImages } from "@/modules/camp-management/components/submissions/page/submission-submitted-images"
 import { getSubmissionMusterRollEntries } from "@/modules/camp-management/data/mock-submission-muster-roll-data"
 import { getSubmissionMusterRollIssues } from "@/modules/camp-management/data/mock-submission-muster-roll-issues-data"
+import type { UserRole } from "@/types/auth"
+import type { FieldIssueContext } from "@/modules/camp-management/data/submission-review-issues-store"
 import type { CampIssue } from "@/modules/camp-management/types/camp-issues"
 import {
   MUSTER_SHIFT_LABELS,
   type SubmissionMusterRollRow,
 } from "@/modules/camp-management/types/submission-muster-roll"
 import { cn } from "@/lib/utils"
+
+const MUSTER_ROLL_SECTION_GROUP = "Muster Roll"
 
 export function SubmissionMusterRollDetailPanel({
   isFreshDraft = false,
@@ -27,6 +33,9 @@ export function SubmissionMusterRollDetailPanel({
   focusIssues,
   onBack,
   onViewIssue,
+  userRole,
+  onRaiseIssue,
+  onViewFieldIssues,
 }: {
   isFreshDraft?: boolean
   musterRoll: SubmissionMusterRollRow
@@ -34,8 +43,38 @@ export function SubmissionMusterRollDetailPanel({
   focusIssues?: boolean
   onBack: () => void
   onViewIssue?: (issue: CampIssue) => void
+  userRole?: UserRole
+  onRaiseIssue?: (context: FieldIssueContext) => void
+  onViewFieldIssues?: (fieldSection: string, fieldLabel: string, issues: CampIssue[]) => void
 }) {
   const issues = getSubmissionMusterRollIssues(submissionNo, musterRoll.id)
+  const reviewerHandlers = {
+    userRole,
+    onRaiseIssue,
+    onViewFieldIssues,
+  }
+  const recordName = musterRoll.code
+
+  const field = (label: string, value: string, options?: { danger?: boolean; className?: string }) =>
+    !isFreshDraft && userRole ? (
+      <SubmissionReviewerFieldRow
+        key={label}
+        label={label}
+        value={value}
+        danger={options?.danger}
+        className={options?.className}
+        {...reviewerFieldRowProps(issues, MUSTER_ROLL_SECTION_GROUP, recordName, label, reviewerHandlers)}
+      />
+    ) : (
+      <DetailPill
+        key={label}
+        label={label}
+        value={value}
+        danger={options?.danger}
+        className={options?.className}
+      />
+    )
+
   const entries = getSubmissionMusterRollEntries(submissionNo, musterRoll.id)
 
   return (
@@ -59,18 +98,12 @@ export function SubmissionMusterRollDetailPanel({
       </div>
 
       <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
-        <DetailPill label="Code" value={musterRoll.code} />
-        <DetailPill label="Date" value={musterRoll.dateLabel} />
-        <DetailPill label="Shift" value={MUSTER_SHIFT_LABELS[musterRoll.shift]} />
-        <DetailPill label="Present" value={musterRoll.presentCount.toString()} />
-        <DetailPill label="Absent" value={musterRoll.absentCount.toString()} />
-        {isFreshDraft ? null : (
-          <DetailPill
-            label="Issues"
-            value={musterRoll.issueCount.toString()}
-            danger={musterRoll.issueCount > 0}
-          />
-        )}
+        {field("Code", musterRoll.code)}
+        {field("Date", musterRoll.dateLabel)}
+        {field("Shift", MUSTER_SHIFT_LABELS[musterRoll.shift])}
+        {field("Present", musterRoll.presentCount.toString())}
+        {field("Absent", musterRoll.absentCount.toString())}
+        {isFreshDraft ? null : field("Issues", musterRoll.issueCount.toString(), { danger: musterRoll.issueCount > 0 })}
       </div>
 
       <SubmissionSubmittedImages images={musterRoll.images} />
@@ -167,13 +200,15 @@ function DetailPill({
   label,
   value,
   danger,
+  className,
 }: {
   label: string
   value: string
   danger?: boolean
+  className?: string
 }) {
   return (
-    <div className="rounded-lg border bg-muted/20 px-3 py-2">
+    <div className={cn("rounded-lg border bg-muted/20 px-3 py-2", className)}>
       <p className="text-xs text-muted-foreground">{label}</p>
       <p className={cn("text-sm font-semibold", danger && "text-red-600")}>
         {value}

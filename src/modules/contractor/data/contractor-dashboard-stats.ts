@@ -1,4 +1,7 @@
-import { getMockCampSubmissionsData } from "@/modules/camp-management/data/mock-camp-submissions-data"
+import {
+  CONTRACTOR_CAMP_SUBMISSIONS_OPTIONS,
+  getMockCampSubmissionsData,
+} from "@/modules/camp-management/data/mock-camp-submissions-data"
 import { getSubmissionMusterRolls } from "@/modules/camp-management/data/mock-submission-muster-roll-data"
 import type { CampSubmission } from "@/modules/camp-management/types/camp-submissions"
 import { computeCampOverviewStats } from "@/modules/dashboard/dashboard-overview-stats"
@@ -45,7 +48,11 @@ function getContractorSubmissions(
   contractorId = MOCK_CONTRACTOR_ORG_ID,
 ): CampSubmission[] {
   return getAssignedContractorCamps(contractorId).flatMap((camp) =>
-    getMockCampSubmissionsData(camp.id, CONTRACTOR_NAME).submissions,
+    getMockCampSubmissionsData(
+      camp.id,
+      CONTRACTOR_NAME,
+      CONTRACTOR_CAMP_SUBMISSIONS_OPTIONS,
+    ).submissions,
   )
 }
 
@@ -74,11 +81,11 @@ function computeIssuesStats(
   const issues = getContractorIssues(contractorId)
 
   const openIssues = issues.filter(
-    (issue) => issue.status === "open" || issue.status === "in_progress",
+    (issue) => issue.status !== "CLOSED" && issue.status !== "closed",
   ).length
 
   const resolvedIssues = issues.filter(
-    (issue) => issue.status === "resolved" || issue.status === "closed",
+    (issue) => issue.status === "CLOSED" || issue.status === "closed",
   ).length
 
   const criticalIssues = issues.filter(
@@ -87,7 +94,9 @@ function computeIssuesStats(
 
   const awaitingContractorResponse = issues.filter(
     (issue) =>
-      (issue.status === "open" || issue.status === "in_progress") &&
+      (issue.status === "CONTRACTOR_ACTION_REQUIRED" ||
+        issue.status === "in_progress" ||
+        issue.status === "open") &&
       issue.raisedBy !== "Contractor",
   ).length
 
@@ -120,8 +129,11 @@ function computeWorkforceStats(
   let activeWorkers = 0
 
   for (const camp of getAssignedContractorCamps(contractorId)) {
-    const submissions = getMockCampSubmissionsData(camp.id, CONTRACTOR_NAME)
-      .submissions
+    const submissions = getMockCampSubmissionsData(
+      camp.id,
+      CONTRACTOR_NAME,
+      CONTRACTOR_CAMP_SUBMISSIONS_OPTIONS,
+    ).submissions
     const preferred =
       submissions.find((s) => s.status === "under_review") ??
       submissions.find((s) => s.status !== "approved") ??

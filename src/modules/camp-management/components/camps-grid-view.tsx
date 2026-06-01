@@ -4,9 +4,17 @@ import {
   EyeIcon,
   MapPinIcon,
   ShieldCheckIcon,
+  TentIcon,
 } from "lucide-react"
 import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
+import {
+  Empty,
+  EmptyDescription,
+  EmptyHeader,
+  EmptyMedia,
+  EmptyTitle,
+} from "@/components/ui/empty"
 import {
   Card,
   CardContent,
@@ -16,6 +24,7 @@ import {
 } from "@/components/ui/card"
 import {
   formatCampStatus,
+  getCampStatusBadgeClassName,
   getCampStatusBadgeVariant,
 } from "@/modules/camp/utils/format-camp-status"
 import type { CampListRow } from "@/types/camp"
@@ -29,14 +38,17 @@ export type CampsGridViewProps = {
 export function CampsGridView({ rows, onViewCamp }: CampsGridViewProps) {
   if (rows.length === 0) {
     return (
-      <div className="flex min-h-[280px] items-center justify-center rounded-xl border border-dashed bg-muted/20 p-8 text-center">
-        <div className="space-y-1">
-          <p className="text-sm font-medium">No camps found</p>
-          <p className="text-sm text-muted-foreground">
-            Try adjusting your search or add a new camp.
-          </p>
-        </div>
-      </div>
+      <Empty className="min-h-[280px] border-dashed bg-muted/20">
+        <EmptyHeader>
+          <EmptyMedia variant="icon">
+            <TentIcon />
+          </EmptyMedia>
+          <EmptyTitle>No Camps Created Yet</EmptyTitle>
+          <EmptyDescription>
+            Try adjusting your search or add a new camp to get started.
+          </EmptyDescription>
+        </EmptyHeader>
+      </Empty>
     )
   }
 
@@ -71,7 +83,7 @@ function CampGridCard({
           </div>
           <Badge
             variant={getCampStatusBadgeVariant(row.status)}
-            className="w-fit"
+            className={cn("w-fit", getCampStatusBadgeClassName(row.status))}
           >
             {formatCampStatus(row.status)}
           </Badge>

@@ -20,29 +20,36 @@ export function SubmissionAmbulanceFormDialog({
   open,
   onOpenChange,
   onSubmit,
+  initialValues,
 }: {
   open: boolean
   onOpenChange: (open: boolean) => void
   onSubmit: (values: SubmissionAmbulanceSchemaValues) => void
+  initialValues?: SubmissionAmbulanceSchemaValues | null
 }) {
   const [photos, setPhotos] = useState<File[] | null>(null)
   const [status, setStatus] = useState<SubmissionAmbulanceStatus>("active")
   const [submitting, setSubmitting] = useState(false)
+  const isEditing = Boolean(initialValues)
 
   useEffect(() => {
-    if (!open) {
+    if (open) {
       setPhotos(null)
-      setStatus("active")
+      setStatus(initialValues?.status ?? "active")
       setSubmitting(false)
+      return
     }
-  }, [open])
+    setPhotos(null)
+    setStatus("active")
+    setSubmitting(false)
+  }, [initialValues, open])
 
   return (
     <AppDialog
       open={open}
       onOpenChange={onOpenChange}
-      title="Create ambulance"
-      description="Contractor must enter the ambulance details before this record is added."
+      title={isEditing ? "Edit ambulance" : "Create ambulance"}
+      description={isEditing ? "Contractor can update the draft ambulance details before submission." : "Contractor must enter the ambulance details before this record is added."}
       size="xl"
       footer={
         <>
@@ -55,7 +62,7 @@ export function SubmissionAmbulanceFormDialog({
             Cancel
           </Button>
           <Button form="submission-ambulance-form" type="submit" disabled={submitting}>
-            {submitting ? "Saving..." : "Save ambulance"}
+            {submitting ? "Saving..." : isEditing ? "Update ambulance" : "Save ambulance"}
           </Button>
         </>
       }
@@ -74,7 +81,7 @@ export function SubmissionAmbulanceFormDialog({
               driverName: String(formData.get("driverName") ?? ""),
               driverMobile: String(formData.get("driverMobile") ?? ""),
               status,
-              images: await Promise.all((photos ?? []).map(readFileAsDataUrl)),
+              images: photos?.length ? await Promise.all(photos.map(readFileAsDataUrl)) : (initialValues?.images ?? []),
               remark: String(formData.get("remark") ?? "") || undefined,
             })
           } finally {
@@ -84,16 +91,16 @@ export function SubmissionAmbulanceFormDialog({
       >
         <div className="grid gap-4 lg:grid-cols-2">
           <Field label="Ambulance code">
-            <Input name="code" placeholder="AMB-001" required />
+            <Input name="code" placeholder="AMB-001" defaultValue={initialValues?.code} required />
           </Field>
           <Field label="Vehicle number">
-            <Input name="vehicleNumber" placeholder="GJ-01-AB-1234" required />
+            <Input name="vehicleNumber" placeholder="GJ-01-AB-1234" defaultValue={initialValues?.vehicleNumber} required />
           </Field>
           <Field label="Driver name">
-            <Input name="driverName" placeholder="Suresh Yadav" required />
+            <Input name="driverName" placeholder="Suresh Yadav" defaultValue={initialValues?.driverName} required />
           </Field>
           <Field label="Driver mobile">
-            <Input name="driverMobile" placeholder="+91 99001 12233" required />
+            <Input name="driverMobile" placeholder="+91 99001 12233" defaultValue={initialValues?.driverMobile} required />
           </Field>
           <Field label="Status">
             <select
@@ -113,7 +120,7 @@ export function SubmissionAmbulanceFormDialog({
           <FileUploadPreview photos={photos} setPhotos={setPhotos} />
         </Field>
         <Field label="Remark">
-          <Textarea name="remark" placeholder="Add contractor notes" />
+          <Textarea name="remark" placeholder="Add contractor notes" defaultValue={initialValues?.remark} />
         </Field>
       </form>
     </AppDialog>

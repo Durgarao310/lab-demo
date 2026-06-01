@@ -1,3 +1,4 @@
+import { mergeRecordReviewIssues } from "@/modules/camp-management/data/submission-review-issues-store"
 import type { CampIssue } from "@/modules/camp-management/types/camp-issues"
 
 const SUB_0005_FIRE_ISSUES: Record<string, CampIssue[]> = {
@@ -138,30 +139,30 @@ export function getSubmissionFirePointIssues(
   submissionNo: string,
   firePointId: string,
 ): CampIssue[] {
-  if (submissionNo !== "SUB-0005") return []
-  return SUB_0005_FIRE_ISSUES[firePointId] ?? []
+  if (submissionNo !== "SUB-0005") return mergeRecordReviewIssues([], submissionNo)
+  return mergeRecordReviewIssues(SUB_0005_FIRE_ISSUES[firePointId] ?? [], submissionNo)
 }
 
 export function getSubmissionAssemblyPointIssues(
   submissionNo: string,
   assemblyPointId: string,
 ): CampIssue[] {
-  if (submissionNo !== "SUB-0005") return []
-  return SUB_0005_ASSEMBLY_ISSUES[assemblyPointId] ?? []
+  if (submissionNo !== "SUB-0005") return mergeRecordReviewIssues([], submissionNo)
+  return mergeRecordReviewIssues(SUB_0005_ASSEMBLY_ISSUES[assemblyPointId] ?? [], submissionNo)
 }
 
 export function getSubmissionAlertSystemIssues(
   submissionNo: string,
   alertSystemId: string,
 ): CampIssue[] {
-  if (submissionNo !== "SUB-0005") return []
-  return SUB_0005_ALERT_ISSUES[alertSystemId] ?? []
+  if (submissionNo !== "SUB-0005") return mergeRecordReviewIssues([], submissionNo)
+  return mergeRecordReviewIssues(SUB_0005_ALERT_ISSUES[alertSystemId] ?? [], submissionNo)
 }
 
 export function getSubmissionFencingIssues(
   submissionNo: string,
   fencingId: string,
 ): CampIssue[] {
-  if (submissionNo !== "SUB-0005") return []
-  return SUB_0005_FENCING_ISSUES[fencingId] ?? []
+  if (submissionNo !== "SUB-0005") return mergeRecordReviewIssues([], submissionNo)
+  return mergeRecordReviewIssues(SUB_0005_FENCING_ISSUES[fencingId] ?? [], submissionNo)
 }

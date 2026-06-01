@@ -2,8 +2,12 @@ import { ChevronRightIcon } from "lucide-react"
 import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
 import { SubmissionBlockIssuesSection } from "@/modules/camp-management/components/submissions/page/submission-block-issues-section"
+import { reviewerFieldRowProps } from "@/modules/camp-management/components/submissions/page/submission-reviewer-field-helpers"
+import { SubmissionReviewerFieldRow } from "@/modules/camp-management/components/submissions/page/submission-reviewer-field-row"
 import { SubmissionSubmittedImages } from "@/modules/camp-management/components/submissions/page/submission-submitted-images"
 import { getSubmissionNurseIssues } from "@/modules/camp-management/data/mock-submission-medical-issues-data"
+import type { UserRole } from "@/types/auth"
+import type { FieldIssueContext } from "@/modules/camp-management/data/submission-review-issues-store"
 import type { CampIssue } from "@/modules/camp-management/types/camp-issues"
 import {
   ACTIVE_STATUS_LABELS,
@@ -12,6 +16,8 @@ import {
 } from "@/modules/camp-management/types/submission-medical"
 import { cn } from "@/lib/utils"
 
+const MEDICAL_SECTION_GROUP = "Medical"
+
 export function SubmissionNurseDetailPanel({
   isFreshDraft = false,
   nurse,
@@ -19,25 +25,60 @@ export function SubmissionNurseDetailPanel({
   focusIssues,
   onBack,
   onViewIssue,
+  userRole,
+  onRaiseIssue,
+  onViewFieldIssues,
 }: {
   isFreshDraft?: boolean
   nurse: SubmissionNurseRow
   submissionNo: string
   focusIssues?: boolean
-  onBack: () => void
+  onBack?: () => void
   onViewIssue?: (issue: CampIssue) => void
+  userRole?: UserRole
+  onRaiseIssue?: (context: FieldIssueContext) => void
+  onViewFieldIssues?: (fieldSection: string, fieldLabel: string, issues: CampIssue[]) => void
 }) {
   const issues = getSubmissionNurseIssues(submissionNo, nurse.id)
+  const reviewerHandlers = {
+    userRole,
+    onRaiseIssue,
+    onViewFieldIssues,
+  }
+  const recordName = `Nurse ${nurse.name}`
+
+  const field = (label: string, value: string, options?: { danger?: boolean; className?: string }) =>
+    !isFreshDraft && userRole ? (
+      <SubmissionReviewerFieldRow
+        key={label}
+        label={label}
+        value={value}
+        danger={options?.danger}
+        className={options?.className}
+        {...reviewerFieldRowProps(issues, MEDICAL_SECTION_GROUP, recordName, label, reviewerHandlers)}
+      />
+    ) : (
+      <DetailPill
+        key={label}
+        label={label}
+        value={value}
+        danger={options?.danger}
+        className={options?.className}
+      />
+    )
+
 
   return (
     <div className="space-y-4">
-      <nav className="flex flex-wrap items-center gap-1 text-sm text-muted-foreground">
-        <button type="button" className="hover:text-foreground" onClick={onBack}>
-          Nurse
-        </button>
-        <ChevronRightIcon className="size-3.5" />
-        <span className="font-medium text-foreground">{nurse.name}</span>
-      </nav>
+      {onBack ? (
+        <nav className="flex flex-wrap items-center gap-1 text-sm text-muted-foreground">
+          <button type="button" className="hover:text-foreground" onClick={onBack}>
+            Nurse
+          </button>
+          <ChevronRightIcon className="size-3.5" />
+          <span className="font-medium text-foreground">{nurse.name}</span>
+        </nav>
+      ) : null}
 
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div>
@@ -48,21 +89,12 @@ export function SubmissionNurseDetailPanel({
       </div>
 
       <div className="grid grid-cols-2 gap-3 sm:grid-cols-3">
-        <DetailPill label="Name" value={nurse.name} />
-        <DetailPill label="Mobile" value={nurse.mobileNumber} />
-        <DetailPill label="Qualification" value={nurse.qualification} />
-        <DetailPill label="Registration No." value={nurse.registrationNumber} />
-        <DetailPill
-          label="Visit Schedule"
-          value={VISIT_SCHEDULE_LABELS[nurse.visitSchedule]}
-        />
-        {isFreshDraft ? null : (
-          <DetailPill
-            label="Issues"
-            value={nurse.issueCount.toString()}
-            danger={nurse.issueCount > 0}
-          />
-        )}
+        {field("Name", nurse.name)}
+        {field("Mobile", nurse.mobileNumber)}
+        {field("Qualification", nurse.qualification)}
+        {field("Registration No.", nurse.registrationNumber)}
+        {field("Visit Schedule", VISIT_SCHEDULE_LABELS[nurse.visitSchedule])}
+        {isFreshDraft ? null : field("Issues", nurse.issueCount.toString(), { danger: nurse.issueCount > 0 })}
       </div>
 
       <SubmissionSubmittedImages images={nurse.images} />
@@ -108,13 +140,15 @@ function DetailPill({
   label,
   value,
   danger,
+  className,
 }: {
   label: string
   value: string
   danger?: boolean
+  className?: string
 }) {
   return (
-    <div className="rounded-lg border bg-muted/20 px-3 py-2">
+    <div className={cn("rounded-lg border bg-muted/20 px-3 py-2", className)}>
       <p className="text-xs text-muted-foreground">{label}</p>
       <p className={cn("text-sm font-semibold", danger && "text-red-600")}>{value}</p>
     </div>

@@ -1,6 +1,4 @@
-import { EyeIcon } from "lucide-react"
 import { Badge } from "@/components/ui/badge"
-import { Button } from "@/components/ui/button"
 import {
   Table,
   TableBody,
@@ -10,6 +8,7 @@ import {
   TableRow,
 } from "@/components/ui/table"
 import { SubmissionImageThumbnails } from "@/modules/camp-management/components/submissions/page/submission-submitted-images"
+import { SubmissionTableRowActions } from "@/modules/camp-management/components/submissions/page/submission-table-row-actions"
 import {
   ACTIVE_STATUS_LABELS,
   ALERT_SYSTEM_TYPE_LABELS,
@@ -20,11 +19,13 @@ import { cn } from "@/lib/utils"
 export function SubmissionAlertSystemsPanel({
   alertSystems,
   isFreshDraft = false,
+  onEditAlertSystem,
   onViewAlertSystem,
   onViewAlertSystemIssues,
 }: {
   alertSystems: SubmissionAlertSystemRow[]
   isFreshDraft?: boolean
+  onEditAlertSystem?: (id: string) => void
   onViewAlertSystem?: (id: string) => void
   onViewAlertSystemIssues?: (id: string) => void
 }) {
@@ -59,7 +60,7 @@ export function SubmissionAlertSystemsPanel({
               <TableHead>Status</TableHead>
               <TableHead>Images</TableHead>
               {!isFreshDraft ? <TableHead>Issues</TableHead> : null}
-              <TableHead className="w-12" />
+              <TableHead className="w-20" />
             </TableRow>
           </TableHeader>
           <TableBody>
@@ -96,17 +97,11 @@ export function SubmissionAlertSystemsPanel({
                     </TableCell>
                   ) : null}
                   <TableCell>
-                    <Button
-                      type="button"
-                      variant="ghost"
-                      size="icon-sm"
-                      onClick={(e) => {
-                        e.stopPropagation()
-                        onViewAlertSystem?.(item.id)
-                      }}
-                    >
-                      <EyeIcon />
-                    </Button>
+                    <SubmissionTableRowActions
+                      showEdit={isFreshDraft}
+                      onEdit={onEditAlertSystem ? () => onEditAlertSystem(item.id) : undefined}
+                      onView={onViewAlertSystem ? () => onViewAlertSystem(item.id) : undefined}
+                    />
                   </TableCell>
                 </TableRow>
               ))

@@ -3,6 +3,8 @@ import { ChevronRightIcon } from "lucide-react"
 import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
 import { SubmissionBlockIssuesSection } from "@/modules/camp-management/components/submissions/page/submission-block-issues-section"
+import { reviewerFieldRowProps } from "@/modules/camp-management/components/submissions/page/submission-reviewer-field-helpers"
+import { SubmissionReviewerFieldRow } from "@/modules/camp-management/components/submissions/page/submission-reviewer-field-row"
 import { SubmissionRoomAmenitiesFormDialog } from "@/modules/camp-management/components/submissions/page/submission-room-amenities-form-dialog"
 import { SubmissionRoomAmenitiesSection } from "@/modules/camp-management/components/submissions/page/submission-room-amenities-section"
 import { SubmissionRoomMemberFormDialog } from "@/modules/camp-management/components/submissions/page/submission-room-member-form-dialog"
@@ -16,6 +18,8 @@ import {
   createFreshRoomMemberRecord,
   saveFreshSubmissionRoomAmenities,
 } from "@/modules/camp-management/data/fresh-submission-data-store"
+import type { UserRole } from "@/types/auth"
+import type { FieldIssueContext } from "@/modules/camp-management/data/submission-review-issues-store"
 import type { CampIssue } from "@/modules/camp-management/types/camp-issues"
 import type { SubmissionRoomRow } from "@/modules/camp-management/types/submission-rooms"
 import { cn } from "@/lib/utils"
@@ -26,6 +30,8 @@ const ROOM_STATUS_LABELS: Record<SubmissionRoomRow["status"], string> = {
   under_construction: "Under Construction",
 }
 
+const ACCOMMODATION_SECTION_GROUP = "Accommodation"
+
 export function SubmissionRoomDetailPanel({
   isFreshDraft = false,
   room,
@@ -33,6 +39,9 @@ export function SubmissionRoomDetailPanel({
   focusIssues,
   onBack,
   onViewIssue,
+  userRole,
+  onRaiseIssue,
+  onViewFieldIssues,
 }: {
   isFreshDraft?: boolean
   room: SubmissionRoomRow
@@ -40,11 +49,41 @@ export function SubmissionRoomDetailPanel({
   focusIssues?: boolean
   onBack: () => void
   onViewIssue?: (issue: CampIssue) => void
+  userRole?: UserRole
+  onRaiseIssue?: (context: FieldIssueContext) => void
+  onViewFieldIssues?: (fieldSection: string, fieldLabel: string, issues: CampIssue[]) => void
 }) {
   const [memberDialogOpen, setMemberDialogOpen] = useState(false)
   const [amenitiesDialogOpen, setAmenitiesDialogOpen] = useState(false)
   const [, setFreshRevision] = useState(0)
   const issues = getSubmissionRoomIssues(submissionNo, room.id)
+  const reviewerHandlers = {
+    userRole,
+    onRaiseIssue,
+    onViewFieldIssues,
+  }
+  const recordName = room.blockName
+
+  const field = (label: string, value: string, options?: { danger?: boolean; className?: string }) =>
+    !isFreshDraft && userRole ? (
+      <SubmissionReviewerFieldRow
+        key={label}
+        label={label}
+        value={value}
+        danger={options?.danger}
+        className={options?.className}
+        {...reviewerFieldRowProps(issues, ACCOMMODATION_SECTION_GROUP, recordName, label, reviewerHandlers)}
+      />
+    ) : (
+      <DetailPill
+        key={label}
+        label={label}
+        value={value}
+        danger={options?.danger}
+        className={options?.className}
+      />
+    )
+
   const members = getSubmissionRoomMembers(submissionNo, room.id)
   const amenities = getSubmissionRoomAmenities(submissionNo, room.id)
 
@@ -77,24 +116,13 @@ export function SubmissionRoomDetailPanel({
       </div>
 
       <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
-        <DetailPill label="Room Code" value={room.code} />
-        <DetailPill label="Capacity" value={room.capacity.toString()} />
-        <DetailPill label="Occupancy" value={room.occupancy.toString()} />
-        <DetailPill label="Wall Type" value={room.wallType} />
-        <DetailPill
-          label="Room Size"
-          value={room.roomSizeSubmitted}
-          className="col-span-2"
-          danger={!isFreshDraft && room.issueCount > 0}
-        />
-        <DetailPill label="Room Status" value={ROOM_STATUS_LABELS[room.status]} />
-        {!isFreshDraft ? (
-          <DetailPill
-            label="Issues"
-            value={room.issueCount.toString()}
-            danger={room.issueCount > 0}
-          />
-        ) : null}
+        {field("Room Code", room.code)}
+        {field("Capacity", room.capacity.toString())}
+        {field("Occupancy", room.occupancy.toString())}
+        {field("Wall Type", room.wallType)}
+        {field("Room Size", room.roomSizeSubmitted, { className: "col-span-2", danger: !isFreshDraft && room.issueCount > 0 })}
+        {field("Room Status", ROOM_STATUS_LABELS[room.status])}
+        {!isFreshDraft ? field("Issues", room.issueCount.toString(), { danger: room.issueCount > 0 }) : null}
       </div>
 
       <SubmissionSubmittedImages images={room.images} />
@@ -114,6 +142,10 @@ export function SubmissionRoomDetailPanel({
       <SubmissionRoomAmenitiesSection
         roomNo={room.roomNo}
         amenities={amenities}
+        sectionGroup={ACCOMMODATION_SECTION_GROUP}
+        recordName={recordName}
+        recordIssues={issues}
+        reviewerHandlers={reviewerHandlers}
         action={
           isFreshDraft && !amenities ? (
             <Button

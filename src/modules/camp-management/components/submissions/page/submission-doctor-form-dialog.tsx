@@ -25,32 +25,40 @@ export function SubmissionDoctorFormDialog({
   open,
   onOpenChange,
   onSubmit,
+  initialValues,
 }: {
   open: boolean
   onOpenChange: (open: boolean) => void
   onSubmit: (values: SubmissionDoctorSchemaValues) => void
+  initialValues?: SubmissionDoctorSchemaValues | null
 }) {
   const [photos, setPhotos] = useState<File[] | null>(null)
   const [status, setStatus] = useState<SubmissionActiveStatus>("active")
   const [visitSchedule, setVisitSchedule] =
     useState<SubmissionVisitSchedule>("fulltime")
   const [submitting, setSubmitting] = useState(false)
+  const isEditing = Boolean(initialValues)
 
   useEffect(() => {
-    if (!open) {
+    if (open) {
       setPhotos(null)
-      setStatus("active")
-      setVisitSchedule("fulltime")
+      setStatus(initialValues?.status ?? "active")
+      setVisitSchedule(initialValues?.visitSchedule ?? "fulltime")
       setSubmitting(false)
+      return
     }
-  }, [open])
+    setPhotos(null)
+    setStatus("active")
+    setVisitSchedule("fulltime")
+    setSubmitting(false)
+  }, [initialValues, open])
 
   return (
     <AppDialog
       open={open}
       onOpenChange={onOpenChange}
-      title="Create doctor"
-      description="Contractor must enter the doctor details before this record is added."
+      title={isEditing ? "Edit doctor" : "Create doctor"}
+      description={isEditing ? "Contractor can update the draft doctor details before submission." : "Contractor must enter the doctor details before this record is added."}
       size="xl"
       footer={
         <>
@@ -63,7 +71,7 @@ export function SubmissionDoctorFormDialog({
             Cancel
           </Button>
           <Button form="submission-doctor-form" type="submit" disabled={submitting}>
-            {submitting ? "Saving..." : "Save doctor"}
+            {submitting ? "Saving..." : isEditing ? "Update doctor" : "Save doctor"}
           </Button>
         </>
       }
@@ -84,7 +92,7 @@ export function SubmissionDoctorFormDialog({
               registrationNumber: String(formData.get("registrationNumber") ?? ""),
               visitSchedule,
               status,
-              images: await Promise.all((photos ?? []).map(readFileAsDataUrl)),
+              images: photos?.length ? await Promise.all(photos.map(readFileAsDataUrl)) : (initialValues?.images ?? []),
               remark: String(formData.get("remark") ?? "") || undefined,
             })
           } finally {
@@ -94,19 +102,19 @@ export function SubmissionDoctorFormDialog({
       >
         <div className="grid gap-4 lg:grid-cols-2">
           <Field label="Doctor name">
-            <Input name="name" placeholder="Dr. Rajesh Kumar" required />
+            <Input name="name" placeholder="Dr. Rajesh Kumar" defaultValue={initialValues?.name} required />
           </Field>
           <Field label="Mobile number">
-            <Input name="mobileNumber" placeholder="+91 98765 43210" required />
+            <Input name="mobileNumber" placeholder="+91 98765 43210" defaultValue={initialValues?.mobileNumber} required />
           </Field>
           <Field label="Qualification">
-            <Input name="qualification" placeholder="MBBS" required />
+            <Input name="qualification" placeholder="MBBS" defaultValue={initialValues?.qualification} required />
           </Field>
           <Field label="Specialization">
-            <Input name="specialization" placeholder="General Medicine" />
+            <Input name="specialization" placeholder="General Medicine" defaultValue={initialValues?.specialization} />
           </Field>
           <Field label="Registration number">
-            <Input name="registrationNumber" placeholder="MCI-123456" required />
+            <Input name="registrationNumber" placeholder="MCI-123456" defaultValue={initialValues?.registrationNumber} required />
           </Field>
           <Field label="Visit schedule">
             <select
@@ -138,7 +146,7 @@ export function SubmissionDoctorFormDialog({
           <FileUploadPreview photos={photos} setPhotos={setPhotos} />
         </Field>
         <Field label="Remark">
-          <Textarea name="remark" placeholder="Add contractor notes" />
+          <Textarea name="remark" placeholder="Add contractor notes" defaultValue={initialValues?.remark} />
         </Field>
       </form>
     </AppDialog>

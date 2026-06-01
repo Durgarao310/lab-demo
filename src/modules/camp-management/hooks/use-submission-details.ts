@@ -15,7 +15,9 @@ type SubmissionDetailsState =
 export function useSubmissionDetails(
   campId: string | undefined,
   submissionId: string | undefined,
+  options: { includeDraftSubmissions?: boolean } = {},
 ) {
+  const { includeDraftSubmissions = false } = options
   const { getCampById } = useCampContext()
   const [state, setState] = useState<SubmissionDetailsState>({ status: "idle" })
 
@@ -36,10 +38,9 @@ export function useSubmissionDetails(
 
         const contractorName =
           CONTRACTOR_NAME_BY_ID[camp.contractor] ?? camp.contractor
-        const submissions = getMockCampSubmissionsData(
-          campId,
-          contractorName,
-        ).submissions
+        const submissions = getMockCampSubmissionsData(campId, contractorName, {
+          includeDraftSubmissions,
+        }).submissions
         const matched = submissions.find((item) => item.id === submissionId)
 
         if (!matched) {
@@ -79,7 +80,7 @@ export function useSubmissionDetails(
     return () => {
       cancelled = true
     }
-  }, [campId, submissionId, getCampById])
+  }, [campId, submissionId, getCampById, includeDraftSubmissions])
 
   return state
 }

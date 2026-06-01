@@ -9,7 +9,10 @@ import {
 import { CampDetailsIssuesTab } from "@/modules/camp-management/components/issues/camp-details-issues-tab"
 import { SubmissionsIssuesSummaryCard } from "@/modules/camp-management/components/submissions/submissions-issues-summary-card"
 import { SubmissionsTable } from "@/modules/camp-management/components/submissions/submissions-table"
-import { getMockCampSubmissionsData } from "@/modules/camp-management/data/mock-camp-submissions-data"
+import {
+  CONTRACTOR_CAMP_SUBMISSIONS_OPTIONS,
+  getMockCampSubmissionsData,
+} from "@/modules/camp-management/data/mock-camp-submissions-data"
 import type { CampDetailsViewModel } from "@/modules/camp-management/types/camp-details"
 import { useCampRoutes } from "@/providers/camp-routes-provider"
 
@@ -35,7 +38,11 @@ export function ContractorCampDetailsTabs({
 
   const submissionsData = useMemo(
     () =>
-      getMockCampSubmissionsData(details.camp.id, details.contractor.name),
+      getMockCampSubmissionsData(
+        details.camp.id,
+        details.contractor.name,
+        CONTRACTOR_CAMP_SUBMISSIONS_OPTIONS,
+      ),
     [details.camp.id, details.contractor.name],
   )
 
